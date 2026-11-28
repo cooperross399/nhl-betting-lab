@@ -5,8 +5,13 @@ the slate today", then "pick a player from each game based on how we think the
 game will go and who may score", then "I want this done everyday for however
 many games are on the slate".
 
-For each game on tonight's slate the leg is the player whose points over 0.5
-the model gives the highest chance. That chance is the card's own probability
+For each game on tonight's slate the leg is, first, a player on tonight's Due
+List or Hot List (any category) whose points over 0.5 the model gives at least
+`FEATURED_MIN_CHANCE` (45%), the likeliest of them; otherwise the player whose
+points over 0.5 the model gives the highest chance. Cooper, 2026-11-28: "i
+dont want to always take the favorite on each team ... im just saying like if
+someone is due or you just have a feeling". The highest-chance rule alone took
+the star in every game (McDavid -556). That chance is the card's own probability
 map, which already carries the team ratings, tonight's opponent, home ice,
 form, the posted lines and the scoring environment, so "how the game will go"
 is in it. The leg's price is the best staged points over 0.5 price for him.
@@ -34,6 +39,7 @@ from typing import Any, Callable
 import pandas as pd
 
 from nhl_betting_lab.drought_forward import tracked_stake
+from nhl_betting_lab.models.player_props import player_key
 from nhl_betting_lab.models.value import OddsError, american_to_decimal, american_to_implied
 from nhl_betting_lab.puck_drop import apply_puck_drop_guard
 from nhl_betting_lab.reports.card_pricing import _line, selection_key
@@ -42,6 +48,8 @@ SECTION_TITLE = "Points parlay"
 MARKET = "points"
 SELECTION = "over"
 LINE = 0.5
+#: The least model chance of a point a Due or Hot List leg may carry.
+FEATURED_MIN_CHANCE = 0.45
 
 
 @dataclass
@@ -63,8 +71,16 @@ def build_points_parlay(
     now: datetime | None = None,
     day: str | None = None,
     stat_sides: Sequence[Mapping[str, Any]] = (),
+    featured: Mapping[str, str] | None = None,
 ) -> PointsParlay:
-    """One leg per game on `day`: the highest model points-over-0.5 chance."""
+    """One leg per game on `day`.
+
+    `featured` maps `player_key(name)` to why he is on a list tonight ("Due
+    List: goals, 8 games"); such a player with a 45%+ chance of a point is
+    preferred in his game, the likeliest first. Otherwise the leg is the
+    highest model points-over-0.5 chance.
+    """
+    featured = dict(featured or {})
     moment = now or datetime.now(timezone.utc)
     out = PointsParlay()
     if prices.empty or "market" not in prices.columns:
@@ -121,9 +137,13 @@ def build_points_parlay(
         if side is not None:
             leg["projected_winner"] = side.get("team")
             leg["projected_win"] = side.get("win_probability")
+        why = featured.get(player_key(leg["player"]))
+        if why and leg["model_probability"] >= FEATURED_MIN_CHANCE:
+            leg["why"] = why
         current = chosen.get(game)
-        if current is None or (leg["model_probability"], price) > (
-            current["model_probability"], current["american_odds"]
+        rank = (bool(leg.get("why")), leg["model_probability"], price)
+        if current is None or rank > (
+            bool(current.get("why")), current["model_probability"], current["american_odds"]
         ):
             chosen[game] = leg
 
@@ -137,6 +157,34 @@ def build_points_parlay(
         (dict(leg) for leg in guarded.playable),
         key=lambda r: (r["commence_time"], r["away_team"]),
     )
+    return out
+
+
+_CATEGORY = {"points": "point", "goals": "goal", "assists": "assist", "two_goals": "2+ goals",
+             "hat_trick": "hat trick", "two_points": "2+ points"}
+
+
+def parlay_featured(
+    due_rows: Sequence[Mapping[str, Any]] = (), hot_rows: Sequence[Mapping[str, Any]] = ()
+) -> dict[str, str]:
+    """`player_key` -> why he is on tonight's Due or Hot List (first reason wins)."""
+    out: dict[str, str] = {}
+    for row in hot_rows:
+        name = str(row.get("player") or "").strip()
+        if not name:
+            continue
+        what = _CATEGORY.get(str(row.get("market")), str(row.get("market")))
+        if row.get("rule") == "last5" and row.get("last5") is not None:
+            text = f"Hot: {row['last5']} {what}s in last 5"
+        else:
+            text = f"Hot: {what} in {row.get('streak')} straight"
+        out.setdefault(player_key(name), text)
+    for row in due_rows:
+        name = str(row.get("player") or "").strip()
+        if not name or row.get("market") == "shutout":
+            continue
+        what = _CATEGORY.get(str(row.get("market")), str(row.get("market")))
+        out.setdefault(player_key(name), f"Due: no {what} in {row.get('drought')}")
     return out
 
 
@@ -166,7 +214,8 @@ def render_section(
         f"## {SECTION_TITLE}",
         "",
         "One player from every game, points over 0.5 (a goal or an assist): in "
-        "each game the player the model gives the best chance of a point, from "
+        "each game a player on tonight's Due List or Hot List the model gives "
+        "45% or more, else the player it gives the best chance of a point, from "
         "the same ratings, opponent, lines and form the card prices on. Price is "
         "his best staged price; books differ by leg.",
         "",
@@ -175,8 +224,8 @@ def render_section(
         lines += ["No game tonight has a points price the model has an opinion on.", ""]
     else:
         lines += [
-            "| Game | Puck drop | Model's winner | Player | Model | Price | Book |",
-            "|:--|:--|:--|:--|--:|--:|:--|",
+            "| Game | Puck drop | Model's winner | Player | Why | Model | Price | Book |",
+            "|:--|:--|:--|:--|:--|--:|--:|:--|",
         ]
         for leg in parlay.legs:
             winner = leg.get("projected_winner")
@@ -184,7 +233,7 @@ def render_section(
             winner_text = f"{winner} {float(win) * 100:.0f}%" if winner and win is not None else "-"
             lines.append(
                 f"| {_game_label(leg['home_team'], leg['away_team'])} | {start_text(leg)} "
-                f"| {winner_text} | **{leg['player']}** "
+                f"| {winner_text} | **{leg['player']}** | {leg.get('why') or 'likeliest scorer'} "
                 f"| {float(leg['model_probability']) * 100:.1f}% "
                 f"| {_price_text(float(leg['american_odds']))} | {leg['book'] or '-'} |"
             )

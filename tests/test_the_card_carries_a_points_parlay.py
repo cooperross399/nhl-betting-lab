@@ -75,3 +75,53 @@ def test_the_section_names_legs_and_total():
     assert "**Connor McDavid**" in text and "**David Pastrnak**" in text
     assert "2 legs. Combined" in text
     assert "Pittsburgh Penguins @ Buffalo Sabres" in text
+
+
+def test_a_due_or_hot_list_player_with_a_real_chance_takes_his_game():
+    from nhl_betting_lab.models.player_props import player_key
+
+    frame = _frame()
+    featured = {player_key("Jordan Eberle"): "Due: no point in 3"}
+    parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY, featured=featured)
+    players = {leg["player"]: leg for leg in parlay.legs}
+    assert "Jordan Eberle" in players and "Connor McDavid" not in players
+    assert players["Jordan Eberle"]["why"] == "Due: no point in 3"
+    text = "\n".join(render_section(parlay, lambda row: "8:00 PM ET"))
+    assert "Due: no point in 3" in text and "likeliest scorer" in text
+
+
+def test_a_listed_player_under_the_chance_floor_does_not_take_his_game():
+    from nhl_betting_lab.models.player_props import player_key
+
+    frame = _frame()
+    probs = _probabilities(frame)
+    for key in list(probs):
+        if key[1] == player_key("Jordan Eberle"):
+            probs[key] = 0.40
+    parlay = build_points_parlay(frame, probs, now=NOW, day=DAY,
+                                 featured={player_key("Jordan Eberle"): "Due"})
+    assert "Connor McDavid" in {leg["player"] for leg in parlay.legs}
+
+
+def test_parlay_featured_reads_both_lists():
+    from nhl_betting_lab.models.player_props import player_key
+    from nhl_betting_lab.points_parlay import parlay_featured
+
+    out = parlay_featured(
+        [{"player": "Sidney Crosby", "market": "goals", "drought": 8},
+         {"player": "Ilya Sorokin", "market": "shutout", "drought": 15}],
+        [{"player": "Mark Scheifele", "market": "assists", "rule": "last5", "last5": 6}],
+    )
+    assert out[player_key("Sidney Crosby")] == "Due: no goal in 8"
+    assert out[player_key("Mark Scheifele")] == "Hot: 6 assists in last 5"
+    assert player_key("Ilya Sorokin") not in out
+
+
+def test_ovechkin_is_off_the_due_list():
+    from nhl_betting_lab.drought_rule import drop_excluded_players
+
+    notes: list[str] = []
+    rows = drop_excluded_players([{"player": "Alex Ovechkin", "market": "goals"},
+                                  {"player": "Sidney Crosby", "market": "goals"}], notes)
+    assert [r["player"] for r in rows] == ["Sidney Crosby"]
+    assert "Alex Ovechkin" in notes[0]

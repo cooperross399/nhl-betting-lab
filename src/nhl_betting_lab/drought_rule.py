@@ -128,6 +128,22 @@ POINT_MAX_JUICE = -150
 #: 1u; the rest of the lists' loss is spread thin. -130 itself is listed.
 LIST_MAX_JUICE = -130
 
+#: Players Cooper took off the Due List by name (2026-11-28: "remove oveckin
+#: from the due list"). Matched on `player_key`; named in the list's notes.
+EXCLUDED_PLAYERS = ("Alex Ovechkin",)
+
+
+def drop_excluded_players(rows: list[dict], notes: list[str]) -> list[dict]:
+    """`rows` without EXCLUDED_PLAYERS, naming who was left off in `notes`."""
+    from nhl_betting_lab.models.player_props import player_key
+
+    out = {player_key(n) for n in EXCLUDED_PLAYERS}
+    keep = [r for r in rows if player_key(r.get("player")) not in out]
+    gone = sorted({str(r.get("player")) for r in rows if player_key(r.get("player")) in out})
+    if gone:
+        notes.append(f"Taken off the list by Cooper: {', '.join(gone)}.")
+    return keep
+
 
 def drop_short_points(rows: list[dict], notes: list[str]) -> list[dict]:
     """`rows` without the rows priced shorter than LIST_MAX_JUICE (and the 1+
@@ -723,6 +739,7 @@ def build_drought_list(
                 row["model_edge"] = round(float(chance) - 1 / _decimal(priced[0]), 4)
     rows = drop_short_points(rows, result.notes)
     rows = outside_price_window(rows, result.notes)
+    rows = drop_excluded_players(rows, result.notes)
     order = {m: i for i, m in enumerate(CATEGORIES)}
     rows.sort(key=lambda r: (order[r["market"]], r["rarity"], -r["drought"], r["player"]))
     result.rows = rows

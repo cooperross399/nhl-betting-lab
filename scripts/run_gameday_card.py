@@ -81,7 +81,7 @@ from nhl_betting_lab.reports.gameday_card import (
 from nhl_betting_lab.dfs_hits_lines import build_hits_lines, load_lines as load_hits_lines
 from nhl_betting_lab.dfs_hits_lines import pricing_frame as hits_pricing_frame
 from nhl_betting_lab.stat_sides import build_stat_sides
-from nhl_betting_lab.points_parlay import build_points_parlay
+from nhl_betting_lab.points_parlay import build_points_parlay, parlay_featured
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.price_movement import apply_movement, movement, opening_snapshot
 from nhl_betting_lab.self_learning import (
@@ -1177,8 +1177,11 @@ def main(argv: list[str] | None = None) -> int:
     save_hot_list(outputs / HOT_SITE_LIST_FILENAME, hot_site_payload(hot, card.generated_at))
     # Cooper's daily points parlay (2026-11-27): one player per game, the
     # best model chance of a point. A list; it changes nothing above.
+    # Cooper, 2026-11-28: "if someone is due or you just have a feeling" --
+    # a Due or Hot List player with a real chance is preferred in his game.
     parlay = build_points_parlay(
         priceable, probabilities, now=moment, day=snapshot_day, stat_sides=sides.rows,
+        featured=parlay_featured(drought.rows, hot.rows),
     )
     card.points_parlay_legs = parlay.legs
     card.points_parlay_missing = parlay.missing_games
