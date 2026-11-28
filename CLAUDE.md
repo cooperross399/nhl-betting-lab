@@ -4555,6 +4555,13 @@ Re-derive rather than trust if the data has moved.
   snapshot, forward ledger or registered test. No measurement shows a long
   parlay of short prices makes money: it pays the margin on every leg.
   `tests/test_the_card_carries_a_points_parlay.py`.
+  **2026-11-28 (Cooper: "i dont want to always take the favorite on each
+  team ... if someone is due or you just have a feeling", then "remove
+  oveckin from the due list").** In each game a Due List or Hot List player
+  with a 45%+ model chance of a point takes the leg (the likeliest of them),
+  else the likeliest scorer; each row names why. Alex Ovechkin is off the Due
+  List by name (`drought_rule.EXCLUDED_PLAYERS`), named in its notes. Lists
+  only; nothing staked or frozen changes.
 
 ## Contract strings — never change these
 
