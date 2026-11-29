@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "The Lineup",
+  "entry": "The Lineup.dc.html",
+  "pages": [
+    {
+      "path": "The Lineup.dc.html",
+      "title": "The Lineup",
+      "kind": "page"
+    },
+    {
+      "path": "dist/the-lineup.html",
+      "title": "The Lineup",
+      "kind": "plain"
+    },
+    {
+      "path": "extension/options.html",
+      "title": "The Lineup · Bridge",
+      "kind": "plain"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend ed667f7ac9c1)",
+  "createdAt": "2026-11-04T15:31:06.804Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/5d603ae6-e719-4b78-b828-594cc386197b",
+    "projectId": "5d603ae6-e719-4b78-b828-594cc386197b",
+    "exportedAt": "2026-11-04T15:31:06.804Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 3,
+      "ok": 1,
+      "partial": 2,
+      "notMigrated": 0
+    },
+    "items": [
+      {
+        "kind": "external_blocked",
+        "path": "dist/the-lineup.html",
+        "text": "https://a.espncdn.com/i/teamlogos/nhl/500/${a}.png`\nhttps://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/statistics/byathlete?season=${season}&seasontype=2&limit=1000&page=${page}`\nhttps://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${d.replace\nhttps://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=${ev.id}`"
+      },
+      {
+        "kind": "external_blocked",
+        "path": "The Lineup.dc.html",
+        "text": "https://a.espncdn.com/i/teamlogos/nhl/500/${a}.png`\nhttps://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/statistics/byathlete?season=${season}&seasontype=2&limit=1000&page=${page}`\nhttps://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=${d.replace\nhttps://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=${ev.id}`"
+      }
+    ],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}

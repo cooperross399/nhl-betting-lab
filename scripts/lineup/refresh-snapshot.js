@@ -51,10 +51,12 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
   if (Object.keys(files).filter((k) => /workers\.dev/.test(k)).length < 5) { console.error("Too little data recorded; not publishing."); process.exit(2); }
 
   fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ at: new Date().toISOString(), files }));
-  const map = { "project/snapshot/index.json": "project/snapshot/index.json" };
+  const map = {};
   const keep = new Set(Object.values(files));
   for (const f of keep) map["project/snapshot/" + f] = "project/snapshot/" + f;
   for (const f of new Set(Object.values(old))) if (!keep.has(f)) map["project/snapshot/" + f] = null;
+  // index.json goes last, so the canvas only sees the new index once every file it names is published.
+  map["project/snapshot/index.json"] = "project/snapshot/index.json";
   fs.writeFileSync(path.join(root, "publish-files.json"), JSON.stringify(map));
   console.log(`recorded ${Object.keys(files).length} calls; ${Object.values(map).filter((v) => v === null).length} old files to remove`);
 })();

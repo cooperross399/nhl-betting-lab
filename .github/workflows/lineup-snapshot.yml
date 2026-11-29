@@ -43,6 +43,10 @@ jobs:
       - name: Capture snapshot
         run: node scripts/lineup/refresh-snapshot.js out
 
+      # The publish uses project/compat.json as its file_path, so keep it on the branch.
+      - name: Add compat.json
+        run: cp scripts/lineup/compat.json out/project/compat.json
+
       # Drop files the new index no longer uses (publish-files.json still lists them as null).
       - name: Prune old files
         run: |
