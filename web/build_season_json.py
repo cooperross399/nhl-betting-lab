@@ -312,6 +312,8 @@ def fit_award_models(cache: Path, voting_path: Path, games_now: float | None = N
             report["selke"]["leaderRecord"] = rec
             lines.append(f"selke leader record about {rec['games']} games in: won {rec['leaderWon']} of {rec['seasons']}, "
                          f"winner in top 3 {rec['winnerTop3']} of {rec['seasons']}")
+            for d in rec.get("bySeason") or []:
+                lines.append(f"  {d['season']} at {d['date']} ({d['field']} in the field): top 3 {d['top3']}, winner {d['winner']}")
     # One notice, so the run's summary shows what each award model ran on.
     print(f"::notice title=Award fits ({len(history)} past seasons rebuilt)::" + "%0A".join(lines))
     return report

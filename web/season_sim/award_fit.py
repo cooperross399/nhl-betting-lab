@@ -655,7 +655,7 @@ def leader_record(award: str, voting: dict, to_date: dict[str, dict], beta) -> d
         return None
     by = voting.get(award) or {}
     won = top3 = n = 0
-    games = []
+    games, detail = [], []
     for season, rec in sorted(to_date.items()):
         ballots = by.get(season)
         if not ballots:
@@ -676,7 +676,8 @@ def leader_record(award: str, voting: dict, to_date: dict[str, dict], beta) -> d
         won += order[0] == winner
         top3 += winner in order[:3]
         games.append(rec["games"])
+        detail.append(dict(season=season, date=rec.get("date"), field=len(pool), top3=order[:3], winner=winner))
     if not n:
         return None
-    return dict(seasons=n, leaderWon=won, winnerTop3=top3, games=round(sum(games) / len(games), 1),
+    return dict(seasons=n, leaderWon=won, winnerTop3=top3, games=round(sum(games) / len(games), 1), bySeason=detail,
                 first=min(s for s in to_date if by.get(s)), last=max(s for s in to_date if by.get(s)))
