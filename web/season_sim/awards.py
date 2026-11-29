@@ -60,6 +60,13 @@ from pathlib import Path
 WEIGHTS = {"market": 0.5, "poll": 0.3, "model": 0.2}
 #: The weights when the model is the simulated award. Chosen, not fitted.
 SIM_WEIGHTS = {"market": 0.45, "poll": 0.2, "model": 0.35}
+#: Awards whose simulated model leans harder than :data:`SIM_WEIGHTS`. The
+#: Selke (Cooper, 2026-11-29: "selke is the most important one to me"): one
+#: soft book prices it and has not moved a line in weeks, the only poll is
+#: preseason, and both still lead with a player who had not played this
+#: season, while the model is fitted to sixteen seasons of Selke ballots and
+#: rates games played. Chosen, not fitted.
+SIM_WEIGHTS_BY_AWARD = {"selke": {"market": 0.25, "poll": 0.1, "model": 0.65}}
 #: Candidates the simulation rates per award (the top of each field by
 #: projected points; every starting goalie for the Vezina).
 SIM_POOL = {"hart": 60, "norris": 40, "selke": 80, "calder": 25, "lady_byng": 150}
@@ -334,6 +341,7 @@ def award_stats(bundle: dict, *, defence: dict[str, float] | None = None) -> dic
         m_all = mp.get(s, {}).get((pid, "all"))
         m_pk = mp.get(s, {}).get((pid, "4on5"))
         m_ev = mp.get(s, {}).get((pid, "5on5"))
+        m_pp = mp.get(s, {}).get((pid, "5on4"))
         out = dict(points=float(q.get("points") or 0) / gp, toi=float(q.get("timeOnIcePerGame") or 0) / 60.0,
                    pim=float(q.get("penaltyMinutes") or 0) / gp, goals=float(q.get("goals") or 0) / gp,
                    assists=float(q.get("assists") or 0) / gp)
@@ -347,6 +355,15 @@ def award_stats(bundle: dict, *, defence: dict[str, float] | None = None) -> dic
             out["fo_taken"] = (_f(m_all, "faceoffsWon") + _f(m_all, "faceoffsLost")) / mgp
             if out["toi"] > 0:
                 out["pk_share"] = out["pk"] / out["toi"]
+            # Ice time a game away from the power play: what a coach trusts
+            # him with at even strength and shorthanded.
+            pp = _f(m_pp, "icetime") / 60.0 / mgp if m_pp else 0.0
+            if _f(m_all, "icetime") > 0:
+                out["toi_no_pp"] = _f(m_all, "icetime") / 60.0 / mgp - pp
+            # His share of shifts started in his own end (on-the-fly starts left out).
+            zs = [_f(m_all, k) for k in ("I_F_dZoneShiftStarts", "I_F_oZoneShiftStarts", "I_F_neutralZoneShiftStarts")]
+            if sum(zs) > 0:
+                out["dzone"] = zs[0] / sum(zs)
         if m_ev and _f(m_ev, "icetime") >= 1800:
             it = _f(m_ev, "icetime")
             team = mp_team.get(s, {}).get((m_ev.get("team"), "5on5"))
@@ -355,6 +372,10 @@ def award_stats(bundle: dict, *, defence: dict[str, float] | None = None) -> dic
                 off_it = max(team_it - it, 3600.0)
                 rel = _f(m_ev, "OnIce_A_xGoals") / it - _f(m_ev, "OffIce_A_xGoals") / off_it
                 out["defence"] = -rel * it / max(_f(m_ev, "games_played"), 1.0)
+                # 5v5 shot attempts against an hour with him on the ice, less
+                # with him off it, sign flipped so more is better.
+                if _f(m_ev, "OnIce_A_shotAttempts") > 0:
+                    out["ca_rel"] = -(_f(m_ev, "OnIce_A_shotAttempts") / it - _f(m_ev, "OffIce_A_shotAttempts") / off_it) * 3600.0
         return gp, out
 
     stats: dict[int, dict] = {}
@@ -363,7 +384,7 @@ def award_stats(bundle: dict, *, defence: dict[str, float] | None = None) -> dic
         gp_prior, before = rates(prior, pid)
         row: dict = dict(gp=max(gp_now, gp_prior if gp_now < MIN_GAMES else 0), gp_now=gp_now)
         for key in ("points", "toi", "faceoffs", "pk", "puck", "defence", "pim", "goals", "assists", "pm",
-                    "fo_taken", "pk_share"):
+                    "fo_taken", "pk_share", "toi_no_pp", "dzone", "ca_rel"):
             row[key] = _blend(now.get(key), gp_now, before.get(key))
         # The season so far, as it stands, for the page's plain-English line.
         q = nhl.get(season, {}).get(pid) or {}
@@ -477,7 +498,7 @@ def tracker(award: str, inputs: dict, players: list[dict], playoff: dict[str, fl
     poll, poll_rank, poll_pts = _poll(poll_block)
     simulated = (sim or {}).get(award) or {}
     model = dict(simulated.get("share") or {}) or _model(award, players, playoff)
-    base = dict(SIM_WEIGHTS if simulated.get("share") else WEIGHTS)
+    base = dict(SIM_WEIGHTS_BY_AWARD.get(award, SIM_WEIGHTS) if simulated.get("share") else WEIGHTS)
     fade = poll_fade(_age_days((poll_block or {}).get("date"), today)) if poll_block else 0.0
     base["poll"] = base["poll"] * fade
     have = {"market": bool(market), "poll": bool(poll) and fade > 0, "model": bool(model)}
@@ -595,6 +616,11 @@ def _fit_note(award: str, report: dict | None) -> str | None:
     held = r.get("heldOut") or {}
     check = (f" Held out one season at a time, the fitted model picked {held['fittedWinners']} of {r['seasons']} winners,"
              f" the old hand-set one {held['defaultWinners']}.") if held else ""
+    lead = r.get("leaderRecord") or {}
+    if lead:
+        check += (f" In past seasons, the model's leader about {round(lead['games'])} games in went on to win"
+                  f" {lead['leaderWon']} of {lead['seasons']} times, and the winner was in its top three"
+                  f" {lead['winnerTop3']} of {lead['seasons']} times.")
     if r.get("used") == "fitted":
         return (f"Sim: in each simulated season the field is rated on {feats}, with the weights fitted to how the "
                 f"voters actually voted, {span} ({r['seasons']} seasons of ballots).{check}"
@@ -691,7 +717,7 @@ def simulated_shares(model: dict, result: dict, stats_by_id: dict | None = None,
                     berth=playoff[:, [idx[t] for t, _ in chosen]].astype(float),
                     team_pct=pct_of([idx[t] for t, _ in chosen]),
                     **history_cols(award, [q["name"] for _, q in chosen]))
-        for k in ("toi", "defence", "faceoffs", "pk", "puck", "pim", "fo_taken", "pk_share"):
+        for k in ("toi", "defence", "faceoffs", "pk", "puck", "pim", "fo_taken", "pk_share", "toi_no_pp", "dzone", "ca_rel"):
             cols[k] = np.array([num(stat(q).get(k)) for _, q in chosen])
         cols["plus_minus"] = np.array([num(stat(q).get("pm")) for _, q in chosen])
         # His lead over his club's next-best scorer in each simulated season:
@@ -753,7 +779,8 @@ def simulated_shares(model: dict, result: dict, stats_by_id: dict | None = None,
                          games=np.array([min(float(g.get("starts") or 0) / season_games, 1.0) for g, _ in hart_g]),
                          d=np.zeros(G), berth=playoff[:, g_idx].astype(float), team_pct=pct_of(g_idx),
                          team_lead=np.zeros(G), **g_hist)
-            for k in ("toi", "defence", "faceoffs", "pk", "puck", "pim", "fo_taken", "pk_share", "plus_minus"):
+            for k in ("toi", "defence", "faceoffs", "pk", "puck", "pim", "fo_taken", "pk_share", "plus_minus",
+                      "toi_no_pp", "dzone", "ca_rel"):
                 gcols[k] = nan
             cols = {k: ext(cols[k], gcols[k]) for k in cols}
             cols["g"] = np.concatenate([np.zeros(len(hart)), np.ones(G)])

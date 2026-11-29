@@ -33,8 +33,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from season_sim.award_fit import fit_all, load_voting, previous_season, vote_history, vote_shares  # noqa: E402
-from season_sim.fetch import fetch_bundle, fetch_history  # noqa: E402
+from season_sim.award_fit import (fit_all, leader_record, load_voting, params, previous_season,  # noqa: E402
+                                  vote_history, vote_shares)
+from season_sim.fetch import fetch_bundle, fetch_history, fetch_to_date  # noqa: E402
 from season_sim.live_markets import live_blocks, merge as merge_live  # noqa: E402
 from season_sim.model import build_model, is_rookie, isfinite_all, load_injuries, load_ph_ratings  # noqa: E402
 from season_sim.awards import award_stats, load_inputs, simulated_shares, trackers  # noqa: E402
@@ -266,7 +267,13 @@ def voting_records(voting_path: Path, season: str) -> dict:
     return {a: vote_history(by, season) for a, by in voting.items()}
 
 
-def fit_award_models(cache: Path, voting_path: Path) -> dict | None:
+def games_played_now(bundle: dict) -> float | None:
+    """The clubs' mean games played today, from the standings the bundle read."""
+    gps = [float(t.get("gamesPlayed") or 0) for t in (bundle.get("standings_now") or {}).get("standings", [])]
+    return round(sum(gps) / len(gps), 1) if gps and sum(gps) > 0 else None
+
+
+def fit_award_models(cache: Path, voting_path: Path, games_now: float | None = None) -> dict | None:
     """Fit each voted award's model to past ballots; None (the old weights) when that cannot be done."""
     try:
         voting = load_voting(voting_path)
@@ -289,8 +296,22 @@ def fit_award_models(cache: Path, voting_path: Path) -> dict | None:
                         f"winners {held['fittedWinners']} v {held['defaultWinners']}" if held else "")
                      + (f"; base {held['baseLoss']} ({held['baseWinners']} winners) v extended "
                         f"{held['extendedLoss']} ({held['extendedWinners']})" if "baseLoss" in held else "")
+                     + (f" v full {held['fullLoss']} ({held['fullWinners']})" if "fullLoss" in held else "")
                      + f"; {r['ballotNamesUnmatched']} of {r['ballotNames']} ballot names unmatched"
                      + (f"; weights {dict(zip(r['features'], r['beta']))}" if r.get("beta") else ""))
+    # How often the Selke model's leader at this point of past seasons went
+    # on to win (the season so far, rebuilt from the NHL's by-date reports).
+    if games_now and "selke" in report:
+        try:
+            to_date = fetch_to_date(cache, sorted(voting.get("selke", {})), games_now)
+            rec = leader_record("selke", voting, to_date, params(report)["selke"])
+        except Exception as exc:  # noqa: BLE001 - the record is a note, never a reason for no page
+            print(f"::warning::The Selke leader record could not be built ({type(exc).__name__}: {exc})")
+            rec = None
+        if rec:
+            report["selke"]["leaderRecord"] = rec
+            lines.append(f"selke leader record about {rec['games']} games in: won {rec['leaderWon']} of {rec['seasons']}, "
+                         f"winner in top 3 {rec['winnerTop3']} of {rec['seasons']}")
     # One notice, so the run's summary shows what each award model ran on.
     print(f"::notice title=Award fits ({len(history)} past seasons rebuilt)::" + "%0A".join(lines))
     return report
@@ -353,7 +374,8 @@ def main(argv: list[str] | None = None) -> int:
         stats = {}
     print(f"Award stats: {len(stats)} skaters" + (", shift-chart defence ratings read" if (ph or {}).get("skater_defence") else
                                                   ", defence from MoneyPuck on-ice xG (no shift-chart ratings)"))
-    fit = fit_award_models(Path(args.cache), Path(args.voting)) if award_inputs is not None else None
+    fit = fit_award_models(Path(args.cache), Path(args.voting), games_now=games_played_now(bundle)) \
+        if award_inputs is not None else None
     site = compose(model, result, notes, _team_colors(), generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    award_inputs=award_inputs, award_stats_by_id=stats, award_fit=fit,
                    previous=_read_previous(args.previous), prior_votes=last_seasons_votes(Path(args.voting), model["season"]),

@@ -4585,6 +4585,24 @@ Re-derive rather than trust if the data has moved.
   No card, snapshot, ledger, model or stake changes.
   `tests/test_award_races_match_the_reference_models.py`.
 
+- **2026-11-29: the Selke is pushed furthest (Cooper: "selke is the most
+  important one to me"). Site only.** A third Selke model
+  (`award_fit.FULL_EXTRA`) adds 5v5 shot attempts against with him on the
+  ice against his teammates (`ca_rel`), ice time away from the power play
+  (`toi_no_pp`) and his share of own-end shift starts (`dzone`), all from
+  MoneyPuck's free tables; it is used only if it beats the extended model on
+  held-out ballots and names at least as many winners. Quality of
+  competition has no free table back to 2010-11 and is not read. The Selke
+  tracker weighs the simulated model at 0.65, the one book at 0.25 and the
+  preseason poll at 0.1 (`awards.SIM_WEIGHTS_BY_AWARD`), because that book
+  had not moved a line in weeks and still led with a player who had not
+  played. And the page says how often the model's leader at this point of
+  past seasons went on to win (`award_fit.leader_record`, the season so far
+  rebuilt from the NHL's by-date reports, `fetch.fetch_to_date`; MoneyPuck's
+  on-ice numbers are whole seasons only and count as average there). No
+  card, snapshot, ledger, model or stake changes.
+  `tests/test_the_selke_reads_what_its_voters_read.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

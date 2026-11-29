@@ -425,3 +425,94 @@ def fetch_history(cache: Path, seasons: list[str], *, moneypuck_seasons: set[str
         out[s] = dict(season=s, skaters=summaries[s], goalies=goalies, born=born, prior_gp=prior_gp,
                       berths=berths, games=games, team_pct=team_pct, moneypuck=mp, goalie_mp=goalie_mp)
     return out
+
+
+#: The NHL stats reports a season-to-date Selke field is rebuilt from.
+TO_DATE_REPORTS = ("summary", "faceoffwins", "timeonice", "realtime")
+
+
+def _standings_games(path: Path) -> float | None:
+    try:
+        table = json.loads(path.read_text()).get("standings", [])
+    except (OSError, ValueError):
+        return None
+    gps = [float(t.get("gamesPlayed") or 0) for t in table]
+    return sum(gps) / len(gps) if gps else None
+
+
+def date_at_games(cache: Path, season: str, target: float, meta: dict) -> str | None:
+    """The first date of ``season`` by which its clubs had played ``target`` games on average.
+
+    Searched by halving between the season's first and last standings days,
+    each day's standings cached for good (a closed season never changes)."""
+    from datetime import timedelta
+
+    m = meta.get(season) or {}
+    try:
+        lo, hi = date.fromisoformat(m["standingsStart"]), date.fromisoformat(m["standingsEnd"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+    def games_on(d: date) -> float | None:
+        path = Path(cache) / "history" / "to_date" / f"standings_{d.isoformat()}.json"
+        _get(f"{NHL}/standings/{d.isoformat()}", path, required=False, ttl_hours=None)
+        return _standings_games(path)
+
+    end_games = games_on(hi)
+    if end_games is None or end_games < target:
+        return None
+    while (hi - lo).days > 1:
+        mid = lo + timedelta(days=(hi - lo).days // 2)
+        g = games_on(mid)
+        if g is None:
+            return None
+        if g >= target:
+            hi = mid
+        else:
+            lo = mid
+    return hi.isoformat()
+
+
+def fetch_to_date(cache: Path, seasons: list[str], target_games: float) -> dict[str, dict]:
+    """Closed seasons' skater stats as they stood ``target_games`` games in.
+
+    {season: {"date": "YYYY-MM-DD", "games": clubs' mean games then,
+    "skaters": {playerId: merged row of :data:`TO_DATE_REPORTS`}}}. Nothing
+    here is required: a season whose date or reports do not arrive is left
+    out."""
+    cache = Path(cache)
+    meta_path = cache / "standings_season.json"
+    _get(f"{NHL}/standings-season", meta_path, required=False, ttl_hours=CURRENT_TTL_HOURS)
+    try:
+        meta = {str(s["id"]): s for s in json.loads(meta_path.read_text())["seasons"]}
+    except (OSError, ValueError, KeyError):
+        return {}
+    out: dict[str, dict] = {}
+    shown = False
+    for s in seasons:
+        d = date_at_games(cache, s, target_games, meta)
+        if not d:
+            continue
+        rows: dict[int, dict] = {}
+        for kind in TO_DATE_REPORTS:
+            path = cache / "history" / "to_date" / f"{kind}_{s}_{d}.json"
+            url = (f"{STATS}/skater/{kind}?isAggregate=false&isGame=false&limit=-1&sort=playerId"
+                   f"&cayenneExp=seasonId={s}%20and%20gameTypeId=2%20and%20gameDate%3C%3D%22{d}%22")
+            if not _get(url, path, required=False, ttl_hours=None):
+                continue
+            try:
+                data = json.loads(path.read_text()).get("data", [])
+            except ValueError:
+                continue
+            if data and not shown:
+                print(f"to-date {kind} {s}: fields {sorted(data[0])}")
+            for q in data:
+                try:
+                    rows.setdefault(int(q["playerId"]), {}).update(q)
+                except (KeyError, TypeError, ValueError):
+                    continue
+        shown = True
+        games = _standings_games(cache / "history" / "to_date" / f"standings_{d}.json")
+        if rows:
+            out[s] = dict(date=d, games=games or target_games, skaters=rows)
+    return out

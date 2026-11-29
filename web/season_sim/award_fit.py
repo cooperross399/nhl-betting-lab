@@ -53,7 +53,8 @@ FEATURES = {
     "norris": ("points_pg", "toi", "defence", "games", "team_pct", "prior_vote",
                "assists_pg", "plus_minus", "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
     "selke": ("defence", "faceoffs", "pk", "puck", "offence", "games", "prior_vote",
-              "plus_minus", "fo_taken", "pk_share", "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
+              "plus_minus", "fo_taken", "pk_share", "prior_vote_2_5", "vote_years3", "won_last", "times_won",
+              "ca_rel", "toi_no_pp", "dzone"),
     "vezina": ("wins", "gsax", "sv", "games", "team_pct", "prior_vote",
                "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
     "calder": ("points_vs_leader", "defenseman", "games"),
@@ -79,6 +80,16 @@ BASE_FEATURES = {
     "calder": ("points_vs_leader", "defenseman", "games"),
     "lady_byng": ("points_pg", "pim", "games", "defenseman", "prior_vote"),
 }
+#: A third model for the Selke (Cooper, 2026-11-29: "selke is the most
+#: important one to me"): the extended one plus what the reference site's
+#: Selke reads beside it and free tables carry for every season since
+#: 2010-11: 5v5 shot attempts against with him on the ice against his
+#: teammates, ice time away from the power play, and the share of his shifts
+#: started in his own end. Quality of competition has no free table that far
+#: back, so it is not read. Fitted and gated like the others
+#: (:func:`fit_award`): it is used only if it beats the extended model held
+#: out.
+FULL_EXTRA = {"selke": ("ca_rel", "toi_no_pp", "dzone")}
 #: The longer voting record, read off the ballots on file.
 HISTORY = ("prior_vote_2_5", "vote_years3", "won_last", "times_won")
 #: Wins on file count up to this many.
@@ -106,6 +117,8 @@ FEATURE_LABELS = {
     "g_wins": "a goalie's wins", "g_gsax": "a goalie's goals saved above expected", "g_sv": "a goalie's save percentage",
     "assists_pg": "assists a game", "plus_minus": "plus-minus", "fo_taken": "faceoffs taken",
     "pk_share": "share of his ice time on the penalty kill",
+    "ca_rel": "5v5 shot attempts against when he is on the ice, against his teammates",
+    "toi_no_pp": "ice time away from the power play", "dzone": "shifts started in his own end",
     "prior_vote_2_5": "his votes two to five seasons back", "vote_years3": "seasons with votes in the last three",
     "won_last": "won it last season", "times_won": "times he has won it",
 }
@@ -310,16 +323,24 @@ def fit_award(award: str, data: dict[str, tuple[np.ndarray, np.ndarray]]) -> dic
         return out
     base_cols = [feats.index(f) for f in BASE_FEATURES[award]]
     all_cols = list(range(len(feats)))
+    extra = FULL_EXTRA.get(award, ())
+    ext_cols = [i for i in all_cols if feats[i] not in extra]
     dll, dhits = 0.0, 0
     for s in seasons:
         got, hit = _score(b0, *data[s])
         dll += got; dhits += hit
     base = _held_out(data, seasons, b0, base_cols)
-    ext = _held_out(data, seasons, b0, all_cols) if len(all_cols) > len(base_cols) else base
-    # The extended model must predict the held-out ballots better and name
-    # at least as many of their winners.
-    wins_ext = ext["loss"] < base["loss"] and ext["hits"] >= base["hits"]
-    variant, cols, best = ("extended", all_cols, ext) if wins_ext else ("base", base_cols, base)
+    ext = _held_out(data, seasons, b0, ext_cols) if len(ext_cols) > len(base_cols) else base
+    # Each larger model must predict the held-out ballots better than the
+    # one it extends and name at least as many of their winners.
+    variant, cols, best = "base", base_cols, base
+    if ext["loss"] < best["loss"] and ext["hits"] >= best["hits"]:
+        variant, cols, best = "extended", ext_cols, ext
+    full = None
+    if extra:
+        full = _held_out(data, seasons, b0, all_cols)
+        if full["loss"] < best["loss"] and full["hits"] >= best["hits"]:
+            variant, cols, best = "full", all_cols, full
     beta = np.array(b0, dtype=float)
     beta[[i for i in all_cols if i not in cols]] = 0.0
     beta[cols] = fit_beta([(data[t][0][..., cols], data[t][1]) for t in seasons], b0[cols])
@@ -333,7 +354,8 @@ def fit_award(award: str, data: dict[str, tuple[np.ndarray, np.ndarray]]) -> dic
         heldOut=dict(fittedLoss=round(best["loss"] / n, 4), defaultLoss=round(dll / n, 4),
                      fittedWinners=best["hits"], defaultWinners=dhits,
                      baseLoss=round(base["loss"] / n, 4), baseWinners=base["hits"],
-                     extendedLoss=round(ext["loss"] / n, 4), extendedWinners=ext["hits"]),
+                     extendedLoss=round(ext["loss"] / n, 4), extendedWinners=ext["hits"],
+                     **(dict(fullLoss=round(full["loss"] / n, 4), fullWinners=full["hits"]) if full else {})),
     )
     if not better:
         out["reason"] = "the fitted weights did not predict held-out ballots better"
@@ -419,6 +441,7 @@ def season_fields(hist: dict, award_stats_fn, is_rookie_fn) -> dict:
             gp=gp, pim=_f(q.get("penaltyMinutes"), 0.0) / max(gp, 1.0),
             goals_pg=_f(q.get("goals"), 0.0) / max(gp, 1.0), assists_pg=_f(q.get("assists"), 0.0) / max(gp, 1.0),
             plus_minus=_f(q.get("plusMinus")) / max(gp, 1.0), fo_taken=_f(st.get("fo_taken")), pk_share=_f(st.get("pk_share")),
+            toi_no_pp=_f(st.get("toi_no_pp")), dzone=_f(st.get("dzone")), ca_rel=_f(st.get("ca_rel")),
             rookie=_rookie(is_rookie_fn, prior_gp.get(q["playerId"], []), born.get(q["playerId"]), season),
         ))
     # Each skater's lead over his club's next-best scorer (his last club).
@@ -545,7 +568,8 @@ def fit_data(award: str, ballots: list[dict], fields: dict, prior: dict | None =
         return None, missed
     cols = {k: [r.get(k, float("nan")) for r in pool] for k in
             ("points", "games", "berth", "d", "g", "toi", "defence", "faceoffs", "pk", "puck", "wins", "gsax", "sv",
-             "points_pg", "team_lead", "team_pct", "pim", "goals_pg", "assists_pg", "plus_minus", "fo_taken", "pk_share")
+             "points_pg", "team_lead", "team_pct", "pim", "goals_pg", "assists_pg", "plus_minus", "fo_taken", "pk_share",
+             "toi_no_pp", "dzone", "ca_rel")
             if any(k in r for r in pool)}
     record = {k: (v if isinstance(v, dict) else dict(prior_vote=float(v))) for k, v in (prior or {}).items()}
     for f in ("prior_vote", *HISTORY):
@@ -572,3 +596,87 @@ def fit_all(voting: dict, history: dict[str, dict], award_stats_fn, is_rookie_fn
         r["ballotNames"] = ballots
         report[award] = r
     return report
+
+
+# ----------------------------------------------------------------------
+# how often the leader at this point goes on to win
+# ----------------------------------------------------------------------
+def _first(q: dict, *keys: str) -> float:
+    for k in keys:
+        v = _f(q.get(k))
+        if not math.isnan(v):
+            return v
+    return float("nan")
+
+
+def selke_rows_to_date(skaters: dict[int, dict], games: float) -> list[dict]:
+    """A season's Selke field as it stood ``games`` games in, from the NHL's
+    season-to-date reports (:func:`season_sim.fetch.fetch_to_date`).
+
+    Every stat the model reads that the NHL keeps by date is filled; the
+    5v5 on-ice numbers and zone starts (MoneyPuck's, whole seasons only) are
+    left unknown, which counts as average."""
+    rows = []
+    games = max(float(games), 1.0)
+    for pid, q in skaters.items():
+        if q.get("positionCode") == "D":
+            continue
+        gp = _first(q, "gamesPlayed")
+        if not gp or math.isnan(gp) or gp <= 0:
+            continue
+        toi = _first(q, "timeOnIcePerGame") / 60.0
+        pk = _first(q, "shTimeOnIcePerGame") / 60.0
+        pp = _first(q, "ppTimeOnIcePerGame") / 60.0
+        won = _first(q, "totalFaceoffWins", "faceoffsWon", "faceoffWins")
+        lost = _first(q, "totalFaceoffLosses", "faceoffsLost", "faceoffLosses")
+        teams = [t.strip() for t in str(q.get("teamAbbrevs") or "").split(",") if t.strip()]
+        rows.append(dict(
+            key=name_key(q.get("skaterFullName") or ""), teams=teams, pos="F", id=pid,
+            points=_f(q.get("points"), 0.0), points_pg=_f(q.get("points"), 0.0) / gp, gp=gp,
+            games=min(gp / games, 1.0), toi=toi,
+            faceoffs=(won - lost) / gp if not (math.isnan(won) or math.isnan(lost)) else float("nan"),
+            fo_taken=(won + lost) / gp if not (math.isnan(won) or math.isnan(lost)) else float("nan"),
+            pk=pk, pk_share=pk / toi if toi > 0 and not math.isnan(pk) else float("nan"),
+            toi_no_pp=toi - pp if not math.isnan(pp) else float("nan"),
+            puck=(_first(q, "takeaways") - _first(q, "giveaways")) / gp,
+            plus_minus=_f(q.get("plusMinus")) / gp,
+            defence=float("nan"), ca_rel=float("nan"), dzone=float("nan"),
+        ))
+    min_gp = MIN_GP * games / 82.0
+    field = [r for r in sorted(rows, key=lambda r: -r["points"]) if r["gp"] >= min_gp and (r["toi"] or 0) >= 14.0]
+    return field[:POOL["selke"]]
+
+
+def leader_record(award: str, voting: dict, to_date: dict[str, dict], beta) -> dict | None:
+    """How often this award model's leader, rated on each past season's stats
+    as they stood at the same point, went on to win, and how often the winner
+    was in its top three. ``None`` when no season can be rebuilt."""
+    if award != "selke":
+        return None
+    by = voting.get(award) or {}
+    won = top3 = n = 0
+    games = []
+    for season, rec in sorted(to_date.items()):
+        ballots = by.get(season)
+        if not ballots:
+            continue
+        pool = selke_rows_to_date(rec["skaters"], rec["games"])
+        if len(pool) < 2:
+            continue
+        record = vote_history(by, season)
+        cols = {k: [r[k] for r in pool] for k in ("points", "points_pg", "games", "toi", "faceoffs", "fo_taken", "pk",
+                                                   "pk_share", "toi_no_pp", "puck", "plus_minus", "defence",
+                                                   "ca_rel", "dzone")}
+        for f in ("prior_vote", *HISTORY):
+            cols[f] = [record.get(r["key"], {}).get(f, 0.0) for r in pool]
+        p = shares(design(award, cols), beta)[0]
+        order = [pool[i]["key"] for i in np.argsort(-p)]
+        winner = name_key(max(ballots, key=lambda b: b["votes"])["player"])
+        n += 1
+        won += order[0] == winner
+        top3 += winner in order[:3]
+        games.append(rec["games"])
+    if not n:
+        return None
+    return dict(seasons=n, leaderWon=won, winnerTop3=top3, games=round(sum(games) / len(games), 1),
+                first=min(s for s in to_date if by.get(s)), last=max(s for s in to_date if by.get(s)))
