@@ -38,7 +38,7 @@ from season_sim.award_fit import (fit_all, leader_record, load_voting, params, p
 from season_sim.fetch import fetch_bundle, fetch_history, fetch_to_date  # noqa: E402
 from season_sim.live_markets import live_blocks, merge as merge_live  # noqa: E402
 from season_sim.model import build_model, is_rookie, isfinite_all, load_injuries, load_ph_ratings  # noqa: E402
-from season_sim.awards import award_stats, load_inputs, simulated_shares, trackers  # noqa: E402
+from season_sim.awards import award_stats, load_inputs, name_key, simulated_shares, trackers  # noqa: E402
 from season_sim.simulate import simulate  # noqa: E402
 
 DEFAULT_NOTES = HERE.parent / "data" / "season_sim" / "roster_notes.json"
@@ -412,7 +412,48 @@ def main(argv: list[str] | None = None) -> int:
             for r in tr["rows"][:5]))
     if ranked:
         print("::notice title=Award rankings::" + "%0A".join(ranked))
+    selke_lines = selke_race_stats(site, model, stats, voting_records(Path(args.voting), model["season"]))
+    if selke_lines:
+        print("::notice title=Selke race stats::" + "%0A".join(selke_lines))
     return 0
+
+
+def selke_race_stats(site: dict, model: dict, stats: dict, records: dict) -> list[str]:
+    """One log line per player in the Selke race: what the model reads, this season and blended.
+
+    Each figure is ``season/blended``: this season's rate alone, then the rate
+    the model reads (this season blended with last). Log only; nothing here
+    reaches the page.
+    """
+    rows = (((site.get("trophies") or {}).get("voted") or {}).get("selke") or {}).get("rows") or []
+    ids = {name_key(q["name"]): q.get("id") for qs in model["players"].values() for q in qs if not q.get("filler")}
+    rec = records.get("selke") or {}
+
+    def fmt(v, nd=2):
+        return "-" if v is None else f"{v:.{nd}f}"
+
+    out = []
+    for r in rows[:12]:
+        st = stats.get(ids.get(name_key(r["name"]))) or {}
+        if not st:
+            out.append(f"{r['name']}: no stats")
+            continue
+        se, now = st.get("season_rates") or {}, st.get("now") or {}
+
+        def pair(k, nd=2):
+            return f"{fmt(se.get(k), nd)}/{fmt(st.get(k), nd)}"
+        vr = rec.get(name_key(r["name"])) or {}
+        out.append(
+            f"{r['name']} ({r.get('team')}, tracker {r['tracker']:.1%}): gp {now.get('gp')}; "
+            f"5v5 xGA prevented/gm {pair('defence', 3)}; CA rel/60 {pair('ca_rel', 1)}; "
+            f"PK min/gm {pair('pk')}; PK share {pair('pk_share', 3)}; TOI no PP {pair('toi_no_pp')}; "
+            f"TOI {now.get('toi')}; +/- {now.get('pm')} ({pair('pm')}/gm); "
+            f"takeaways-giveaways/gm {pair('puck')}; hits/gm {fmt(se.get('hits'))}; blocks/gm {fmt(se.get('blocks'))}; "
+            f"D-zone start share {pair('dzone', 3)}; "
+            f"votes last season {fmt(vr.get('prior_vote'), 3)}, 2-5 back {fmt(vr.get('prior_vote_2_5'), 3)}, "
+            f"years with votes (last 3) {int(vr.get('vote_years3', 0))}, won last {int(vr.get('won_last', 0))}, "
+            f"times won {int(vr.get('times_won', 0))}")
+    return out
 
 
 if __name__ == "__main__":

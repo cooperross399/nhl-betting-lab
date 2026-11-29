@@ -352,6 +352,9 @@ def award_stats(bundle: dict, *, defence: dict[str, float] | None = None) -> dic
             out["faceoffs"] = (_f(m_all, "faceoffsWon") - _f(m_all, "faceoffsLost")) / mgp
             out["puck"] = (_f(m_all, "I_F_takeaways") - _f(m_all, "I_F_giveaways")) / mgp
             out["pk"] = _f(m_pk, "icetime") / 60.0 / mgp if m_pk else 0.0
+            # Read by no model; printed in the Selke race's log line only.
+            out["hits"] = _f(m_all, "I_F_hits") / mgp
+            out["blocks"] = _f(m_all, "shotsBlockedByPlayer") / mgp
             out["fo_taken"] = (_f(m_all, "faceoffsWon") + _f(m_all, "faceoffsLost")) / mgp
             if out["toi"] > 0:
                 out["pk_share"] = out["pk"] / out["toi"]
@@ -392,6 +395,11 @@ def award_stats(bundle: dict, *, defence: dict[str, float] | None = None) -> dic
                           p=int(q.get("points") or 0), pim=int(q.get("penaltyMinutes") or 0),
                           toi=round(float(q.get("timeOnIcePerGame") or 0) / 60.0, 1),
                           fo=(round(float(q["faceoffWinPct"]), 3) if q.get("faceoffWinPct") not in (None, "") else None))
+        # This season's rates alone (before the blend with last season), and
+        # his plus-minus as it stands, for the Selke race's log line.
+        row["season_rates"] = dict(now)
+        if q.get("plusMinus") not in (None, ""):
+            row["now"]["pm"] = int(q["plusMinus"])
         if defence and str(pid) in defence:
             row["defence"] = float(defence[str(pid)])
         stats[pid] = row
