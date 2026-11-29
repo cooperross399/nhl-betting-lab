@@ -198,7 +198,8 @@ def design(award: str, cols: dict) -> np.ndarray:
     shapes = [arr(k).shape for k in cols]
     S = max(s[0] for s in shapes)
     P = shapes[0][1]
-    goalie = np.nan_to_num(arr("g")) if "g" in cols else np.zeros((1, P))
+    # Only the Hart mixes goalies and skaters; the Vezina's field is all goalies.
+    goalie = np.nan_to_num(arr("g")) if award == "hart" and "g" in cols else np.zeros((1, P))
     is_g = np.broadcast_to(goalie > 0, (S, P))
     feats = []
     for f in FEATURES[award]:
@@ -315,7 +316,10 @@ def fit_award(award: str, data: dict[str, tuple[np.ndarray, np.ndarray]]) -> dic
         dll += got; dhits += hit
     base = _held_out(data, seasons, b0, base_cols)
     ext = _held_out(data, seasons, b0, all_cols) if len(all_cols) > len(base_cols) else base
-    variant, cols, best = ("extended", all_cols, ext) if ext["loss"] < base["loss"] else ("base", base_cols, base)
+    # The extended model must predict the held-out ballots better and name
+    # at least as many of their winners.
+    wins_ext = ext["loss"] < base["loss"] and ext["hits"] >= base["hits"]
+    variant, cols, best = ("extended", all_cols, ext) if wins_ext else ("base", base_cols, base)
     beta = np.array(b0, dtype=float)
     beta[[i for i in all_cols if i not in cols]] = 0.0
     beta[cols] = fit_beta([(data[t][0][..., cols], data[t][1]) for t in seasons], b0[cols])

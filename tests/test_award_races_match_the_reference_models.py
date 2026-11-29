@@ -115,7 +115,10 @@ def test_hart_ballots_for_goalies_are_matched_and_the_fit_learns_wins() -> None:
     assert report["variant"] in ("base", "extended") and report["featuresUsed"]
     held = report["heldOut"]
     assert {"baseLoss", "extendedLoss", "baseWinners", "extendedWinners"} <= set(held)
-    assert held["fittedLoss"] == min(held["baseLoss"], held["extendedLoss"])
+    if report["variant"] == "extended":
+        assert held["extendedLoss"] < held["baseLoss"] and held["extendedWinners"] >= held["baseWinners"]
+    else:
+        assert held["fittedLoss"] == held["baseLoss"]
     if report["variant"] == "extended":
         assert report["beta"][af.FEATURES["hart"].index("g_wins")] > 0
 
@@ -135,3 +138,10 @@ def test_the_simulated_hart_rates_starting_goalies() -> None:
     assert sum(hart["share"].values()) == pytest.approx(1.0, abs=1e-6)
     line = why_line("hart", None, dict(now=dict(gs=20, w=14, sv=0.921)), mates=[], playoff=0.8, games=82)
     assert line.startswith("goalie: 14 wins in 20 starts") and "80% to make the playoffs" in line
+
+
+def test_the_vezina_field_is_rated_on_goalie_numbers_even_though_its_rows_are_goalies() -> None:
+    cols = dict(wins=[45.0, 30.0, 20.0], gsax=[0.5, 0.0, -0.3], sv=[0.925, 0.910, 0.900], games=[0.8, 0.7, 0.6],
+                g=[1.0, 1.0, 1.0])
+    X = af.design("vezina", cols)[0]
+    assert X[0, af.FEATURES["vezina"].index("wins")] > 0 > X[2, af.FEATURES["vezina"].index("wins")]
