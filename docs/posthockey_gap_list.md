@@ -50,3 +50,28 @@ is this lab's choice, made before any price was read.
 
 Nothing here is measured against prices. A forward row frozen from
 2026-10-26 on carries the blended number.
+
+## Award races (read 2026-11-29)
+
+PostHockey's award race (`/api/v1/awards/race`, public, no account) rates
+the Hart, Norris, Vezina, Selke and Lady Byng from season stats into a
+projected share of the vote, fitted to past ballots; it publishes the share
+and withholds a win probability, which failed its own pre-registered check.
+
+| Piece | PostHockey | This lab |
+|:--|:--|:--|
+| Hart field | Skaters and goalies (Wallstedt 3rd, Oettinger 6th on 2026-11-29) | Goalies rated too since 2026-11-29 (wins, goals saved above expected, save percentage, scored among goalies) |
+| Voting history | Last season's share; for Vezina, Selke, Lady Byng also votes two to five seasons back, seasons with votes in the last three, a win last season, wins in all | All of those, on every award but the Calder, since 2026-11-29 |
+| Norris | Assists, ice time, points, plus-minus, Net Rating | Points, ice time, 5v5 chances allowed against teammates, club record; plus assists and plus-minus since 2026-11-29 |
+| Selke | Plus-minus, faceoffs taken, PK share of ice time, ice time off the PP, 5v5 attempts against per 60, quality of competition | Faceoff net, PK minutes, takeaways less giveaways, 5v5 chances allowed, capped scoring; plus plus-minus, faceoffs taken and PK share since 2026-11-29 |
+| Season to come | Pace and a full-season forecast | 10,000 simulated seasons |
+| Markets and polls | Not used | Blended in (odds, prediction markets, media polls) |
+| Calder | Not modelled | Modelled |
+| A leader's track record | "Through game N the leader has gone on to win X% of the last 16" | Not built: needs each past season's standings at game N |
+
+Each new feature is used only through the held-out gate: every award is
+fitted with and without them, and the extended model runs only when it
+predicts the held-out seasons' ballots better (`award_fit.fit_award`).
+Not built: Net Rating's defensive half beyond the shift-chart rating
+already read, ice time off the power play, quality of competition, GAA and
+share of the team's shots faced.

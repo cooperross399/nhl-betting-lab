@@ -47,13 +47,44 @@ import numpy as np
 #: (:data:`OFFENCE_KNEE`), because no scoring leader has won it. No z-score
 #: counts past :data:`Z_CAP` standard deviations.
 FEATURES = {
-    "hart": ("points_vs_leader", "playoffs", "games", "defenseman", "team_lead", "team_pct", "prior_vote"),
+    "hart": ("points_vs_leader", "playoffs", "games", "defenseman", "team_lead", "team_pct", "prior_vote",
+             "goalie", "goals_pg", "g_wins", "g_gsax", "g_sv",
+             "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
+    "norris": ("points_pg", "toi", "defence", "games", "team_pct", "prior_vote",
+               "assists_pg", "plus_minus", "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
+    "selke": ("defence", "faceoffs", "pk", "puck", "offence", "games", "prior_vote",
+              "plus_minus", "fo_taken", "pk_share", "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
+    "vezina": ("wins", "gsax", "sv", "games", "team_pct", "prior_vote",
+               "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
+    "calder": ("points_vs_leader", "defenseman", "games"),
+    "lady_byng": ("points_pg", "pim", "games", "defenseman", "prior_vote",
+                  "prior_vote_2_5", "vote_years3", "won_last", "times_won"),
+}
+#: The model each award ran on before 2026-11-29. Cooper asked for the award
+#: races to be as good as the reference site's (2026-11-29), whose award
+#: models read goalies in the Hart, each candidate's longer voting record
+#: (votes two to five seasons back, seasons with votes in the last three, a
+#: win last season, wins on file), plus-minus and assists for defensemen, and
+#: faceoff volume and penalty-kill share for the Selke. The extended models
+#: above add those; each award is fitted both ways and the extended one is
+#: used only when it predicts held-out seasons' ballots better than this
+#: one (:func:`fit_award`). The Hart's base keeps the goalie flag, so both
+#: are scored on the same field (goalies included) and a goalie's chance in
+#: the base is his position's average.
+BASE_FEATURES = {
+    "hart": ("points_vs_leader", "playoffs", "games", "defenseman", "team_lead", "team_pct", "prior_vote", "goalie"),
     "norris": ("points_pg", "toi", "defence", "games", "team_pct", "prior_vote"),
     "selke": ("defence", "faceoffs", "pk", "puck", "offence", "games", "prior_vote"),
     "vezina": ("wins", "gsax", "sv", "games", "team_pct", "prior_vote"),
     "calder": ("points_vs_leader", "defenseman", "games"),
     "lady_byng": ("points_pg", "pim", "games", "defenseman", "prior_vote"),
 }
+#: The longer voting record, read off the ballots on file.
+HISTORY = ("prior_vote_2_5", "vote_years3", "won_last", "times_won")
+#: Wins on file count up to this many.
+TIMES_WON_CAP = 3
+#: The Hart field's goalies: those with this share of their club's starts.
+HART_GOALIE_SHARE = 0.4
 #: No feature counts past this many standard deviations from the field's mean.
 Z_CAP = 3.0
 #: The Selke's offence counts in full up to this z-score (about first-line
@@ -71,14 +102,19 @@ FEATURE_LABELS = {
     "gsax": "goals saved above expected", "sv": "save percentage",
     "team_lead": "his lead over his club's next-best scorer", "team_pct": "his club's record",
     "prior_vote": "his share of last season's vote", "offence": "scoring, counted in full up to first-line level",
-    "pim": "penalty minutes a game",
+    "pim": "penalty minutes a game", "goalie": "plays goal", "goals_pg": "goals a game",
+    "g_wins": "a goalie's wins", "g_gsax": "a goalie's goals saved above expected", "g_sv": "a goalie's save percentage",
+    "assists_pg": "assists a game", "plus_minus": "plus-minus", "fo_taken": "faceoffs taken",
+    "pk_share": "share of his ice time on the penalty kill",
+    "prior_vote_2_5": "his votes two to five seasons back", "vote_years3": "seasons with votes in the last three",
+    "won_last": "won it last season", "times_won": "times he has won it",
 }
 #: The hand-set models these fits start from (and fall back to): softmax
 #: weights, i.e. the old composite weights times their temperature (2.2), the
 #: old Hart and Calder power of six on points against the leader, and the old
 #: Hart playoff factor 0.25 + 0.75 x berth, which is log 4 on a berth.
 TEMP = 2.2
-DEFAULTS = {
+_OLD = {
     "hart": (6.0, math.log(4.0), 0.0, 0.0, 0.0, 0.0, 0.0),
     "norris": (TEMP * 0.5, TEMP * 0.2, TEMP * 0.3, 0.0, 0.0, 0.0),
     "selke": (TEMP * 0.3, TEMP * 0.2, TEMP * 0.15, TEMP * 0.1, TEMP * 0.25, 0.0, 0.0),
@@ -87,6 +123,12 @@ DEFAULTS = {
     # The Lady Byng goes to a scorer who is rarely penalised.
     "lady_byng": (TEMP * 0.5, -TEMP * 0.5, 0.0, -1.0, 0.0),
 }
+#: A goalie's starting place in the old Hart model: e^-6 of the leader's
+#: weight each, about 3% of the vote to the position, which is roughly what
+#: goalies took in Hart ballots before Hellebuyck's win.
+GOALIE_DEFAULT = -6.0
+DEFAULTS = {a: tuple(_OLD[a]) + tuple(GOALIE_DEFAULT if f == "goalie" else 0.0 for f in FEATURES[a][len(_OLD[a]):])
+            for a in FEATURES}
 #: How hard the fit is pulled toward the old weights.
 RIDGE = 0.05
 #: The share of games played is floored here before its log is taken, so a
@@ -140,7 +182,13 @@ def design(award: str, cols: dict) -> np.ndarray:
     ``puck``, ``wins``, ``gsax``, ``sv``, ``points_pg``, ``team_lead`` (log
     of his points over his club's next-best scorer's), ``team_pct`` (his
     club's points percentage), ``prior_vote`` (his share of this award's vote
-    last season, 0 when he got none) and ``pim`` (penalty minutes a game).
+    last season, 0 when he got none) and ``pim`` (penalty minutes a game);
+    since 2026-11-29 also ``goals_pg``, ``assists_pg``, ``plus_minus`` (a
+    game), ``fo_taken`` (faceoffs taken a game), ``pk_share`` (share of his
+    ice time shorthanded), the voting record of :data:`HISTORY`, and ``g``
+    (1 for a goalie in the Hart field, whose ``wins``, ``gsax`` and ``sv``
+    are scored among the goalies while the skaters' numbers are scored among
+    the skaters).
     A column the caller does not have counts as average (0 for the raw ones).
     """
     def arr(k: str) -> np.ndarray:
@@ -150,35 +198,55 @@ def design(award: str, cols: dict) -> np.ndarray:
     shapes = [arr(k).shape for k in cols]
     S = max(s[0] for s in shapes)
     P = shapes[0][1]
+    goalie = np.nan_to_num(arr("g")) if "g" in cols else np.zeros((1, P))
+    is_g = np.broadcast_to(goalie > 0, (S, P))
     feats = []
     for f in FEATURES[award]:
         if f == "points_vs_leader":
-            pts = np.maximum(arr("points"), 0.5)
-            v = np.log(pts / pts.max(axis=-1, keepdims=True))
+            raw = np.broadcast_to(arr("points"), (S, P)).astype(float)
+            pts = np.maximum(np.where(is_g | np.isnan(raw), 0.5, raw), 0.5)
+            lead = np.where(is_g, 0.5, pts).max(axis=-1, keepdims=True)
+            # A goalie's points say nothing: he is rated on his own block.
+            v = np.where(is_g, 0.0, np.log(pts / lead))
         elif f == "playoffs":
             v = arr("berth")
         elif f == "games":
             v = np.log(np.clip(arr("games"), GAMES_FLOOR, 1.0))
         elif f == "defenseman":
-            v = arr("d")
+            v = np.nan_to_num(arr("d"))
+        elif f == "goalie":
+            v = goalie.astype(float)
         elif f == "team_lead":
             v = np.clip(np.nan_to_num(arr("team_lead")), -TEAM_LEAD_CLIP, TEAM_LEAD_CLIP) if "team_lead" in cols else 0.0
-        elif f == "prior_vote":
-            v = np.nan_to_num(arr("prior_vote")) if "prior_vote" in cols else 0.0
+        elif f == "prior_vote" or f in HISTORY:
+            v = np.nan_to_num(arr(f)) if f in cols else 0.0
         elif f == "offence":
             z = _z(arr("points_pg"))
             v = np.where(z > OFFENCE_KNEE, OFFENCE_KNEE + OFFENCE_SLOPE * (z - OFFENCE_KNEE), z)
+        elif f == "team_pct":
+            v = _z(arr(f)) if f in cols else 0.0
+        elif f.startswith("g_"):
+            # A goalie's numbers, scored among the goalies only.
+            k = f[2:]
+            v = _z(np.where(is_g, np.broadcast_to(arr(k), (S, P)), np.nan)) if k in cols else 0.0
         elif f not in cols:
             v = 0.0
         else:
-            v = _z(arr(f))
+            # A skater's numbers, scored among the skaters only.
+            v = _z(np.where(is_g, np.nan, np.broadcast_to(arr(f), (S, P))))
         feats.append(np.broadcast_to(v, (S, P)))
     return np.stack(feats, axis=-1)
 
 
 def shares(X: np.ndarray, beta) -> np.ndarray:
-    """Each candidate's softmax share in every season (seasons x candidates)."""
-    s = X @ np.asarray(beta, dtype=float)
+    """Each candidate's softmax share in every season (seasons x candidates).
+
+    A beta shorter than the features (weights recorded before features were
+    added) counts the missing ones at zero."""
+    beta = np.asarray(beta, dtype=float)
+    if beta.shape[0] < X.shape[-1]:
+        beta = np.concatenate([beta, np.zeros(X.shape[-1] - beta.shape[0])])
+    s = X @ beta
     s = s - s.max(axis=-1, keepdims=True)
     e = np.exp(s)
     return e / e.sum(axis=-1, keepdims=True)
@@ -214,30 +282,54 @@ def _score(beta, X: np.ndarray, v: np.ndarray) -> tuple[float, bool]:
     return float(-(v @ np.log(np.maximum(p, 1e-300)))), bool(int(np.argmax(p)) == int(np.argmax(v)))
 
 
+def _held_out(data: dict, seasons: list[str], b0: np.ndarray, cols: list[int]) -> dict:
+    """One season held out at a time: the loss and winners of a fit on ``cols`` only."""
+    ll, hits = 0.0, 0
+    for s in seasons:
+        rest = [(data[t][0][..., cols], data[t][1]) for t in seasons if t != s]
+        beta = fit_beta(rest, b0[cols])
+        got, hit = _score(beta, data[s][0][..., cols], data[s][1])
+        ll += got; hits += hit
+    return dict(loss=ll, hits=hits)
+
+
 def fit_award(award: str, data: dict[str, tuple[np.ndarray, np.ndarray]]) -> dict:
-    """Fit one award on ``{season: (X, vote shares)}`` and check it one season held out at a time."""
+    """Fit one award on ``{season: (X, vote shares)}`` and check it one season held out at a time.
+
+    Two models are fitted: the base (:data:`BASE_FEATURES`) and the extended
+    one (every feature). The one with the lower held-out loss is the fit, and
+    it is used only when it also beats the old hand-set weights held out."""
+    feats = list(FEATURES[award])
     b0 = np.asarray(DEFAULTS[award], dtype=float)
     seasons = sorted(data)
-    out = dict(features=list(FEATURES[award]), default=[round(float(b), 4) for b in b0], seasons=len(seasons),
+    out = dict(features=feats, default=[round(float(b), 4) for b in b0], seasons=len(seasons),
                firstSeason=seasons[0] if seasons else None, lastSeason=seasons[-1] if seasons else None)
     if len(seasons) < 2:
         out.update(used="default", reason=f"{len(seasons)} season(s) of ballots")
         return out
-    held = dict(fit_ll=0.0, default_ll=0.0, fit_hits=0, default_hits=0)
+    base_cols = [feats.index(f) for f in BASE_FEATURES[award]]
+    all_cols = list(range(len(feats)))
+    dll, dhits = 0.0, 0
     for s in seasons:
-        beta = fit_beta([data[t] for t in seasons if t != s], b0)
-        ll, hit = _score(beta, *data[s])
-        dll, dhit = _score(b0, *data[s])
-        held["fit_ll"] += ll; held["default_ll"] += dll
-        held["fit_hits"] += hit; held["default_hits"] += dhit
-    beta = fit_beta([data[t] for t in seasons], b0)
-    better = held["fit_ll"] < held["default_ll"]
+        got, hit = _score(b0, *data[s])
+        dll += got; dhits += hit
+    base = _held_out(data, seasons, b0, base_cols)
+    ext = _held_out(data, seasons, b0, all_cols) if len(all_cols) > len(base_cols) else base
+    variant, cols, best = ("extended", all_cols, ext) if ext["loss"] < base["loss"] else ("base", base_cols, base)
+    beta = np.array(b0, dtype=float)
+    beta[[i for i in all_cols if i not in cols]] = 0.0
+    beta[cols] = fit_beta([(data[t][0][..., cols], data[t][1]) for t in seasons], b0[cols])
+    better = best["loss"] < dll
+    n = len(seasons)
     out.update(
         beta=[round(float(b), 4) for b in beta],
         used="fitted" if better else "default",
-        heldOut=dict(fittedLoss=round(held["fit_ll"] / len(seasons), 4),
-                     defaultLoss=round(held["default_ll"] / len(seasons), 4),
-                     fittedWinners=held["fit_hits"], defaultWinners=held["default_hits"]),
+        variant=variant,
+        featuresUsed=[feats[i] for i in cols],
+        heldOut=dict(fittedLoss=round(best["loss"] / n, 4), defaultLoss=round(dll / n, 4),
+                     fittedWinners=best["hits"], defaultWinners=dhits,
+                     baseLoss=round(base["loss"] / n, 4), baseWinners=base["hits"],
+                     extendedLoss=round(ext["loss"] / n, 4), extendedWinners=ext["hits"]),
     )
     if not better:
         out["reason"] = "the fitted weights did not predict held-out ballots better"
@@ -245,11 +337,19 @@ def fit_award(award: str, data: dict[str, tuple[np.ndarray, np.ndarray]]) -> dic
 
 
 def params(report: dict | None) -> dict[str, tuple[float, ...]]:
-    """The weights each award model runs on: fitted where the fit won, else the old ones."""
+    """The weights each award model runs on: fitted where the fit won, else the old ones.
+
+    A fit names its features, so weights recorded before features were added
+    still land on the right ones (the rest stay at their defaults)."""
     out = {a: tuple(DEFAULTS[a]) for a in FEATURES}
     for a, r in (report or {}).items():
         if a in out and r.get("used") == "fitted" and r.get("beta"):
-            out[a] = tuple(float(b) for b in r["beta"])
+            names = r.get("features") or list(FEATURES[a])[:len(r["beta"])]
+            beta = list(DEFAULTS[a])
+            for f, b in zip(names, r["beta"]):
+                if f in FEATURES[a]:
+                    beta[FEATURES[a].index(f)] = float(b)
+            out[a] = tuple(beta)
     return out
 
 
@@ -312,7 +412,10 @@ def season_fields(hist: dict, award_stats_fn, is_rookie_fn) -> dict:
             berth=float(any(berth.get(t) for t in teams[-1:])), d=float(q.get("positionCode") == "D"),
             toi=_f(q.get("timeOnIcePerGame")) / 60.0, points_pg=_f(q.get("points"), 0.0) / max(gp, 1.0),
             defence=_f(st.get("defence")), faceoffs=_f(st.get("faceoffs")), pk=_f(st.get("pk")), puck=_f(st.get("puck")),
-            gp=gp, pim=_f(q.get("penaltyMinutes"), 0.0) / max(gp, 1.0), rookie=_rookie(is_rookie_fn, prior_gp.get(q["playerId"], []), born.get(q["playerId"]), season),
+            gp=gp, pim=_f(q.get("penaltyMinutes"), 0.0) / max(gp, 1.0),
+            goals_pg=_f(q.get("goals"), 0.0) / max(gp, 1.0), assists_pg=_f(q.get("assists"), 0.0) / max(gp, 1.0),
+            plus_minus=_f(q.get("plusMinus")) / max(gp, 1.0), fo_taken=_f(st.get("fo_taken")), pk_share=_f(st.get("pk_share")),
+            rookie=_rookie(is_rookie_fn, prior_gp.get(q["playerId"], []), born.get(q["playerId"]), season),
         ))
     # Each skater's lead over his club's next-best scorer (his last club).
     team_pct = hist.get("team_pct") or {}
@@ -345,10 +448,13 @@ def season_fields(hist: dict, award_stats_fn, is_rookie_fn) -> dict:
         goalies.append(dict(key=name_key(g.get("goalieFullName") or ""), teams=teams, pos="G", id=g["playerId"],
                             wins=_f(g.get("wins"), 0.0), sv=_f(g.get("savePct")), gsax=gsax,
                             team_pct=_f(team_pct.get(teams[-1])) if teams else float("nan"),
-                            games=min(gs / games, 1.0), gs=gs))
+                            games=min(gs / games, 1.0), gs=gs, g=1.0, d=0.0, team_lead=0.0,
+                            berth=float(any(berth.get(t) for t in teams[-1:]))))
+    out["_goalies"] = goalies
+    # The Hart is open to goalies: every club's starter (or both halves of a tandem).
+    out["hart"] = out["hart"] + [g for g in goalies if g["games"] >= HART_GOALIE_SHARE]
     if mp_g:
         out["vezina"] = [g for g in goalies if g["games"] >= VEZINA_MIN_SHARE]
-        out["_goalies"] = goalies
     return out
 
 
@@ -373,24 +479,57 @@ def previous_season(season: str) -> str:
     return f"{y}{y + 1}"
 
 
-def fit_data(award: str, ballots: list[dict], fields: dict, prior: dict[str, float] | None = None
+def vote_history(by_season: dict[str, list[dict]] | None, season: str) -> dict[str, dict[str, float]]:
+    """{name key: his voting record for this award before ``season``}.
+
+    ``prior_vote`` is last season's share of the vote, ``prior_vote_2_5`` his
+    mean share two to five seasons back, ``vote_years3`` the seasons of the
+    last three he got a vote, ``won_last`` 1 if he won it last season, and
+    ``times_won`` his wins on file (at most :data:`TIMES_WON_CAP`). A season
+    whose ballots are not on file counts as no votes, which only weakens it."""
+    by_season = by_season or {}
+    y = int(season[:4])
+    back = {k: vote_shares(by_season.get(f"{y - k}{y - k + 1}")) for k in range(1, 6)}
+    wins: dict[str, int] = {}
+    for s_, ballots in by_season.items():
+        if s_ < season and ballots:
+            top = max(ballots, key=lambda b: b["votes"])
+            k = name_key(top["player"])
+            wins[k] = wins.get(k, 0) + 1
+    last = by_season.get(f"{y - 1}{y}")
+    winner = name_key(max(last, key=lambda b: b["votes"])["player"]) if last else None
+    keys = set(wins) | {k for d in back.values() for k in d}
+    return {k: dict(prior_vote=back[1].get(k, 0.0),
+                    prior_vote_2_5=sum(back[i].get(k, 0.0) for i in range(2, 6)) / 4.0,
+                    vote_years3=float(sum(back[i].get(k, 0.0) > 0 for i in range(1, 4))),
+                    won_last=float(k == winner), times_won=float(min(wins.get(k, 0), TIMES_WON_CAP)))
+            for k in keys}
+
+
+def fit_data(award: str, ballots: list[dict], fields: dict, prior: dict | None = None
              ) -> tuple[tuple[np.ndarray, np.ndarray] | None, int]:
     """(X, vote shares) for one award in one season, and how many ballot names did not match.
 
-    ``prior`` is last season's share of this award's vote by name key (an
-    empty dict when that season's ballots are not on file: the feature then
-    reads 0 for everyone, which only weakens it)."""
+    ``prior`` is the voting record of :func:`vote_history` by name key (or,
+    as before 2026-11-29, last season's share alone); an empty dict when no
+    earlier ballots are on file reads 0 for everyone, which only weakens it."""
     pool = list(fields.get(award) or [])
     if len(pool) < 2:
         return None, 0
-    everyone = fields["_goalies"] if award == "vezina" else fields["_all"]
+    if award == "vezina":
+        everyone = fields["_goalies"]
+    elif award == "hart":
+        everyone = fields["_all"] + list(fields.get("_goalies") or [])
+    else:
+        everyone = fields["_all"]
     seen = {id(r) for r in pool}
     votes: dict[int, float] = {}
     missed = 0
     for b in ballots:
-        if award in ("hart", "calder") and b["pos"] == "G":
+        if award == "calder" and b["pos"] == "G":
             continue
-        r = _match(everyone, b["player"], b["team"], b["pos"])
+        cands = [r for r in everyone if (r["pos"] == "G") == (b["pos"] == "G")] if award == "hart" else everyone
+        r = _match(cands, b["player"], b["team"], b["pos"])
         if r is None:
             missed += 1
             continue
@@ -401,10 +540,12 @@ def fit_data(award: str, ballots: list[dict], fields: dict, prior: dict[str, flo
     if tot <= 0:
         return None, missed
     cols = {k: [r.get(k, float("nan")) for r in pool] for k in
-            ("points", "games", "berth", "d", "toi", "defence", "faceoffs", "pk", "puck", "wins", "gsax", "sv", "points_pg",
-             "team_lead", "team_pct", "pim")
+            ("points", "games", "berth", "d", "g", "toi", "defence", "faceoffs", "pk", "puck", "wins", "gsax", "sv",
+             "points_pg", "team_lead", "team_pct", "pim", "goals_pg", "assists_pg", "plus_minus", "fo_taken", "pk_share")
             if any(k in r for r in pool)}
-    cols["prior_vote"] = [(prior or {}).get(r["key"], 0.0) for r in pool]
+    record = {k: (v if isinstance(v, dict) else dict(prior_vote=float(v))) for k, v in (prior or {}).items()}
+    for f in ("prior_vote", *HISTORY):
+        cols[f] = [record.get(r["key"], {}).get(f, 0.0) for r in pool]
     v = np.array([votes.get(id(r), 0.0) / tot for r in pool])
     return (design(award, cols), v), missed
 
@@ -418,8 +559,7 @@ def fit_all(voting: dict, history: dict[str, dict], award_stats_fn, is_rookie_fn
         for season, rows in (voting.get(award) or {}).items():
             if season not in fields:
                 continue
-            got, miss = fit_data(award, rows, fields[season],
-                                 vote_shares((voting.get(award) or {}).get(previous_season(season))))
+            got, miss = fit_data(award, rows, fields[season], vote_history(voting.get(award), season))
             ballots += len(rows); missed += miss
             if got is not None:
                 data[season] = got

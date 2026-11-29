@@ -4563,6 +4563,28 @@ Re-derive rather than trust if the data has moved.
   List by name (`drought_rule.EXCLUDED_PLAYERS`), named in its notes. Lists
   only; nothing staked or frozen changes.
 
+- **2026-11-29: the award races read what PostHockey's award models read
+  (Cooper: "how can we improve the award projections to be as good as
+  PostHockey's?"). Site only.** PostHockey's race is public at
+  `posthockey.com/api/v1/awards/race` (no account). Three gaps closed, in
+  `web/season_sim/award_fit.py` and `awards.simulated_shares`: **goalies
+  are in the Hart field** (every club's starter, `HART_GOALIE_SHARE`,
+  rated on simulated wins, goals saved above expected and save percentage
+  scored among goalies, with a `goalie` flag; Hart ballots for goalies,
+  left out of the fit until now, are matched); **a longer voting record**
+  on every award but the Calder (`HISTORY`: votes two to five seasons back,
+  seasons with votes in the last three, won last season, wins on file,
+  from `award_voting.csv` via `vote_history`); and **more of what voters
+  read**: assists and plus-minus for the Norris, plus-minus, faceoffs taken
+  and penalty-kill share of ice time for the Selke, goals a game for the
+  Hart. Each award is fitted twice, on `BASE_FEATURES` and on everything,
+  and the lower held-out loss is the fit, used only when it also beats the
+  old hand-set weights held out; `votedFit` and the Season Sim log name the
+  variant and both losses. MoneyPuck tables are now fetched for Hart ballot
+  seasons too. `docs/posthockey_gap_list.md` lists what still differs.
+  No card, snapshot, ledger, model or stake changes.
+  `tests/test_award_races_match_the_reference_models.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

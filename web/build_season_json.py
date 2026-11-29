@@ -33,7 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from season_sim.award_fit import fit_all, load_voting, previous_season, vote_shares  # noqa: E402
+from season_sim.award_fit import fit_all, load_voting, previous_season, vote_history, vote_shares  # noqa: E402
 from season_sim.fetch import fetch_bundle, fetch_history  # noqa: E402
 from season_sim.live_markets import live_blocks, merge as merge_live  # noqa: E402
 from season_sim.model import build_model, is_rookie, isfinite_all, load_injuries, load_ph_ratings  # noqa: E402
@@ -66,7 +66,7 @@ def season_label(season: str) -> str:
 def compose(model: dict, result: dict, notes: dict, colors: dict, *, generated_at: str,
             award_inputs: dict | None = None, award_stats_by_id: dict | None = None,
             award_fit: dict | None = None, previous: dict | None = None,
-            prior_votes: dict | None = None) -> dict:
+            prior_votes: dict | None = None, vote_record: dict | None = None) -> dict:
     info = model["team_info"]
     players = result["players"]
     goalies_by_team: dict[str, list[dict]] = {}
@@ -95,7 +95,7 @@ def compose(model: dict, result: dict, notes: dict, colors: dict, *, generated_a
     voted = trackers(award_inputs, skaters, {r["abbrev"]: r["p_playoff"] for r in result["teams"]},
                      today=datetime.fromisoformat(generated_at).date(),
                      sim=simulated_shares(model, result, stats_by_id, fit=award_fit,
-                                          prior_votes=prior_votes) if award_inputs else None,
+                                          prior_votes=prior_votes, vote_record=vote_record) if award_inputs else None,
                      goalies=result.get("goalies") or [], games=games)
     history = award_history(previous, voted, generated_at[:10]) if voted else None
     playoffs_in = result.get("playoffs") or {}
@@ -257,12 +257,23 @@ def last_seasons_votes(voting_path: Path, season: str) -> dict:
     return {a: vote_shares(by.get(prev)) for a, by in voting.items() if by.get(prev)}
 
 
+def voting_records(voting_path: Path, season: str) -> dict:
+    """{award: {name key: voting record}} before this season (:func:`vote_history`); {} when unreadable."""
+    try:
+        voting = load_voting(voting_path)
+    except (OSError, ValueError, KeyError):
+        return {}
+    return {a: vote_history(by, season) for a, by in voting.items()}
+
+
 def fit_award_models(cache: Path, voting_path: Path) -> dict | None:
     """Fit each voted award's model to past ballots; None (the old weights) when that cannot be done."""
     try:
         voting = load_voting(voting_path)
         seasons = sorted({s for by in voting.values() for s in by})
-        mp_seasons = {s for a in ("norris", "selke", "vezina") for s in voting.get(a, {})}
+        # MoneyPuck's tables for every season with ballots: the Hart's goalies
+        # are rated on goals saved above expected too.
+        mp_seasons = {s for a in ("hart", "norris", "selke", "vezina") for s in voting.get(a, {})}
         history = fetch_history(cache, seasons, moneypuck_seasons=mp_seasons)
         report = fit_all(voting, history, award_stats, is_rookie)
     except Exception as exc:  # noqa: BLE001 - a failed fit leaves the old weights, never no page
@@ -273,8 +284,11 @@ def fit_award_models(cache: Path, voting_path: Path) -> dict | None:
     for award, r in report.items():
         held = r.get("heldOut") or {}
         lines.append(f"{award}: {r['used']} weights over {r['seasons']} seasons"
+                     + (f" ({r.get('variant')} model)" if r.get("variant") else "")
                      + (f"; held-out loss {held['fittedLoss']} fitted v {held['defaultLoss']} old, "
                         f"winners {held['fittedWinners']} v {held['defaultWinners']}" if held else "")
+                     + (f"; base {held['baseLoss']} ({held['baseWinners']} winners) v extended "
+                        f"{held['extendedLoss']} ({held['extendedWinners']})" if "baseLoss" in held else "")
                      + f"; {r['ballotNamesUnmatched']} of {r['ballotNames']} ballot names unmatched"
                      + (f"; weights {dict(zip(r['features'], r['beta']))}" if r.get("beta") else ""))
     # One notice, so the run's summary shows what each award model ran on.
@@ -342,7 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     fit = fit_award_models(Path(args.cache), Path(args.voting)) if award_inputs is not None else None
     site = compose(model, result, notes, _team_colors(), generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    award_inputs=award_inputs, award_stats_by_id=stats, award_fit=fit,
-                   previous=_read_previous(args.previous), prior_votes=last_seasons_votes(Path(args.voting), model["season"]))
+                   previous=_read_previous(args.previous), prior_votes=last_seasons_votes(Path(args.voting), model["season"]),
+                   vote_record=voting_records(Path(args.voting), model["season"]))
     check(site)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
