@@ -498,7 +498,13 @@ def fetch_to_date(cache: Path, seasons: list[str], target_games: float) -> dict[
             path = cache / "history" / "to_date" / f"{kind}_{s}_{d}.json"
             url = (f"{STATS}/skater/{kind}?isAggregate=false&isGame=false&limit=-1&sort=playerId"
                    f"&cayenneExp=seasonId={s}%20and%20gameTypeId=2%20and%20gameDate%3C%3D%22{d}%22")
-            if not _get(url, path, required=False, ttl_hours=None):
+            # The one-request answer can be short; read it in full or page it.
+            try:
+                if not _get_stats(url, path, closed=False, ttl_hours=None):
+                    continue
+            except FetchError:
+                continue
+            if not stats_file_complete(path):
                 continue
             try:
                 data = json.loads(path.read_text()).get("data", [])
