@@ -1,0 +1,62 @@
+# Captures The Lineup's preview snapshot once a day and keeps it on the
+# `lineup-snapshot` branch (force-pushed, one commit, so the repo doesn't grow).
+# Claude's scheduled task then publishes that branch's files to the canvas.
+name: Lineup Snapshot
+
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 4:17 PM ET (EST) / 5:17 PM ET (EDT)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lineup-snapshot
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Previous snapshot, so the script can work out which old files to remove.
+      - name: Fetch previous snapshot
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin lineup-snapshot; then
+            git --work-tree=out checkout FETCH_HEAD -- . || true
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        run: |
+          npm init -y >/dev/null
+          npm install playwright@1.47.2
+          npx playwright install --with-deps chromium
+
+      - name: Capture snapshot
+        run: node scripts/lineup/refresh-snapshot.js out
+
+      # Drop files the new index no longer uses (publish-files.json still lists them as null).
+      - name: Prune old files
+        run: |
+          cd out/project/snapshot
+          keep=$(jq -r '.files[]' index.json; echo index.json)
+          for f in *; do grep -qxF "$f" <<<"$keep" || rm -f "$f"; done
+
+      - name: Push to lineup-snapshot branch
+        run: |
+          cd out
+          rm -rf .git
+          git init -q -b lineup-snapshot
+          git config user.name  "lineup-snapshot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Lineup snapshot $(jq -r .at project/snapshot/index.json)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lineup-snapshot
