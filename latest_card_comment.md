@@ -2,8 +2,8 @@ Selections are unchanged since the previous card; this comment was posted on req
 
 # NHL gameday card
 
-- Generated: 2026-11-29T13:48:34+00:00
-- 0 best bet(s), 0 lean(s), 1036 pass(es) across 2 game(s); 0 unit(s) staked.
+- Generated: 2026-11-29T14:11:19+00:00
+- 0 best bet(s), 1 lean(s), 964 pass(es) across 2 game(s); 0 unit(s) staked.
 - Included markets: **assists, goalie_saves, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -13,7 +13,9 @@ _No best bets._
 
 ## Leans
 
-_No leans._
+| Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
+|:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goalie_saves` | Michael DiPietro over 19.5 | 59.6% | +6.3% | -114 | -115 | BetOnline.ag |
 
 Leans are recorded and not staked.
 
@@ -23,33 +25,33 @@ Leans are recorded and not staked.
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `assists` | Brock Faber under 0.5 | 60.0% | +7.1% | -112 | Bally Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goalie_saves` | Michael DiPietro over 19.5 | 59.3% | +6.0% | -114 | BetOnline.ag |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `points` | Brock Faber under 0.5 | 51.1% | +5.7% | +120 | Bally Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Fraser Minten under 1.5 | 49.5% | +5.6% | +128 | Bally Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Drew O'Connor under 1.5 | 53.6% | +5.5% | +108 | Bally Bet |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 4 | 67.0% | +5.5% | -160 | BetMGM |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `points` | Brock Faber under 1.5 | 86.3% | +4.9% | -435 | Bally Bet |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Brock Faber under 2.5 | 69.3% | +4.3% | -185 | Hard Rock Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `assists` | Charlie McAvoy under 0.5 | 53.1% | +4.3% | +105 | Courtside |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | James Hagens under 2.5 | 63.1% | +3.9% | -145 | Courtside |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Hampus Lindholm under 1.5 | 65.8% | +3.9% | -162 | Bally Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goals` | Brock Boeser over 0.5 | 30.4% | +3.8% | +275 | Hard Rock Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `puck_line` | away +2.5 | 65.9% | +3.6% | -165 | Hard Rock Bet |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `moneyline` | away | 31.0% | +3.6% | +265 | Bally Bet |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 3.5 | 53.8% | +3.5% | -101 | BetOnline.ag |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Matt Boldy under 3.5 | 53.5% | +3.5% | +100 | BetMGM |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 4.5 | 73.5% | +3.4% | -235 | BetMGM |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `assists` | Brock Faber under 0.5 | 59.8% | +7.5% | -110 | Hard Rock Bet |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 4 | 67.3% | +5.8% | -160 | BetMGM |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `points` | Brock Faber under 0.5 | 51.1% | +5.6% | +120 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Fraser Minten under 1.5 | 49.3% | +5.4% | +128 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Drew O'Connor under 1.5 | 53.4% | +5.4% | +108 | Bally Bet |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `points` | Brock Faber under 1.5 | 86.2% | +4.9% | -435 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `assists` | Charlie McAvoy under 0.5 | 53.2% | +4.4% | +105 | Courtside |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Brock Faber under 2.5 | 69.1% | +4.2% | -185 | Hard Rock Bet |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 3.5 | 54.1% | +4.1% | +100 | Hard Rock Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `puck_line` | away +2.5 | 66.1% | +3.8% | -165 | Hard Rock Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | James Hagens under 2.5 | 63.0% | +3.8% | -145 | Courtside |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Hampus Lindholm under 1.5 | 65.6% | +3.8% | -162 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goals` | Brock Boeser over 0.5 | 30.4% | +3.7% | +275 | Hard Rock Bet |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 4.5 | 73.8% | +3.7% | -235 | BetMGM |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Matt Boldy under 3.5 | 53.4% | +3.4% | +100 | BetMGM |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `team_total` | away_under 3 | 41.1% | +3.3% | +165 | BetMGM |
 | Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `points` | Jared Spurgeon under 0.5 | 64.0% | +3.2% | -155 | BetMGM |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Ryan Greene under 1.5 | 61.7% | +3.2% | -141 | Bally Bet |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Brock Faber under 1.5 | 47.6% | +3.2% | +125 | BetMGM |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goals` | Jacob Quillan over 0.5 | 12.2% | +3.1% | +1000 | Courtside |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Elias Lindholm under 2.5 | 64.9% | +3.1% | -162 | Bally Bet |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Maxim Shabanov under 1.5 | 52.8% | +2.8% | +100 | Courtside |
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Frank Nazar under 1.5 | 43.6% | +2.8% | +145 | BetOnline.ag |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `regulation_3_way` | away | 21.8% | +2.7% | +425 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `moneyline` | away | 30.6% | +3.2% | +265 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goalie_saves` | Michael DiPietro over 23.5 | 32.5% | +3.1% | +240 | Courtside |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Ryan Greene under 1.5 | 61.5% | +3.0% | -141 | Bally Bet |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Brock Faber under 1.5 | 47.5% | +3.0% | +125 | BetMGM |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `goals` | Jacob Quillan over 0.5 | 12.1% | +3.0% | +1000 | Courtside |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `shots_on_goal` | Elias Lindholm under 2.5 | 64.8% | +2.9% | -162 | Bally Bet |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | `assists` | Filip Hronek under 0.5 | 61.9% | +2.7% | -145 | Courtside |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | `shots_on_goal` | Frank Nazar under 1.5 | 43.5% | +2.7% | +145 | Courtside |
 
-_1011 further passes not listed._
+_939 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -59,8 +61,8 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | **Minnesota Wild** | 69.7% | -230 | -240 | Circa Sports | price is 0.9 pts short |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | **Boston Bruins** | 69.0% | -223 | -287 | Circa Sports | price is 5.1 pts short |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | **Minnesota Wild** | 69.4% | -227 | -231 | Circa Sports | price is 0.4 pts short |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | **Boston Bruins** | 69.3% | -226 | -276 | Circa Sports | price is 4.1 pts short |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -113,10 +115,10 @@ One player from every game, points over 0.5 (a goal or an assist): in each game 
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|:--|
-| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | Minnesota Wild 70% | **Kirill Kaprizov** | likeliest scorer | 78.5% | -435 | BetOnline.ag |
-| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | Boston Bruins 69% | **Morgan Geekie** | likeliest scorer | 64.9% | -200 | BetMGM |
+| Minnesota Wild @ Chicago Blackhawks | Nov 29, 2:10 PM ET | Minnesota Wild 69% | **Kirill Kaprizov** | likeliest scorer | 78.8% | -450 | Courtside |
+| Vancouver Canucks @ Boston Bruins | Nov 29, 5:00 PM ET | Boston Bruins 69% | **Morgan Geekie** | likeliest scorer | 64.8% | -200 | BetMGM |
 
-**2 legs. Combined -118; model chance 50.98% (about 1 in 2). Tracked at 1u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**2 legs. Combined -120; model chance 51.05% (about 1 in 2). Tracked at 1u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
 
 A list, not a bet on the card: no units on the card, nothing frozen into the forward ledger. No measurement shows a long parlay of short prices makes money.
@@ -160,7 +162,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-11-28T22:44: `assists` x1.5 (beats the close, +0.90% over 1,117); `blocked_shots` x1 (too few to judge, +0.83% over 147); `goalie_saves` x1.5 (beats the close, +5.17% over 434); `goals` x1.5 (beats the close, +2.70% over 339); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.47% over 110); `points` x1.5 (beats the close, +2.64% over 2,101); `puck_line` x1.5 (beats the close, +0.85% over 404); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 260); `shots_on_goal` x1.5 (beats the close, +3.26% over 3,462); `team_total` x1.5 (beats the close, +0.70% over 763); `total_goals` x1.5 (beats the close, +0.85% over 662). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-11-29T13:51: `assists` x1.5 (beats the close, +0.88% over 1,178); `blocked_shots` x1 (too few to judge, +0.83% over 147); `goalie_saves` x1.5 (beats the close, +5.71% over 468); `goals` x1.5 (beats the close, +2.67% over 349); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.50% over 113); `points` x1.5 (beats the close, +2.55% over 2,190); `puck_line` x1.5 (beats the close, +0.85% over 413); `regulation_3_way` x0.5 (no demonstrated CLV, +0.38% over 266); `shots_on_goal` x1.5 (beats the close, +3.20% over 3,557); `team_total` x1.5 (beats the close, +0.79% over 778); `total_goals` x1.5 (beats the close, +0.88% over 672). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -171,6 +173,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46254183013
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46268755395
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
