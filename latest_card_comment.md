@@ -1,9 +1,9 @@
-Selections are unchanged since the previous card; this comment is here because Cooper's Due List changed.
+Selections are unchanged since the previous card; this comment was posted on request, and the run was clean.
 
 # NHL gameday card
 
-- Generated: 2026-11-30T13:41:13+00:00
-- 0 best bet(s), 12 lean(s), 3074 pass(es) across 6 game(s); 0 unit(s) staked.
+- Generated: 2026-11-30T14:02:45+00:00
+- 0 best bet(s), 11 lean(s), 3074 pass(es) across 6 game(s); 0 unit(s) staked.
 - Included markets: **assists, goalie_saves, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -15,24 +15,23 @@ _No best bets._
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `shots_on_goal` | Lane Hutson under 1.5 | 52.1% | +7.7% | +125 | +117 | BetMGM |
-| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `shots_on_goal` | Charlie Coyle under 1.5 | 51.1% | +7.3% | +128 | +122 | Bally Bet |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `goals` | Auston Matthews over 0.5 | 46.9% | +6.9% | +150 | +145 | FanDuel |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `shots_on_goal` | Lane Hutson under 1.5 | 52.2% | +7.7% | +125 | +117 | BetMGM |
+| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `shots_on_goal` | Charlie Coyle under 1.5 | 51.2% | +7.3% | +128 | +122 | Bally Bet |
 | Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `assists` | Vincent Trocheck over 0.5 | 44.2% | +6.5% | +165 | +162 | BetMGM |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Dylan Guenther over 0.5 | 61.7% | +6.2% | -125 | -142 | BetMGM |
-| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `points` | Valeri Nichushkin over 0.5 | 48.3% | +5.7% | +135 | +121 | BetMGM |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `points` | William Nylander over 0.5 | 63.1% | +5.6% | -135 | -150 | BetMGM |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Lawson Crouse over 0.5 | 40.4% | +4.7% | +180 | +168 | Courtside |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Vincent Trocheck over 0.5 | 59.1% | +4.6% | -120 | -127 | BetMGM |
-| Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | `points` | Steven Stamkos over 0.5 | 62.0% | +4.6% | -135 | -143 | BetMGM |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Anders Lee over 0.5 | 45.0% | +3.4% | +140 | +138 | BetMGM |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `points` | Auston Matthews over 1.5 | 36.5% | +3.2% | +200 | +199 | FanDuel |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Dylan Guenther over 0.5 | 61.8% | +6.2% | -125 | -142 | BetMGM |
+| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `goals` | Auston Matthews over 0.5 | 47.2% | +6.1% | +143 | +143 | Caesars |
+| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `points` | Valeri Nichushkin over 0.5 | 48.3% | +5.8% | +135 | +121 | BetMGM |
+| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `points` | William Nylander over 0.5 | 63.1% | +5.7% | -135 | -150 | BetMGM |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Lawson Crouse over 0.5 | 40.5% | +4.7% | +180 | +167 | Courtside |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Vincent Trocheck over 0.5 | 59.2% | +4.6% | -120 | -128 | BetMGM |
+| Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | `points` | Steven Stamkos over 0.5 | 62.1% | +4.6% | -135 | -144 | BetMGM |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `points` | Anders Lee over 0.5 | 45.1% | +3.4% | +140 | +138 | BetMGM |
 
 Leans are recorded and not staked.
 
 1 cleared the lean bar and are listed with the passes: assists unders are neither listed nor staked: the model has held them about ten points likelier than they landed this season (population B -3.6% over 663; as listed leans -12.0% over 130).
 
-2 cleared the lean bar and are listed with the passes: points overs priced longer than +200 are neither listed nor staked: as leans this season they lost in both halves (-54.3u over 317 at 1u) while the shorter ones made +13.2u over 456.
+1 cleared the lean bar and are listed with the passes: points overs priced longer than +200 are neither listed nor staked: as leans this season they lost in both halves (-54.3u over 317 at 1u) while the shorter ones made +13.2u over 456.
 
 2 cleared the lean bar and are listed with the passes: points unders are not listed as leans: measured as a loss on two seasons of bought prices (-4.2% over 6,140 wagers) and 247-315 as leans this season.
 
@@ -41,30 +40,30 @@ Leans are recorded and not staked.
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
 | Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | `goals` | Steven Stamkos over 0.5 | 41.0% | +7.7% | +200 | BetMGM |
-| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `assists` | Elias Salomonsson under 0.5 | 73.9% | +7.2% | -200 | BetMGM |
-| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `points` | Elias Salomonsson under 0.5 | 67.9% | +7.1% | -155 | BetMGM |
-| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `assists` | Neal Pionk under 0.5 | 61.5% | +7.0% | -120 | Courtside |
-| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `points` | Neal Pionk under 0.5 | 52.8% | +6.7% | +117 | BetOnline.ag |
+| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `points` | Elias Salomonsson under 0.5 | 67.9% | +7.2% | -155 | BetMGM |
+| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `assists` | Elias Salomonsson under 0.5 | 73.8% | +7.1% | -200 | BetMGM |
+| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `assists` | Neal Pionk under 0.5 | 61.4% | +6.8% | -120 | Courtside |
+| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `points` | Neal Pionk under 0.5 | 52.9% | +6.8% | +117 | BetOnline.ag |
 | Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `goals` | Dmitri Voronkov over 0.5 | 23.0% | +6.3% | +500 | Bovada |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `goals` | Clayton Keller over 0.5 | 35.4% | +6.0% | +240 | BetMGM |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `assists` | William Nylander over 0.5 | 45.1% | +5.9% | +155 | BetMGM |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `goals` | Clayton Keller over 0.5 | 35.5% | +6.0% | +240 | BetMGM |
+| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `assists` | William Nylander over 0.5 | 45.2% | +5.9% | +155 | BetMGM |
 | Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `goals` | William Nylander over 0.5 | 36.1% | +5.8% | +230 | BetMGM |
 | Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `shots_on_goal` | Zach Werenski under 3.5 | 63.2% | +5.8% | -135 | BetMGM |
 | Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `goals` | Dylan Guenther over 0.5 | 39.0% | +5.7% | +200 | BetMGM |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `shots_on_goal` | Juraj Slafkovsky under 1.5 | 46.2% | +5.6% | +146 | FanDuel |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `shots_on_goal` | Juraj Slafkovsky under 2.5 | 69.2% | +5.5% | -175 | BetMGM |
-| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `shots_on_goal` | Ivan Provorov under 1.5 | 60.9% | +5.3% | -125 | Bally Bet |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `shots_on_goal` | Juraj Slafkovsky under 1.5 | 46.3% | +5.6% | +146 | FanDuel |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `shots_on_goal` | Juraj Slafkovsky under 2.5 | 69.2% | +5.6% | -175 | BetMGM |
+| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `shots_on_goal` | Ivan Provorov under 1.5 | 60.9% | +5.4% | -125 | Bally Bet |
 | Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `shots_on_goal` | Darren Raddysh under 2.5 | 62.7% | +5.3% | -135 | FanDuel |
-| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `goals` | Valeri Nichushkin over 0.5 | 26.9% | +5.1% | +360 | BetMGM |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `assists` | Dylan Guenther over 0.5 | 41.4% | +5.1% | +175 | BetMGM |
+| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | `goals` | Valeri Nichushkin over 0.5 | 26.9% | +5.2% | +360 | BetMGM |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `assists` | Dylan Guenther over 0.5 | 41.5% | +5.1% | +175 | BetMGM |
 | Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | `shots_on_goal` | Shayne Gostisbehere under 1.5 | 54.4% | +4.9% | +102 | BetOnline.ag |
 | Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | `shots_on_goal` | Seth Jarvis under 2.5 | 62.2% | +4.8% | -135 | BetMGM |
-| Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | `assists` | Shayne Gostisbehere under 0.5 | 61.3% | +4.7% | -130 | Courtside |
 | Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `goals` | Lawson Crouse over 0.5 | 24.7% | +4.7% | +400 | Courtside |
-| Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | `assists` | Jackson Blake under 0.5 | 65.5% | +4.7% | -155 | Courtside |
+| Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | `assists` | Shayne Gostisbehere under 0.5 | 61.2% | +4.6% | -130 | Courtside |
 | Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | `points` | Neal Pionk under 1.5 | 87.9% | +4.6% | -500 | Bally Bet |
+| Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | `assists` | Jackson Blake under 0.5 | 65.4% | +4.6% | -155 | Courtside |
 | Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | `goals` | Filip Forsberg over 0.5 | 36.7% | +4.4% | +210 | BetMGM |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | `points` | William Nylander over 1.5 | 27.0% | +4.3% | +340 | FanDuel |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | `goals` | Anders Lee over 0.5 | 25.2% | +4.3% | +380 | Courtside |
 
 _3049 further passes not listed._
 
@@ -76,12 +75,12 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | **Ottawa Senators** | 59.6% | -148 | -135 | BetUS | price is 2.2 pts long, under the bar |
-| Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | **Carolina Hurricanes** | 63.3% | -173 | -199 | Circa Sports | price is 3.2 pts short |
-| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | **Pittsburgh Penguins** | 50.3% | -101 | -112 | Circa Sports | price is 2.5 pts short |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | **Toronto Maple Leafs** | 50.4% | -102 | -132 | Caesars | price is 6.5 pts short |
-| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | **Winnipeg Jets** | 67.2% | -205 | -265 | Circa Sports | price is 5.4 pts short |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | **Utah Mammoth** | 50.9% | -104 | -106 | Circa Sports | price is 0.6 pts short |
+| Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | **Ottawa Senators** | 59.3% | -146 | -135 | BetUS | price is 1.8 pts long, under the bar |
+| Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | **Carolina Hurricanes** | 62.9% | -169 | -199 | Circa Sports | price is 3.7 pts short |
+| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | **Pittsburgh Penguins** | 50.7% | -103 | -112 | Circa Sports | price is 2.1 pts short |
+| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | **Toronto Maple Leafs** | 50.7% | -103 | -132 | Caesars | price is 6.2 pts short |
+| Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | **Winnipeg Jets** | 67.4% | -207 | -250 | theScore Bet | price is 4.0 pts short |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | **Utah Mammoth** | 51.3% | -105 | -106 | Circa Sports | price is 0.2 pts short |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -135,7 +134,7 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 | Sidney Crosby | PIT | CBJ | Nov 30, 7:00 PM ET | goals | over 0.5 | 29 | 9 | 8 (tier) | tier 8 / surprise - | 1 in 50 for him | F1, PP1 | Cam Talbot, -3% goals vs expected | shots up: 2.3 a game vs 2.3 usual | model 36% (+3.4 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +210 | Hard Rock Bet | 0.6u |  |
 | Nick Suzuki | MTL | UTA | Nov 30, 9:30 PM ET | assists | over 0.5 | 72 | 4 | 1 (tier) | tier 1 / surprise - | 1 in 56 for him | F1, PP1 | Karel Vejmelka, -1% goals vs expected | shots steady: 2.2 a game vs 2.3 usual | model 47% (-0.4 pts) | band 60+ @1: +2.6% over 242 (95% -10.2% to +17.2%) | +110 | BetMGM | 1u |  |
 | Steven Stamkos | NSH | OTT | Nov 30, 1:00 PM ET | hat trick | over 2.5 | 42 | 58 | 50 (tier) | tier 50 / surprise - | 1 in 4 for him | F1, PP1 | Linus Ullmark, -7% goals vs expected | - | model 2% (+0.7 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +10000 | Bovada | 0.2u | lost in testing (band interval below zero) |
-| Filip Forsberg | NSH | OTT | Nov 30, 1:00 PM ET | hat trick | over 2.5 | 40 | 76 | 50 (tier) | tier 50 / surprise - | 1 in 3 for him | F2, PP1 | Linus Ullmark, -7% goals vs expected | - | model 1% (+0.2 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +10000 | Courtside | 0.2u | lost in testing (band interval below zero) |
+| Filip Forsberg | NSH | OTT | Nov 30, 1:00 PM ET | hat trick | over 2.5 | 40 | 76 | 50 (tier) | tier 50 / surprise - | 1 in 3 for him | F2, PP1 | Linus Ullmark, -7% goals vs expected | - | model 1% (+0.2 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +10000 | Bovada | 0.2u | lost in testing (band interval below zero) |
 | Dylan Guenther | UTA | MTL | Nov 30, 9:30 PM ET | hat trick | over 2.5 | 40 | 60 | 50 (tier) | tier 50 / surprise - | 1 in 2 for him | F2, PP1 | Jacob Fowler (Confirmed), -5% goals vs expected | - | model 1% (+0.5 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +10000 | Bovada | 0.2u | lost in testing (band interval below zero) |
 | Nick Suzuki | MTL | UTA | Nov 30, 9:30 PM ET | 2+ points | over 1.5 | 101 | 4 | 3 (tier) | tier 3 / surprise - | 1 in 6 for him | F1, PP1 | Karel Vejmelka, -1% goals vs expected | - | model 28% (-3.2 pts) | band 100+ @3: -0.8% over 174 (95% -19.7% to +17.9%) | +220 | BetOnline.ag | 0.6u |  |
 
@@ -198,14 +197,14 @@ One player from every game, points over 0.5 (a goal or an assist): in each game 
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|:--|
-| Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | Ottawa Senators 60% | **Filip Forsberg** | Hot: goal in 2 straight | 62.2% | -155 | BetMGM |
+| Ottawa Senators @ Nashville Predators | Nov 30, 1:10 PM ET | Ottawa Senators 59% | **Filip Forsberg** | Hot: goal in 2 straight | 62.2% | -155 | BetMGM |
 | Carolina Hurricanes @ New York Rangers | Nov 30, 7:09 PM ET | Carolina Hurricanes 63% | **Sebastian Aho** | likeliest scorer | 65.1% | -210 | BetMGM |
-| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | Pittsburgh Penguins 50% | **Sidney Crosby** | Due: no goal in 9 | 67.3% | -190 | BetMGM |
-| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | Toronto Maple Leafs 50% | **William Nylander** | Due: no goal in 10 | 63.1% | -135 | BetMGM |
+| Columbus Blue Jackets @ Pittsburgh Penguins | Nov 30, 7:10 PM ET | Pittsburgh Penguins 51% | **Sidney Crosby** | Due: no goal in 9 | 67.4% | -190 | BetMGM |
+| Philadelphia Flyers @ Toronto Maple Leafs | Nov 30, 7:39 PM ET | Toronto Maple Leafs 51% | **William Nylander** | Due: no goal in 10 | 63.1% | -135 | BetMGM |
 | Chicago Blackhawks @ Winnipeg Jets | Nov 30, 7:40 PM ET | Winnipeg Jets 67% | **Kyle Connor** | likeliest scorer | 74.6% | -385 | BetOnline.ag |
-| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | Utah Mammoth 51% | **Nick Suzuki** | Due: no assist in 4 | 62.9% | -175 | BetMGM |
+| Montréal Canadiens @ Utah Mammoth | Nov 30, 9:40 PM ET | Utah Mammoth 51% | **Nick Suzuki** | Due: no assist in 4 | 63.0% | -175 | BetMGM |
 
-**6 legs. Combined +1,177; model chance 8.07% (about 1 in 12). Tracked at 0.4u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**6 legs. Combined +1,177; model chance 8.10% (about 1 in 12). Tracked at 0.4u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
 
 A list, not a bet on the card: no units on the card, nothing frozen into the forward ledger. No measurement shows a long parlay of short prices makes money.
@@ -274,7 +273,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-11-29T22:45: `assists` x1.5 (beats the close, +0.87% over 1,186); `blocked_shots` x1 (too few to judge, +0.83% over 147); `goalie_saves` x1.5 (beats the close, +5.70% over 470); `goals` x1.5 (beats the close, +2.67% over 349); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.50% over 113); `points` x1.5 (beats the close, +2.53% over 2,205); `puck_line` x1.5 (beats the close, +0.86% over 415); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 268); `shots_on_goal` x1.5 (beats the close, +3.19% over 3,577); `team_total` x1.5 (beats the close, +0.80% over 782); `total_goals` x1.5 (beats the close, +0.88% over 676). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-11-30T13:43: `assists` x1.5 (beats the close, +0.87% over 1,186); `blocked_shots` x1 (too few to judge, +0.83% over 147); `goalie_saves` x1.5 (beats the close, +5.70% over 470); `goals` x1.5 (beats the close, +2.67% over 349); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.50% over 113); `points` x1.5 (beats the close, +2.53% over 2,205); `puck_line` x1.5 (beats the close, +0.86% over 415); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 268); `shots_on_goal` x1.5 (beats the close, +3.19% over 3,577); `team_total` x1.5 (beats the close, +0.80% over 782); `total_goals` x1.5 (beats the close, +0.88% over 676). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -285,6 +284,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46415011117
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46431052603
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
