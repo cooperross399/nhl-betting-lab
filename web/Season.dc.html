@@ -344,6 +344,9 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
             <span style="min-width:0;">
               <span style="display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ p.name }} <span class="mono" style="font-size:11px;font-weight:400;color:var(--mute);">{{ p.meta }}</span></span>
               <span style="display:block;font-size:12.5px;color:var(--ink-2);line-height:1.35;margin-top:2px;">{{ p.why }}</span>
+              <sc-if value="{{ p.hasStats }}" hint-placeholder-val="{{ false }}">
+              <span style="display:block;font-size:12px;color:var(--mute);line-height:1.4;margin-top:3px;white-space:normal;">{{ p.stats }}</span>
+              </sc-if>
             </span>
             <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
               <span class="cond" style="font-size:24px;font-weight:700;line-height:1;">{{ p.share }}</span>
@@ -589,6 +592,25 @@ class Component extends DCLogic {
     };
     const moved = (c) => (c == null || Math.abs(c) < 0.005 ? "" : `${c > 0 ? "▲" : "▼"}${Math.round(Math.abs(c) * 100)} in 7 d`);
     const fits = (tr && tr.votedFit) || {};
+    // The Selke race's numbers under each name, in plain words (selkeStats, web/SCHEMA.md).
+    const selkeLine = (st) => {
+      if (!st) return { hasStats: false, stats: "" };
+      const rk = st.ranks || {};
+      const star = (k) => (rk[k] && rk[k] <= 3 ? " ★" : "");
+      const n = (v, d) => Math.abs(v).toFixed(d);
+      const bits = [];
+      if (st.plusMinus != null) bits.push(`${st.plusMinus > 0 ? "+" : st.plusMinus < 0 ? "−" : ""}${Math.abs(st.plusMinus)} plus-minus${star("plusMinus")}`);
+      if (st.goalsPrevented != null) bits.push(`5-on-5 goals ${st.goalsPrevented >= 0 ? "saved" : "given up"} vs. teammates: ${n(st.goalsPrevented, 1)} a season${star("goalsPrevented")}`);
+      if (st.shotsAgainst != null) bits.push(`${n(st.shotsAgainst, 1)} ${st.shotsAgainst >= 0 ? "fewer" : "more"} shots against an hour with him on${star("shotsAgainst")}`);
+      if (st.pkMin != null) bits.push(`${n(st.pkMin, 1)} min a game killing penalties${star("pkMin")}`);
+      if (st.toiNoPP != null) bits.push(`${n(st.toiNoPP, 1)} min a game off the power play${star("toiNoPP")}`);
+      if (st.dzone != null) bits.push(`${Math.round(st.dzone * 100)}% of starts in his own end${star("dzone")}`);
+      if (st.takeGive != null) bits.push(`takeaways minus giveaways ${st.takeGive > 0 ? "+" : st.takeGive < 0 ? "−" : ""}${n(st.takeGive, 1)} a game${star("takeGive")}`);
+      if (st.hits != null && st.blocks != null) bits.push(`${n(st.hits, 1)} hits${star("hits")}, ${n(st.blocks, 1)} blocks${star("blocks")} a game`);
+      const votes = st.wonLast ? "won it last season" : st.lastVote ? `${Math.round(st.lastVote * 100) || "under 1"}% of last season's vote` : "no votes last season";
+      bits.push(`Selke: ${votes}${st.timesWon ? `, ${st.timesWon} time${st.timesWon > 1 ? "s" : ""} a winner` : ""}`);
+      return { hasStats: true, stats: `This season${st.gp ? ` (${st.gp} games)` : ""}: ${bits.join(" · ")}` };
+    };
     const ORDER = ["hart", "norris", "vezina", "selke", "calder", "lady_byng"];
     const SHORT = { hart: "Hart", norris: "Norris", vezina: "Vezina", selke: "Selke", calder: "Calder", lady_byng: "Lady Byng" };
     const ABOUT = { hart: "Most valuable player to his team", norris: "Best defenseman", vezina: "Best goalie", selke: "Best defensive forward", calder: "Best rookie", lady_byng: "Sportsmanship with skill" };
@@ -620,7 +642,8 @@ class Component extends DCLogic {
       const firstYr = fit.firstSeason ? `${fit.firstSeason.slice(0, 4)}-${fit.firstSeason.slice(6)}` : "";
       const test = held && fit.seasons ? ` Tested on each past season it had not seen, it named the real winner ${fit.used === "fitted" ? held.fittedWinners : held.defaultWinners} times in ${fit.seasons}.` : "";
       const model = `Our voter model is fitted to every ballot since ${firstYr || "the seasons on file"} and reads what the voters reward: ${LOOKS[k]}, each projected to the end of the season.${test}`;
-      const how = `How we rank: ${parts.join(", ")}. ${w.model > 0 ? model + " " : ""}A projection of the vote, not a price.`;
+      const statsNote = a.rows.slice(0, 10).some((r) => r.selkeStats) ? " Under each name: his numbers this season alone. ★ marks a top-3 number among the ten listed. Hits and blocks are shown for interest; the model doesn't count them." : "";
+      const how = `How we rank: ${parts.join(", ")}. ${w.model > 0 ? model + " " : ""}A projection of the vote, not a price.${statsNote}`;
       const top = a.rows.slice(0, 10);
       const peak = Math.max(...top.map((r) => r.tracker), 0.0001);
       const rows = top.map((r, i) => {
@@ -632,6 +655,7 @@ class Component extends DCLogic {
           share: pct(r.tracker), barW: Math.round((r.tracker / peak) * 100),
           spark: sparkPath(r.trend), trendLabel: r.trend && r.trend.length > 1 ? `chance over the last ${r.trend.length} days` : "",
           move: moved(r.change7),
+          ...selkeLine(r.selkeStats),
         };
       });
       const lead = top[0], second = top[1];

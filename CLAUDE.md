@@ -4603,6 +4603,18 @@ Re-derive rather than trust if the data has moved.
   card, snapshot, ledger, model or stake changes.
   `tests/test_the_selke_reads_what_its_voters_read.py`.
 
+- **2026-11-30: the Selke race shows each player's numbers (Cooper: "include
+  them on the website so people can see why a certain player is leading").
+  Site only.** Each Selke row on the Season page carries `selkeStats`
+  (`awards.selke_numbers`): this season alone, not blended, his plus-minus,
+  5v5 goals saved against teammates per 82 games, 5v5 shot attempts against
+  an hour on against off, penalty-kill minutes, minutes off the power play,
+  own-end start share, takeaways less giveaways, hits and blocks (shown, not
+  read by the model), his Selke voting record, and each number's rank among
+  the ten listed. The page prints one plain line under the name and stars a
+  top-3 number. No card, snapshot, ledger, model or stake changes.
+  `tests/test_the_selke_race_shows_its_numbers.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

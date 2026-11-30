@@ -97,7 +97,7 @@ def compose(model: dict, result: dict, notes: dict, colors: dict, *, generated_a
                      today=datetime.fromisoformat(generated_at).date(),
                      sim=simulated_shares(model, result, stats_by_id, fit=award_fit,
                                           prior_votes=prior_votes, vote_record=vote_record) if award_inputs else None,
-                     goalies=result.get("goalies") or [], games=games)
+                     goalies=result.get("goalies") or [], games=games, vote_record=vote_record)
     history = award_history(previous, voted, generated_at[:10]) if voted else None
     playoffs_in = result.get("playoffs") or {}
     ratings = model.get("ratings") or {}

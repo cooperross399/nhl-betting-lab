@@ -495,8 +495,56 @@ def why_line(award: str, player: dict | None, goalie: dict | None, *, mates: lis
     return ""
 
 
+# The Selke race's numbers shown on the page, this season alone: (key, how a
+# reader is told it, which way is better). Hits and blocks are shown for
+# context; the voter model does not read them.
+SELKE_SHOWN = (
+    ("plusMinus", "plus-minus", 1),
+    ("goalsPrevented", "5v5 goals prevented vs. teammates, per 82 games", 1),
+    ("shotsAgainst", "fewer 5v5 shot attempts against per hour vs. teammates", 1),
+    ("pkMin", "penalty-kill minutes a game", 1),
+    ("toiNoPP", "minutes a game off the power play", 1),
+    ("dzone", "share of starts in his own end", 1),
+    ("takeGive", "takeaways minus giveaways a game", 1),
+    ("hits", "hits a game", 1),
+    ("blocks", "blocked shots a game", 1),
+)
+
+
+def selke_numbers(player: dict | None, record: dict | None = None) -> dict | None:
+    """One Selke candidate's numbers this season, plus his voting record; None without stats."""
+    st = (player or {}).get("stats") or {}
+    se, now = st.get("season_rates") or {}, st.get("now") or {}
+    if not se and not now:
+        return None
+
+    def r(v, nd):
+        return None if v is None else round(float(v), nd)
+    rec = record or {}
+    out = dict(
+        gp=now.get("gp"), plusMinus=now.get("pm"),
+        goalsPrevented=r(se["defence"] * 82, 1) if se.get("defence") is not None else None,
+        shotsAgainst=r(se.get("ca_rel"), 1), pkMin=r(se.get("pk"), 2),
+        pkShare=r(se.get("pk_share"), 3), toiNoPP=r(se.get("toi_no_pp"), 1), toi=now.get("toi"),
+        dzone=r(se.get("dzone"), 3), takeGive=r(se.get("puck"), 2),
+        hits=r(se.get("hits"), 2), blocks=r(se.get("blocks"), 2),
+        lastVote=r(rec.get("prior_vote"), 3), timesWon=int(rec.get("times_won") or 0),
+        yearsVoted=int(rec.get("vote_years3") or 0), wonLast=bool(rec.get("won_last")),
+    )
+    return out
+
+
+def _rank_shown(rows: list[dict]) -> None:
+    """Each shown number's rank among the race's listed players (1 = best)."""
+    for key, _, sign in SELKE_SHOWN:
+        have = [(r["selkeStats"][key], r) for r in rows if r.get("selkeStats") and r["selkeStats"].get(key) is not None]
+        for i, (_, r) in enumerate(sorted(have, key=lambda x: -sign * x[0])):
+            r["selkeStats"].setdefault("ranks", {})[key] = i + 1
+
+
 def tracker(award: str, inputs: dict, players: list[dict], playoff: dict[str, float], *, today: date,
-            sim: dict | None = None, goalies: list[dict] | None = None, games: float = 84) -> dict:
+            sim: dict | None = None, goalies: list[dict] | None = None, games: float = 84,
+            vote_record: dict | None = None) -> dict:
     """One award's tracker: rows, the sources with their age, the weights used."""
     spec = inputs.get(award) or {}
     blocks, poll_block = odds_blocks(spec), spec.get("poll")
@@ -577,7 +625,11 @@ def tracker(award: str, inputs: dict, players: list[dict], playoff: dict[str, fl
         pl = proj_by.get(k)
         r["why"] = why_line(award, pl, goalie_by.get(k), mates=team_of.get((pl or {}).get("team"), []),
                             playoff=playoff.get(r["team"]) if r.get("team") else None, games=games) or None
+        if award == "selke":
+            r["selkeStats"] = selke_numbers(pl, ((vote_record or {}).get("selke") or {}).get(k))
     rows.sort(key=lambda r: (-r["tracker"], r["name"]))
+    if award == "selke":
+        _rank_shown(rows[:ROWS])
     sources = [_source(b, "odds", today, used=u) for b, u in zip(blocks, used)]
     poll_src = _source(poll_block, "poll", today)
     if poll_src:
@@ -597,12 +649,14 @@ def tracker(award: str, inputs: dict, players: list[dict], playoff: dict[str, fl
 
 
 def trackers(inputs: dict | None, players: list[dict], playoff: dict[str, float], *, today: date,
-             sim: dict | None = None, goalies: list[dict] | None = None, games: float = 84) -> dict | None:
+             sim: dict | None = None, goalies: list[dict] | None = None, games: float = 84,
+             vote_record: dict | None = None) -> dict | None:
     """Every award's tracker, or None when there is no inputs file. An award
     with no odds, poll or model (the Lady Byng on an old build) is left out."""
     if not inputs:
         return None
-    out = {a: tracker(a, inputs, players, playoff, today=today, sim=sim, goalies=goalies, games=games) for a in AWARDS}
+    out = {a: tracker(a, inputs, players, playoff, today=today, sim=sim, goalies=goalies, games=games,
+                      vote_record=vote_record) for a in AWARDS}
     return {a: t for a, t in out.items() if t["rows"]}
 
 

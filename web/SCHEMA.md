@@ -159,7 +159,13 @@ trophies           each award's leading candidates by the share of simulated sea
   voted            {hart, norris, selke, vezina, calder} | null  — one ranking per voted award (web/season_sim/awards.py), read
                    from the hand-kept data/season_sim/award_inputs.json; null when that file is missing. Each:
                    {label, rows[≤10], weights:{market, poll, model}, sources[], noPoll, stale, modelNote, modelKind}
-    rows[]         {name, team, tracker, market, poll, model, odds, pollRank, pollPoints, projP, trend, change7}
+    rows[]         {name, team, tracker, market, poll, model, odds, pollRank, pollPoints, projP, trend, change7,
+                   selkeStats?}
+                   selkeStats  Selke rows only (awards.selke_numbers), this season alone, null without stats:
+                            {gp, plusMinus, goalsPrevented (5v5 xG against vs. teammates, per 82 games), shotsAgainst
+                            (5v5 attempts against per 60, off-ice minus on-ice), pkMin, pkShare, toiNoPP, toi, dzone,
+                            takeGive (takeaways less giveaways a game), hits, blocks (a game; not read by the model),
+                            lastVote, timesWon, yearsVoted, wonLast, ranks {key: rank among the rows, 1 = best}}
                    market   the odds consensus: each book's or prediction market's implied probability with its own
                             margin removed (normalised over its listed field), averaged across the sources (a player a
                             source does not list counts 0), renormalised; a source over 14 days old sits out while a
