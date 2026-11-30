@@ -1,7 +1,18 @@
-# Captures The Lineup's preview snapshot once a day and keeps it on the
-# `lineup-snapshot` branch (force-pushed, one commit, so the repo doesn't grow).
-# Claude's scheduled task then publishes that branch's files to the canvas.
 name: Lineup Snapshot
+
+# Captures The Lineup's preview snapshot once a day for the canvas artifact.
+# scripts/lineup/refresh-snapshot.js opens the live app in headless Chromium
+# and records the GET data calls it makes (worker, hub, ESPN); every non-GET
+# request is stubbed, so it never writes to the worker.
+#
+# WHERE IT WRITES: the PRIVATE repository cooperross399/lineup-snapshot, branch
+# lineup-snapshot, force-pushed as one commit. Nothing goes to this public
+# repository: the snapshot carries the app's odds, lines, salaries, ownership
+# and contest standings. The job checks, with no credentials, that the store
+# is not public before it pushes. It pushes with the deploy key in
+# LINEUP_SNAPSHOT_DEPLOY_KEY, which can write to that one repository only.
+#
+# It buys no odds, spends no credit, enters no contest and places no bet.
 
 on:
   schedule:
@@ -9,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: lineup-snapshot
@@ -17,50 +28,77 @@ concurrency:
 
 jobs:
   capture:
+    name: Capture The Lineup snapshot
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      STORE: cooperross399/lineup-snapshot
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the store is private and load its key
+        env:
+          DEPLOY_KEY: ${{ secrets.LINEUP_SNAPSHOT_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_KEY" ]; then echo "::error::LINEUP_SNAPSHOT_DEPLOY_KEY is not set"; exit 1; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://api.github.com/repos/$STORE")
+          if [ "$code" != "404" ]; then echo "::error::$STORE answers $code without credentials; it must be private"; exit 1; fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/lineup_snapshot
+          chmod 600 ~/.ssh/lineup_snapshot
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          echo "GIT_SSH_COMMAND=ssh -i $HOME/.ssh/lineup_snapshot -o IdentitiesOnly=yes" >> "$GITHUB_ENV"
 
       # Previous snapshot, so the script can work out which old files to remove.
       - name: Fetch previous snapshot
         run: |
-          mkdir -p out
-          if git fetch --depth=1 origin lineup-snapshot; then
-            git --work-tree=out checkout FETCH_HEAD -- . || true
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          mkdir -p "$OUT"
+          git init -q "$RUNNER_TEMP/prev"
+          if git -C "$RUNNER_TEMP/prev" fetch -q --depth=1 "git@github.com:$STORE.git" refs/heads/lineup-snapshot; then
+            git -C "$RUNNER_TEMP/prev" --work-tree="$OUT" checkout FETCH_HEAD -- .
+          else
+            echo "No lineup-snapshot branch yet; starting one."
           fi
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
 
       - name: Install Playwright
         run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
           npm init -y >/dev/null
           npm install playwright@1.47.2
           npx playwright install --with-deps chromium
 
       - name: Capture snapshot
-        run: node scripts/lineup/refresh-snapshot.js out
+        run: NODE_PATH="$RUNNER_TEMP/node_modules" node scripts/lineup/refresh-snapshot.js "$RUNNER_TEMP/out"
 
-      # The publish uses project/compat.json as its file_path, so keep it on the branch.
+      # The publish uses project/compat.json as its file_path, so keep it in the store.
       - name: Add compat.json
-        run: cp scripts/lineup/compat.json out/project/compat.json
+        run: cp scripts/lineup/compat.json "$RUNNER_TEMP/out/project/compat.json"
 
       # Drop files the new index no longer uses (publish-files.json still lists them as null).
       - name: Prune old files
         run: |
-          cd out/project/snapshot
+          cd "$RUNNER_TEMP/out/project/snapshot"
           keep=$(jq -r '.files[]' index.json; echo index.json)
           for f in *; do grep -qxF "$f" <<<"$keep" || rm -f "$f"; done
 
-      - name: Push to lineup-snapshot branch
+      - name: Push to the private store
         run: |
-          cd out
-          rm -rf .git
+          set -euo pipefail
+          cd "$RUNNER_TEMP/out"
           git init -q -b lineup-snapshot
-          git config user.name  "lineup-snapshot-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add -A
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add project publish-files.json
           git commit -qm "Lineup snapshot $(jq -r .at project/snapshot/index.json)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lineup-snapshot
+          git push --force "git@github.com:$STORE.git" HEAD:refs/heads/lineup-snapshot
+          echo "Snapshot pushed to $STORE. It placed no bet."
