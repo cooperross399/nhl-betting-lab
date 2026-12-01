@@ -81,7 +81,7 @@ from nhl_betting_lab.reports.gameday_card import (
 from nhl_betting_lab.dfs_hits_lines import build_hits_lines, load_lines as load_hits_lines
 from nhl_betting_lab.dfs_hits_lines import pricing_frame as hits_pricing_frame
 from nhl_betting_lab.stat_sides import build_stat_sides
-from nhl_betting_lab.points_parlay import build_points_parlay, parlay_featured
+from nhl_betting_lab.points_parlay import build_points_parlay, learn as learn_parlay, parlay_featured, record_legs
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.price_movement import apply_movement, movement, opening_snapshot
 from nhl_betting_lab.self_learning import (
@@ -989,7 +989,11 @@ def main(argv: list[str] | None = None) -> int:
     # snapshot is frozen so the ledger keeps the model's own opinions:
     # each market's settled opinions say how far its disagreement with the
     # book has been worth trusting (`self_learning`).
-    trust = fit_trust(load_ledger_for_learning(processed / LEDGER_FILENAME))
+    learning_ledger = load_ledger_for_learning(processed / LEDGER_FILENAME)
+    trust = fit_trust(learning_ledger)
+    # The points parlay learns on the model's own chances (as the ledger
+    # froze them), so it keeps them before the trust is applied.
+    model_probabilities = dict(probabilities)
     probabilities, learned = apply_trust(probabilities, prices, trust, key_for=selection_key)
     save_learning_report(trust, outputs, generated_at=moment.isoformat())
     print(
@@ -1179,11 +1183,18 @@ def main(argv: list[str] | None = None) -> int:
     # best model chance of a point. A list; it changes nothing above.
     # Cooper, 2026-11-28: "if someone is due or you just have a feeling" --
     # a Due or Hot List player with a real chance is preferred in his game.
+    # Cooper, 2026-12-01: "make sure the points parlay is learning from past
+    # results and adjusting" -- recalibrated on the settled ledger and on its
+    # own graded legs, every card.
+    parlay_learning = learn_parlay(learning_ledger, processed, before=snapshot_day)
     parlay = build_points_parlay(
-        priceable, probabilities, now=moment, day=snapshot_day, stat_sides=sides.rows,
-        featured=parlay_featured(drought.rows, hot.rows),
+        priceable, model_probabilities, now=moment, day=snapshot_day, stat_sides=sides.rows,
+        featured=parlay_featured(drought.rows, hot.rows), learning=parlay_learning,
     )
     card.points_parlay_legs = parlay.legs
+    card.points_parlay_learning = parlay_learning.payload()
+    if not (args.now and processed.resolve() == PROCESSED_DIR.resolve()):
+        record_legs(processed, snapshot_day, parlay.legs)
     card.points_parlay_missing = parlay.missing_games
     card.points_parlay_removed_by_guard = parlay.removed_by_guard
     print(f"Points parlay for {snapshot_day}: {len(parlay.legs)} leg(s), "

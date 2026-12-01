@@ -4615,6 +4615,33 @@ Re-derive rather than trust if the data has moved.
   top-3 number. No card, snapshot, ledger, model or stake changes.
   `tests/test_the_selke_race_shows_its_numbers.py`.
 
+- **2026-12-01: the points parlay learns from results (Cooper: "make sure
+  the points parlay is learning from past results and adjusting").** Two
+  parts, refitted every card (`points_parlay.learn`). (1) Each leg's chance
+  is the model's points over 0.5 chance recalibrated on every settled points
+  over 0.5 opinion in the forward ledger: logit(hit) = a + b x logit(model) +
+  c x logit(price's implied chance), ridge-pulled (10) toward the model
+  alone, the model standing under 200 settled opinions
+  (`fit_leg_calibration`); it reads the model's own chances, before
+  self-learning. Through 2026-11-30 (9,982 opinions) b 0.26, c 0.89: where
+  the two disagree the price has been right. Walk-forward on the ledger,
+  refit before each day, top chance per game: the learned chance's pick hit
+  76.7% of 232 legs to 11-07 and 69.8% of 159 after, the model's 70.7% and
+  65.4%, so it holds in both halves; the market's own favourite hit 73.7% and
+  67.3%. (2) Every leg is recorded (`data/processed/points_parlay/<day>.csv`,
+  first card of the day stands; 11-27 to 12-01 read off card-feed's card
+  history into `data/points_parlay/seed.csv`), graded on the ledger, and each
+  reason (Due List, Hot List, likeliest scorer) scales its legs' chances by
+  (hits + 15) / (recalibrated expected hits + 15), held to 0.85-1.15
+  (`fit_reason_factors`); a Due or Hot leg is preferred only when its scaled
+  chance clears 45%. The card's table adds a Chance column beside Model and
+  prints the record and factors. Record through 11-30: parlays 0-4, legs
+  15-13 (54% against 69% the model gave). Learned chances favour shorter
+  prices, so the combined price falls. No demonstrated edge: a long parlay
+  pays the margin on every leg. Still a LIST: nothing staked, frozen or in
+  the forward ledger; the model, edge bars and staking rule are unchanged.
+  `tests/test_the_points_parlay_learns_from_results.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

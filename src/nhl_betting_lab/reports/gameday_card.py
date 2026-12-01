@@ -707,6 +707,8 @@ class GamedayCard:
     points_parlay_legs: list[dict[str, Any]] | None = None
     points_parlay_missing: list[str] = field(default_factory=list)
     points_parlay_removed_by_guard: int = 0
+    #: What the parlay learned from past results (`points_parlay.ParlayLearning.payload`).
+    points_parlay_learning: dict[str, Any] | None = None
     #: The Due List scorecard, as markdown lines, on Mondays only (2026-10-31).
     due_scorecard: list[str] = field(default_factory=list)
     #: The layer scorecard (`nhl_betting_lab.layer_scorecard`), as markdown
@@ -1912,11 +1914,12 @@ def render_card(card: GamedayCard) -> str:
 
         lines.extend(render_hot_section(card.hot_rows, card.hot_notes, card.hot_unresolved))
     if card.points_parlay_legs is not None:
-        from nhl_betting_lab.points_parlay import PointsParlay, render_section as render_parlay
+        from nhl_betting_lab.points_parlay import ParlayLearning, PointsParlay, render_section as render_parlay
 
         lines.extend(render_parlay(
             PointsParlay(legs=card.points_parlay_legs, missing_games=card.points_parlay_missing,
-                         removed_by_guard=card.points_parlay_removed_by_guard),
+                         removed_by_guard=card.points_parlay_removed_by_guard,
+                         learning=ParlayLearning.from_payload(card.points_parlay_learning)),
             _start_eastern,
         ))
     lines.extend(card.layer_scorecard)

@@ -1,0 +1,38 @@
+date,commence_time,home_team,away_team,player,why,model_probability,chance,american_odds,book
+2026-11-27,,Minnesota Wild,Colorado Avalanche,Kirill Kaprizov,likeliest scorer,0.741,0.741,-310.0,Courtside
+2026-11-27,,Anaheim Ducks,Los Angeles Kings,Artemi Panarin,likeliest scorer,0.702,0.702,-220.0,Fanatics
+2026-11-27,,San Jose Sharks,Vegas Golden Knights,Jack Eichel,likeliest scorer,0.755,0.755,-345.0,Bally Bet
+2026-11-27,,Chicago Blackhawks,New York Rangers,Mika Zibanejad,likeliest scorer,0.633,0.633,-175.0,theScore Bet
+2026-11-27,,New York Islanders,Winnipeg Jets,Kyle Connor,likeliest scorer,0.684,0.684,-260.0,theScore Bet
+2026-11-27,,Buffalo Sabres,Pittsburgh Penguins,Tage Thompson,likeliest scorer,0.717,0.717,-222.0,BetOnline.ag
+2026-11-27,,Edmonton Oilers,Seattle Kraken,Connor McDavid,likeliest scorer,0.82,0.82,-526.0,BetOnline.ag
+2026-11-28,,Vegas Golden Knights,Montréal Canadiens,Jack Eichel,likeliest scorer,0.678,0.678,-230.0,Bally Bet
+2026-11-28,,Florida Panthers,Tampa Bay Lightning,Nikita Kucherov,likeliest scorer,0.717,0.717,-250.0,Courtside
+2026-11-28,,New York Rangers,Calgary Flames,Mika Zibanejad,likeliest scorer,0.643,0.643,-200.0,theScore Bet
+2026-11-28,,Detroit Red Wings,Nashville Predators,Alex DeBrincat,likeliest scorer,0.643,0.643,-155.0,BetMGM
+2026-11-28,,Carolina Hurricanes,Ottawa Senators,Sebastian Aho,likeliest scorer,0.696,0.696,-220.0,BetMGM
+2026-11-28,,Pittsburgh Penguins,Toronto Maple Leafs,Auston Matthews,likeliest scorer,0.721,0.721,-255.0,Courtside
+2026-11-28,,St Louis Blues,Washington Capitals,Robert Thomas,likeliest scorer,0.716,0.716,-220.0,theScore Bet
+2026-11-28,,New Jersey Devils,Winnipeg Jets,Jack Hughes,likeliest scorer,0.705,0.705,-370.0,BetOnline.ag
+2026-11-28,,Philadelphia Flyers,New York Islanders,Bo Horvat,likeliest scorer,0.581,0.581,-140.0,BetMGM
+2026-11-28,,Dallas Stars,Utah Mammoth,Mikko Rantanen,likeliest scorer,0.656,0.656,-220.0,Bally Bet
+2026-11-28,,Los Angeles Kings,Anaheim Ducks,Artemi Panarin,likeliest scorer,0.731,0.731,-260.0,Fanatics
+2026-11-28,,Colorado Avalanche,San Jose Sharks,Cale Makar,likeliest scorer,0.705,0.705,-215.0,Courtside
+2026-11-28,,Seattle Kraken,Edmonton Oilers,Connor McDavid,likeliest scorer,0.783,0.783,-526.0,BetOnline.ag
+2026-11-29,,Chicago Blackhawks,Minnesota Wild,Kirill Kaprizov,likeliest scorer,0.785,0.785,-435.0,BetOnline.ag
+2026-11-29,,Boston Bruins,Vancouver Canucks,Morgan Geekie,likeliest scorer,0.649,0.649,-200.0,BetMGM
+2026-11-30,,Nashville Predators,Ottawa Senators,Filip Forsberg,Hot: goal in 2 straight,0.622,0.622,-155.0,BetMGM
+2026-11-30,,New York Rangers,Carolina Hurricanes,Sebastian Aho,likeliest scorer,0.651,0.651,-210.0,BetMGM
+2026-11-30,,Pittsburgh Penguins,Columbus Blue Jackets,Sidney Crosby,Due: no goal in 9,0.673,0.673,-190.0,BetMGM
+2026-11-30,,Toronto Maple Leafs,Philadelphia Flyers,William Nylander,Due: no goal in 10,0.631,0.631,-135.0,BetMGM
+2026-11-30,,Winnipeg Jets,Chicago Blackhawks,Kyle Connor,likeliest scorer,0.746,0.746,-385.0,BetOnline.ag
+2026-11-30,,Utah Mammoth,Montréal Canadiens,Nick Suzuki,Due: no assist in 4,0.629,0.629,-175.0,BetMGM
+2026-12-01,,Detroit Red Wings,Calgary Flames,Alex DeBrincat,Due: no hat trick in 266,0.642,0.642,-190.0,BetMGM
+2026-12-01,,New York Islanders,Florida Panthers,Sam Reinhart,likeliest scorer,0.613,0.613,-135.0,Hard Rock Bet
+2026-12-01,,Washington Capitals,Vancouver Canucks,Aliaksei Protas,Due: no goal in 9,0.526,0.526,105.0,Courtside
+2026-12-01,,New Jersey Devils,San Jose Sharks,Macklin Celebrini,Hot: goal in 2 straight,0.661,0.661,-200.0,theScore Bet
+2026-12-01,,Edmonton Oilers,Buffalo Sabres,Connor McDavid,Hot: goal in 3 straight,0.816,0.816,-500.0,BetOnline.ag
+2026-12-01,,Boston Bruins,Colorado Avalanche,Cale Makar,likeliest scorer,0.621,0.621,-170.0,Hard Rock Bet
+2026-12-01,,Seattle Kraken,Dallas Stars,Jason Robertson,Hot: goal in 2 straight,0.64,0.64,-220.0,BetMGM
+2026-12-01,,Anaheim Ducks,Minnesota Wild,Matt Boldy,Due: no goal in 4,0.711,0.711,-325.0,theScore Bet
+2026-12-01,,Los Angeles Kings,Vegas Golden Knights,Jack Eichel,Hot: 6 assists in last 5,0.672,0.672,-240.0,Bally Bet
