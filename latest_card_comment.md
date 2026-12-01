@@ -1,9 +1,9 @@
-**Selections changed** since the previous card — 2 best bet(s), 4.5 unit(s) staked.
+Selections are unchanged since the previous card; this comment was posted on request, and the run was clean.
 
 # NHL gameday card
 
-- Generated: 2026-12-01T13:55:19+00:00
-- 2 best bet(s), 13 lean(s), 4343 pass(es) across 9 game(s); 4.5 unit(s) staked.
+- Generated: 2026-12-01T14:55:42+00:00
+- 2 best bet(s), 14 lean(s), 4397 pass(es) across 9 game(s); 3 unit(s) staked.
 - Included markets: **assists, blocked_shots, goalie_saves, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -11,40 +11,41 @@
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book | Units |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|------:|
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `shots_on_goal` | Cole Hutson under 2.5 | 68.2% | +15.8% | -110 | -139 | theScore Bet | 3 |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `shots_on_goal` | Cole Hutson under 2.5 | 68.3% | +14.8% | -115 | -139 | Courtside | 1.5 |
 | Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `team_total` | away_under 3.5 | 62.8% | +9.3% | -115 | -116 | Hard Rock Bet | 1.5 |
 
 ## Leans
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `shots_on_goal` | Cole Hutson under 1.5 | 46.1% | +12.8% | +200 | +150 | BetMGM |
-| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Alex Laferriere under 2.5 | 50.2% | +7.7% | +135 | +127 | Hard Rock Bet |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `team_total` | away_under 2.5 | 40.3% | +7.5% | +205 | +192 | Bally Bet |
-| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | `shots_on_goal` | Jason Robertson under 2.5 | 48.8% | +7.2% | +140 | +134 | FanDuel |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `shots_on_goal` | Cutter Gauthier under 3.5 | 56.6% | +6.9% | +101 | -102 | BetOnline.ag |
-| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | `shots_on_goal` | Matvei Gridin under 1.5 | 54.4% | +6.7% | +110 | +107 | BetMGM |
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `points` | Alex Ovechkin over 0.5 | 53.4% | +5.7% | +110 | -101 | Hard Rock Bet |
-| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `puck_line` | away +1.5 | 56.7% | +4.8% | -108 | -113 | Circa Sports |
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `points` | Aliaksei Protas over 0.5 | 52.6% | +3.9% | +105 | +102 | Courtside |
-| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | `points` | Sam Reinhart over 0.5 | 61.3% | +3.8% | -135 | -139 | Hard Rock Bet |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `points` | Josh Norris over 0.5 | 43.0% | +3.7% | +155 | +151 | Hard Rock Bet |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `points` | Konsta Helenius over 0.5 | 37.0% | +3.7% | +200 | +194 | Bally Bet |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `points` | Jason Zucker over 0.5 | 44.3% | +3.5% | +145 | +143 | Bally Bet |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `shots_on_goal` | Cole Hutson under 1.5 | 45.8% | +12.5% | +200 | +152 | BetMGM |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `team_total` | away_under 2.5 | 40.4% | +7.6% | +205 | +191 | Bally Bet |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `shots_on_goal` | Cutter Gauthier under 3.5 | 56.0% | +7.3% | +105 | +100 | BetMGM |
+| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | `shots_on_goal` | Jason Robertson under 2.5 | 49.2% | +6.8% | +136 | +132 | FanDuel |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Alex Laferriere under 2.5 | 51.7% | +6.6% | +122 | +119 | FanDuel |
+| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | `shots_on_goal` | Matvei Gridin under 1.5 | 54.2% | +6.6% | +110 | +108 | BetMGM |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `points` | Alex Ovechkin over 0.5 | 53.2% | +5.6% | +110 | +100 | Hard Rock Bet |
+| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `puck_line` | away +1.5 | 57.2% | +5.1% | -109 | -116 | Caesars |
+| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `points` | Stefan Noesen over 0.5 | 37.9% | +4.5% | +200 | +187 | Bally Bet |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `points` | Aliaksei Protas over 0.5 | 52.5% | +3.7% | +105 | +102 | Courtside |
+| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | `points` | Sam Reinhart over 0.5 | 61.1% | +3.7% | -135 | -138 | Hard Rock Bet |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `points` | Josh Norris over 0.5 | 42.8% | +3.6% | +155 | +152 | Hard Rock Bet |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `points` | Konsta Helenius over 0.5 | 36.9% | +3.6% | +200 | +195 | Bally Bet |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `points` | Jason Zucker over 0.5 | 44.1% | +3.3% | +145 | +144 | Bally Bet |
 
 Stats check, props: a prop is staked only when the model's hit chance clears what the shortest price in its odds bracket would need. These cleared the edge bar without it and are recorded here.
 
-- Cole Hutson under 1.5 (`shots_on_goal`): Not confident enough for its odds: the model gives it a 46.1% chance to hit; props priced +151 to +200 need 49.8%. The price clears the edge bar, but the model is not confident enough for its odds bracket. Recorded as a lean and staked at zero.
+- Cole Hutson under 1.5 (`shots_on_goal`): Not confident enough for its odds: the model gives it a 45.8% chance to hit; props priced +151 to +200 need 49.8%. The price clears the edge bar, but the model is not confident enough for its odds bracket. Recorded as a lean and staked at zero.
 
 Leans are recorded and not staked.
 
 1 cleared the lean bar and are listed with the passes: assists unders are neither listed nor staked: the model has held them about ten points likelier than they landed this season (population B -3.6% over 663; as listed leans -12.0% over 130).
 
-1 cleared the lean bar and are listed with the passes: game-total unders are listed only at 5.5 or 6.5: as leans this season the 6 went 3-10-3 and the alternate lines mostly missed.
+2 cleared the lean bar and are listed with the passes: game-total unders are listed only at 5.5 or 6.5: as leans this season the 6 went 3-10-3 and the alternate lines mostly missed.
 
 2 cleared the lean bar and are listed with the passes: game-total unders need a 6% edge to be listed: the card's unders went 22-47-4 this season (-10.2u at 1u) while scoring ran above the market.
 
-5 cleared the lean bar and are listed with the passes: points overs priced longer than +200 are neither listed nor staked: as leans this season they lost in both halves (-54.3u over 317 at 1u) while the shorter ones made +13.2u over 456.
+4 cleared the lean bar and are listed with the passes: points overs priced longer than +200 are neither listed nor staked: as leans this season they lost in both halves (-54.3u over 317 at 1u) while the shorter ones made +13.2u over 456.
 
 1 cleared the lean bar and are listed with the passes: points unders are not listed as leans: measured as a loss on two seasons of bought prices (-4.2% over 6,140 wagers) and 247-315 as leans this season.
 
@@ -52,33 +53,33 @@ Leans are recorded and not staked.
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `assists` | Cole Hutson under 0.5 | 61.1% | +8.8% | -110 | Courtside |
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `goals` | Alex Ovechkin over 0.5 | 32.3% | +8.5% | +320 | Bally Bet |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `goals` | Tage Thompson over 0.5 | 45.9% | +7.9% | +163 | Bally Bet |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `assists` | Cole Hutson under 0.5 | 61.1% | +8.7% | -110 | Courtside |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `goals` | Alex Ovechkin over 0.5 | 32.2% | +8.4% | +320 | Bally Bet |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `goals` | Tage Thompson over 0.5 | 45.8% | +7.7% | +163 | Bally Bet |
 | Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `points` | Cole Hutson under 0.5 | 48.9% | +7.3% | +140 | Courtside |
-| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | `goals` | Sam Reinhart over 0.5 | 39.1% | +6.8% | +210 | Hard Rock Bet |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `team_total` | away_under 4.5 | 80.9% | +6.2% | -295 | Bally Bet |
-| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `puck_line` | away +2.5 | 71.6% | +6.2% | -189 | Caesars |
-| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Trevor Connelly under 2.5 | 61.5% | +6.0% | -125 | Hard Rock Bet |
-| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | `shots_on_goal` | Jason Robertson under 3.5 | 67.5% | +5.9% | -160 | BetMGM |
-| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | `shots_on_goal` | Zayne Parekh under 1.5 | 59.2% | +5.7% | -115 | Bally Bet |
-| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Mitch Marner under 2.5 | 65.7% | +5.7% | -150 | Courtside |
+| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `puck_line` | away +2.5 | 72.0% | +7.1% | -185 | Hard Rock Bet |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `team_total` | away_under 4.5 | 80.8% | +6.8% | -285 | Bovada |
+| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | `goals` | Sam Reinhart over 0.5 | 39.0% | +6.7% | +210 | Hard Rock Bet |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `goals` | Artemi Panarin over 0.5 | 38.2% | +5.9% | +210 | BetMGM |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Trevor Connelly under 2.5 | 61.4% | +5.9% | -125 | Hard Rock Bet |
+| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | `shots_on_goal` | Jason Robertson under 3.5 | 67.3% | +5.8% | -160 | BetMGM |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Mitch Marner under 2.5 | 65.4% | +5.8% | -148 | Bally Bet |
 | Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | `points` | Zayne Parekh under 0.5 | 69.3% | +5.7% | -175 | Hard Rock Bet |
-| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Alex Laferriere under 3.5 | 69.3% | +5.7% | -175 | Courtside |
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `shots_on_goal` | Boone Jenner under 2.5 | 69.8% | +5.6% | -179 | BetOnline.ag |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `shots_on_goal` | Leon Draisaitl under 3.5 | 58.4% | +5.6% | -112 | Bally Bet |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `assists` | Brock Faber under 0.5 | 60.9% | +5.5% | -124 | Bally Bet |
-| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | `shots_on_goal` | Matthew Schaefer under 2.5 | 53.1% | +5.5% | +110 | BetMGM |
-| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `moneyline` | away | 35.0% | +5.4% | +238 | Circa Sports |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `shots_on_goal` | Jack Quinn under 2.5 | 59.9% | +5.4% | -120 | BetMGM |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `shots_on_goal` | Brock Faber under 1.5 | 47.0% | +5.4% | +140 | theScore Bet |
+| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | `moneyline` | away | 35.2% | +5.6% | +238 | Circa Sports |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `assists` | Brock Faber under 0.5 | 60.9% | +5.6% | -124 | Bally Bet |
+| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | `shots_on_goal` | Matthew Schaefer under 2.5 | 53.0% | +5.4% | +110 | BetMGM |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `shots_on_goal` | Quinton Byfield under 2.5 | 65.3% | +5.3% | -150 | Hard Rock Bet |
+| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | `shots_on_goal` | Zayne Parekh under 1.5 | 59.4% | +5.3% | -118 | Bally Bet |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `shots_on_goal` | Jack Quinn under 2.5 | 59.8% | +5.3% | -120 | BetMGM |
 | Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `goals` | Josh Norris over 0.5 | 25.3% | +5.3% | +400 | Hard Rock Bet |
-| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | `points` | Miro Heiskanen under 0.5 | 48.8% | +5.3% | +130 | Hard Rock Bet |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `goalie_saves` | Devon Levi over 25.5 | 32.5% | +5.1% | +265 | Courtside |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `total_goals` | under 6.5 | 57.0% | +5.1% | -108 | BetOnline.ag |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `goals` | Jason Zucker over 0.5 | 24.1% | +5.1% | +425 | Courtside |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `total_goals` | under 6.5 | 57.5% | +5.2% | -110 | BetAnything |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `total_goals` | under 5.5 | 46.5% | +5.2% | +142 | FanDuel |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | `shots_on_goal` | Leon Draisaitl under 3.5 | 58.6% | +5.1% | -115 | BetMGM |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | `shots_on_goal` | Boone Jenner under 2.5 | 70.0% | +5.1% | -185 | BetOnline.ag |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | `total_goals` | under 6 | 52.7% | +5.0% | +110 | Bovada |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | `goals` | Kevin Fiala over 0.5 | 28.9% | +5.0% | +320 | BetMGM |
 
-_4318 further passes not listed._
+_4372 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -88,15 +89,15 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | **Washington Capitals** | 75.5% | -309 | -316 | Courtside | price is 0.4 pts short |
-| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | **Detroit Red Wings** | 58.0% | -138 | -150 | BetUS | price is 2.0 pts short |
-| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | **Florida Panthers** | 55.8% | -126 | -130 | Fanatics | price is 0.8 pts short |
-| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | **New Jersey Devils** | 65.0% | -186 | -255 | ReBet | price is 6.8 pts short |
-| Colorado Avalanche @ Boston Bruins | Dec 1, 8:10 PM ET | **Colorado Avalanche** | 55.6% | -125 | -116 | Courtside | price is 1.9 pts long, under the bar |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | **Edmonton Oilers** | 51.9% | -108 | -140 | Circa Sports | price is 6.4 pts short |
-| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | **Dallas Stars** | 62.8% | -169 | -166 | Courtside | price is 0.4 pts long, under the bar |
-| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | **Vegas Golden Knights** | 55.4% | -124 | -121 | Circa Sports | price is 0.7 pts long, under the bar |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | **Minnesota Wild** | 55.4% | -124 | -152 | Courtside | price is 4.9 pts short |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | **Washington Capitals** | 75.3% | -304 | -316 | Courtside | price is 0.7 pts short |
+| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | **Detroit Red Wings** | 57.6% | -136 | -150 | BetUS | price is 2.4 pts short |
+| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | **Florida Panthers** | 56.1% | -128 | -130 | BetUS | price is 0.4 pts short |
+| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | **New Jersey Devils** | 64.8% | -184 | -258 | Courtside | price is 7.3 pts short |
+| Colorado Avalanche @ Boston Bruins | Dec 1, 8:10 PM ET | **Colorado Avalanche** | 56.0% | -127 | -116 | Courtside | price is 2.2 pts long, under the bar |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | **Edmonton Oilers** | 51.6% | -106 | -137 | Bovada | price is 6.2 pts short |
+| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | **Dallas Stars** | 63.1% | -171 | -166 | Courtside | price is 0.7 pts long, under the bar |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | **Minnesota Wild** | 55.8% | -126 | -152 | Courtside | price is 4.5 pts short |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | **Vegas Golden Knights** | 55.7% | -126 | -120 | Circa Sports | price is 1.2 pts long, under the bar |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -172,11 +173,11 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 | Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached | Bars (tier / surprise) | Rarity | Line tonight | Goalie faced | Shots in drought | Model | Band record | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|
 | Aliaksei Protas | WSH | VAN | Dec 1, 7:00 PM ET | goals | over 0.5 | 25 | 9 | 8 (tier) | tier 8 / surprise - | 1 in 30 for him | F1 | Leevi Merilainen, +3% goals vs expected | shots up: 2.7 a game vs 1.9 usual | model 27% (+3.0 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +320 | BetMGM | 0.6u |  |
-| Matt Boldy | MIN | ANA | Dec 1, 10:00 PM ET | goals | over 0.5 | 42 | 4 | 4 (tier) | tier 4 / surprise - | 1 in 11 for him | F1, PP1 | Lukas Dostal, +0% goals vs expected | shots down: 2.8 a game vs 3.5 usual | model 38% (-3.3 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +140 | Courtside | 1u |  |
-| Josh Doan | BUF | EDM | Dec 1, 8:00 PM ET | goals | over 0.5 | 25 | 8 | 8 (tier) | tier 8 / surprise - | 1 in 9 for him | F3, PP1 | Devon Levi (Confirmed), -0% goals vs expected | shots down: 1.2 a game vs 1.9 usual | model 22% (-1.9 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +310 | BetMGM | 0.6u |  |
-| Wyatt Johnston | DAL | SEA | Dec 1, 9:40 PM ET | 2+ goals | over 1.5 | 45 | 28 | 25 (tier) | tier 25 / surprise - | 1 in 12 for him | F1, PP1 | backup Joey Daccord, -2% goals vs expected | - | model 8% (+0.8 pts) | band 40+ @25: -23.0% over 253 (95% -55.4% to +12.8%) | +1300 | FanDuel | 0.4u |  |
-| Macklin Celebrini | SJS | NJD | Dec 1, 7:30 PM ET | hat trick | over 2.5 | 45 | 89 | 50 (tier) | tier 50 / surprise - | 1 in 9 for him | F1, PP1 | Connor Hellebuyck, -5% goals vs expected | - | model 1% (-0.5 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +6000 | Courtside | 0.2u | lost in testing (band interval below zero) |
-| Wyatt Johnston | DAL | SEA | Dec 1, 9:40 PM ET | hat trick | over 2.5 | 45 | 80 | 50 (tier) | tier 50 / surprise - | 1 in 3 for him | F1, PP1 | backup Joey Daccord, -2% goals vs expected | - | model 1% (-0.0 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +8000 | FanDuel | 0.2u | lost in testing (band interval below zero) |
+| Matt Boldy | MIN | ANA | Dec 1, 10:00 PM ET | goals | over 0.5 | 42 | 4 | 4 (tier) | tier 4 / surprise - | 1 in 11 for him | F1, PP1 | Lukas Dostal, +0% goals vs expected | shots down: 2.8 a game vs 3.5 usual | model 38% (-3.4 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +140 | BetMGM | 1u |  |
+| Josh Doan | BUF | EDM | Dec 1, 8:00 PM ET | goals | over 0.5 | 25 | 8 | 8 (tier) | tier 8 / surprise - | 1 in 9 for him | F3, PP1 | Devon Levi (Confirmed), -0% goals vs expected | shots down: 1.2 a game vs 1.9 usual | model 23% (-2.4 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +300 | BetMGM | 0.6u |  |
+| Wyatt Johnston | DAL | SEA | Dec 1, 9:40 PM ET | 2+ goals | over 1.5 | 45 | 28 | 25 (tier) | tier 25 / surprise - | 1 in 12 for him | F1, PP1 | backup Joey Daccord, -2% goals vs expected | - | model 8% (+0.3 pts) | band 40+ @25: -23.0% over 253 (95% -55.4% to +12.8%) | +1200 | Bovada | 0.4u |  |
+| Macklin Celebrini | SJS | NJD | Dec 1, 7:30 PM ET | hat trick | over 2.5 | 45 | 89 | 50 (tier) | tier 50 / surprise - | 1 in 9 for him | F1, PP1 | Connor Hellebuyck, -5% goals vs expected | - | model 1% (-0.5 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +6000 | Bovada | 0.2u | lost in testing (band interval below zero) |
+| Wyatt Johnston | DAL | SEA | Dec 1, 9:40 PM ET | hat trick | over 2.5 | 45 | 80 | 50 (tier) | tier 50 / surprise - | 1 in 3 for him | F1, PP1 | backup Joey Daccord, -2% goals vs expected | - | model 1% (-0.0 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +8000 | Bovada | 0.2u | lost in testing (band interval below zero) |
 | Alex DeBrincat | DET | CGY | Dec 1, 7:00 PM ET | hat trick | over 2.5 | 41 | 266 | 50 (tier) | tier 50 / surprise - | 1 in 1 for him | F1, PP1 | Dustin Wolf, -1% goals vs expected | - | model 2% (-0.3 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5500 | BetMGM | 0.2u | lost in testing (band interval below zero) |
 | Jesper Wallstedt | MIN | ANA | Dec 1, 10:00 PM ET | shutout | no goal against | 4 | 47 | 12 (tier) | tier 12 / surprise - | 1 in 434 for him | - | - | - | - | no record | not posted | - | - |  |
 | Ilya Sorokin | NYI | FLA | Dec 1, 7:00 PM ET | shutout | no goal against | 7 | 16 | 12 (tier) | tier 12 / surprise - | 1 in 9 for him | - | - | - | - | no record | not posted | - | - |  |
@@ -201,7 +202,7 @@ Hot List: 80+ points last season and 8+ points in his last 5; 60+ assists and 6+
 
 | Player | Team | Opponent | Category | Line | Last season | Form | Model | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|--:|--:|:--|:--|--:|:--|--:|:--|
-| Jack Eichel | VGK | LAK | 1+ assist | over 0.5 | 63 | 6 assists in his last 5 | 52% | -122 | Bally Bet | 1u |  |
+| Jack Eichel | VGK | LAK | 1+ assist | over 0.5 | 63 | 6 assists in his last 5 | 52% | -118 | Bally Bet | 1u |  |
 | Quinn Hughes | MIN | ANA | 1+ assist | over 0.5 | 69 | 6 assists in his last 5 | - | not posted | - | - |  |
 | Connor McDavid | EDM | BUF | anytime goal | over 0.5 | 48 | 3 straight games with one | 39% | +140 | BetMGM | 1u |  |
 | Jason Robertson | DAL | SEA | anytime goal | over 0.5 | 45 | 2 straight games with one | 35% | +155 | Bally Bet | 1u |  |
@@ -217,17 +218,17 @@ One player from every game, points over 0.5 (a goal or an assist): in each game 
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|:--|
-| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | Detroit Red Wings 58% | **Alex DeBrincat** | Due: no hat trick in 266 | 64.2% | -190 | BetMGM |
-| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | Florida Panthers 56% | **Sam Reinhart** | likeliest scorer | 61.3% | -135 | Hard Rock Bet |
-| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | Washington Capitals 76% | **Aliaksei Protas** | Due: no goal in 9 | 52.6% | +105 | Courtside |
-| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | New Jersey Devils 65% | **Macklin Celebrini** | Hot: goal in 2 straight | 66.1% | -200 | theScore Bet |
-| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | Edmonton Oilers 52% | **Connor McDavid** | Hot: goal in 3 straight | 81.6% | -500 | BetOnline.ag |
-| Colorado Avalanche @ Boston Bruins | Dec 1, 8:10 PM ET | Colorado Avalanche 56% | **Cale Makar** | likeliest scorer | 62.1% | -170 | Hard Rock Bet |
-| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | Dallas Stars 63% | **Jason Robertson** | Hot: goal in 2 straight | 64.0% | -220 | BetMGM |
-| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | Minnesota Wild 55% | **Matt Boldy** | Due: no goal in 4 | 71.1% | -325 | theScore Bet |
-| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | Vegas Golden Knights 55% | **Jack Eichel** | Hot: 6 assists in last 5 | 67.2% | -240 | Bally Bet |
+| Calgary Flames @ Detroit Red Wings | Dec 1, 7:10 PM ET | Detroit Red Wings 58% | **Alex DeBrincat** | Due: no hat trick in 266 | 64.1% | -190 | BetMGM |
+| Florida Panthers @ New York Islanders | Dec 1, 7:10 PM ET | Florida Panthers 56% | **Sam Reinhart** | likeliest scorer | 61.2% | -135 | Hard Rock Bet |
+| Vancouver Canucks @ Washington Capitals | Dec 1, 7:10 PM ET | Washington Capitals 75% | **Aliaksei Protas** | Due: no goal in 9 | 52.5% | +105 | Courtside |
+| San Jose Sharks @ New Jersey Devils | Dec 1, 7:40 PM ET | New Jersey Devils 65% | **Macklin Celebrini** | Hot: goal in 2 straight | 66.0% | -200 | theScore Bet |
+| Buffalo Sabres @ Edmonton Oilers | Dec 1, 8:10 PM ET | Edmonton Oilers 52% | **Connor McDavid** | Hot: goal in 3 straight | 81.5% | -500 | BetOnline.ag |
+| Colorado Avalanche @ Boston Bruins | Dec 1, 8:10 PM ET | Colorado Avalanche 56% | **Cale Makar** | likeliest scorer | 61.2% | -160 | BetMGM |
+| Dallas Stars @ Seattle Kraken | Dec 1, 9:50 PM ET | Dallas Stars 63% | **Jason Robertson** | Hot: goal in 2 straight | 63.9% | -220 | BetMGM |
+| Minnesota Wild @ Anaheim Ducks | Dec 1, 10:10 PM ET | Minnesota Wild 56% | **Matt Boldy** | Due: no goal in 4 | 71.0% | -325 | theScore Bet |
+| Vegas Golden Knights @ Los Angeles Kings | Dec 1, 10:10 PM ET | Vegas Golden Knights 56% | **Jack Eichel** | Hot: 6 assists in last 5 | 66.7% | -225 | BetMGM |
 
-**9 legs. Combined +4,096; model chance 2.12% (about 1 in 47). Tracked at 0.2u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**9 legs. Combined +4,277; model chance 2.05% (about 1 in 49). Tracked at 0.2u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
 
 A list, not a bet on the card: no units on the card, nothing frozen into the forward ledger. No measurement shows a long parlay of short prices makes money.
@@ -280,7 +281,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-11-30T23:02: `assists` x1.5 (beats the close, +0.86% over 1,187); `blocked_shots` x1 (too few to judge, +0.83% over 147); `goalie_saves` x1.5 (beats the close, +5.62% over 476); `goals` x1.5 (beats the close, +2.64% over 350); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.50% over 113); `points` x1.5 (beats the close, +2.52% over 2,209); `puck_line` x1.5 (beats the close, +0.86% over 415); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 268); `shots_on_goal` x1.5 (beats the close, +3.17% over 3,583); `team_total` x1.5 (beats the close, +0.80% over 782); `total_goals` x1.5 (beats the close, +0.88% over 676). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-01T13:58: `assists` x1.5 (beats the close, +0.88% over 1,212); `blocked_shots` x1 (too few to judge, +0.80% over 151); `goalie_saves` x1.5 (beats the close, +5.55% over 483); `goals` x1.5 (beats the close, +2.63% over 358); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.45% over 115); `points` x1.5 (beats the close, +2.54% over 2,250); `puck_line` x1.5 (beats the close, +0.84% over 421); `regulation_3_way` x0.5 (no demonstrated CLV, +0.38% over 272); `shots_on_goal` x1.5 (beats the close, +3.14% over 3,624); `team_total` x1.5 (beats the close, +0.81% over 786); `total_goals` x1.5 (beats the close, +0.88% over 676). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -291,6 +292,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46659030877
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46670422576
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
