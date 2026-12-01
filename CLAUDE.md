@@ -4642,6 +4642,21 @@ Re-derive rather than trust if the data has moved.
   the forward ledger; the model, edge bars and staking rule are unchanged.
   `tests/test_the_points_parlay_learns_from_results.py`.
 
+- **2026-12-01: stars the books will not parlay at 1+ point are priced at
+  2+ (Cooper: "i was only able to get 1.5 point lines for robo, mcdavid, and
+  eichel", "just keep that in mind for the future that thats how it usually
+  is").** `points_parlay.ONE_POINT_UNPARLAYABLE` (Connor McDavid, Jason
+  Robertson, Jack Eichel) never take a points over 0.5 leg. Each is priced
+  at his best points over 1.5, on the learned chance (the same calibration
+  and reason factor), and takes his game only when chance x decimal price
+  beats the leg the game would otherwise have; the card prints "(2+ points)"
+  beside him. Legs carry a `line`, and grading reads the ledger at that
+  line. `data/points_parlay/as_bet.csv` records legs Cooper bet at another
+  line (2026-12-01: those three at 1.5); their price and model chance are
+  read off the ledger's frozen best price at that line. The calibration is
+  fitted at 0.5 and applied to 1.5 unchanged, an assumption, not a
+  measurement. Still a LIST: nothing staked, frozen or in the forward ledger.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

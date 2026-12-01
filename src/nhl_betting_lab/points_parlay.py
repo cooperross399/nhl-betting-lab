@@ -87,7 +87,19 @@ REASON_BOUNDS = (0.85, 1.15)
 RECORD_DIRNAME = "points_parlay"
 SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "points_parlay" / "seed.csv"
 LEG_COLUMNS = ["date", "commence_time", "home_team", "away_team", "player", "why",
-               "model_probability", "chance", "american_odds", "book"]
+               "model_probability", "chance", "american_odds", "book", "line"]
+#: The two-point rung a star's leg takes when his one-point line cannot be
+#: parlayed.
+TWO_POINT_LINE = 1.5
+#: Players whose points over 0.5 books usually will not take in a parlay, so
+#: only the over 1.5 can be had (Cooper, 2026-12-01: "i was only able to get
+#: 1.5 point lines for robo, mcdavid, and eichel ... thats how it usually
+#: is"). Each game's leg for one of them is his over 1.5, or the best other
+#: player's over 0.5, whichever pays more per unit on its learned chance.
+ONE_POINT_UNPARLAYABLE = ("Connor McDavid", "Jason Robertson", "Jack Eichel")
+#: The legs as Cooper actually bet them, where they differ from the card's
+#: (date, player, line); price and model chance are read off the ledger.
+AS_BET_PATH = SEED_PATH.with_name("as_bet.csv")
 
 
 def _logit(p):
@@ -113,20 +125,20 @@ class LegCalibration:
         return 1.0 / (1.0 + math.exp(-z))
 
 
-def _settled_point_overs(ledger: pd.DataFrame) -> pd.DataFrame:
+def _settled_point_overs(ledger: pd.DataFrame, lines: Sequence[float] = (LINE,)) -> pd.DataFrame:
     need = {"market", "selection", "line", "outcome", "model_probability", "american_odds",
             "snapshot_date", "player", "home_team"}
     if ledger is None or ledger.empty or not need <= set(ledger.columns):
         return pd.DataFrame(columns=sorted(need))
     f = ledger[(ledger["market"].astype(str) == MARKET)
                & (ledger["selection"].astype(str).str.lower() == SELECTION)
-               & (pd.to_numeric(ledger["line"], errors="coerce") == LINE)].copy()
+               & (pd.to_numeric(ledger["line"], errors="coerce").isin(list(lines)))].copy()
     f["american_odds"] = pd.to_numeric(f["american_odds"], errors="coerce")
     f["model_probability"] = pd.to_numeric(f["model_probability"], errors="coerce")
     f = f.dropna(subset=["american_odds", "model_probability"])
     f = f[f["american_odds"].abs() >= 100]
     return (f.sort_values("american_odds", ascending=False)
-             .drop_duplicates(["snapshot_date", "player", "home_team"]))
+             .drop_duplicates(["snapshot_date", "player", "home_team", "line"]))
 
 
 def fit_leg_calibration(ledger: pd.DataFrame, *, prior: float = CALIBRATION_PRIOR) -> LegCalibration:
@@ -163,9 +175,11 @@ def reason_group(why: object) -> str:
 REASON_LABEL = {"due": "Due List", "hot": "Hot List", "likeliest": "Likeliest scorer"}
 
 
-def load_legs(processed_dir: Path | None, *, seed: Path | None = SEED_PATH) -> pd.DataFrame:
+def load_legs(processed_dir: Path | None, *, seed: Path | None = SEED_PATH,
+              as_bet: Path | None = AS_BET_PATH) -> pd.DataFrame:
     """Every recorded leg: the seed, then each recorded day (a recorded day
-    replaces the seed's copy of it)."""
+    replaces the seed's copy of it), then `as_bet`: a leg Cooper bet at
+    another line takes that line, its price and chance left for the ledger."""
     frames: dict[str, pd.DataFrame] = {}
     sources = []
     if seed is not None and Path(seed).is_file():
@@ -181,7 +195,23 @@ def load_legs(processed_dir: Path | None, *, seed: Path | None = SEED_PATH) -> p
             frames[str(day)] = part
     if not frames:
         return pd.DataFrame(columns=LEG_COLUMNS)
-    return pd.concat([frames[d] for d in sorted(frames)], ignore_index=True)
+    out = pd.concat([frames[d] for d in sorted(frames)], ignore_index=True)
+    if "line" not in out.columns:
+        out["line"] = LINE
+    out["line"] = pd.to_numeric(out["line"], errors="coerce").fillna(LINE)
+    if as_bet is not None and Path(as_bet).is_file():
+        try:
+            bets = pd.read_csv(as_bet, dtype={"player": str, "date": str})
+        except (OSError, ValueError, pd.errors.ParserError):
+            bets = pd.DataFrame()
+        for bet in bets.itertuples():
+            hit = (out["date"].astype(str) == str(bet.date)) & (
+                out["player"].map(lambda p: player_key(str(p))) == player_key(str(bet.player)))
+            line = float(bet.line)
+            moved = hit & (out["line"] != line)
+            out.loc[moved, ["model_probability", "chance", "american_odds", "book"]] = np.nan
+            out.loc[hit, "line"] = line
+    return out
 
 
 def record_legs(processed_dir: Path, day: str, legs: Sequence[Mapping[str, Any]]) -> bool:
@@ -206,15 +236,27 @@ def grade_legs(legs: pd.DataFrame, ledger: pd.DataFrame) -> pd.DataFrame:
     if out.empty:
         out["outcome"] = pd.Series(dtype=str)
         return out
-    f = _settled_point_overs(ledger)
-    lookup: dict[tuple, str] = {}
+    if "line" not in out.columns:
+        out["line"] = LINE
+    out["line"] = pd.to_numeric(out["line"], errors="coerce").fillna(LINE)
+    f = _settled_point_overs(ledger, lines=sorted(set(out["line"]) | {LINE}))
+    lookup: dict[tuple, Any] = {}
     for row in f.itertuples():
         outcome = str(getattr(row, "outcome", "") or "")
         if outcome and outcome != "nan":
-            lookup[(str(row.snapshot_date), player_key(str(row.player)))] = outcome
-    out["outcome"] = [
-        lookup.get((str(d), player_key(str(p))), "pending") for d, p in zip(out["date"], out["player"])
-    ]
+            lookup[(str(row.snapshot_date), player_key(str(row.player)), float(row.line))] = row
+    outcomes, models, prices = [], [], []
+    for leg in out.itertuples():
+        row = lookup.get((str(leg.date), player_key(str(leg.player)), float(leg.line)))
+        outcomes.append(str(row.outcome) if row is not None else "pending")
+        models.append(float(row.model_probability) if row is not None else np.nan)
+        prices.append(float(row.american_odds) if row is not None else np.nan)
+    out["outcome"] = outcomes
+    # A leg recorded without a price (one bet at another line) takes the
+    # ledger's best frozen price and the model's chance at its line.
+    for column, filled in (("model_probability", models), ("american_odds", prices)):
+        current = pd.to_numeric(out.get(column), errors="coerce")
+        out[column] = current.fillna(pd.Series(filled, index=out.index))
     return out
 
 
@@ -340,6 +382,7 @@ def build_points_parlay(
     learned one (calibrated, then scaled by its reason's record).
     """
     featured = dict(featured or {})
+    stars = {player_key(name) for name in ONE_POINT_UNPARLAYABLE}
     moment = now or datetime.now(timezone.utc)
     out = PointsParlay()
     if prices.empty or "market" not in prices.columns:
@@ -357,14 +400,16 @@ def build_points_parlay(
     for row in frame.itertuples():
         if str(getattr(row, "selection", "")).strip().lower() != SELECTION:
             continue
-        if _line(getattr(row, "line", None)) != LINE:
+        line = _line(getattr(row, "line", None))
+        unparlayable = player_key(str(getattr(row, "player", ""))) in stars
+        if line != (TWO_POINT_LINE if unparlayable else LINE):
             continue
         try:
             price = float(getattr(row, "american_odds"))
             american_to_implied(price)
         except (OddsError, TypeError, ValueError):
             continue
-        key = selection_key(row, market=MARKET, selection=SELECTION, line=LINE)
+        key = selection_key(row, market=MARKET, selection=SELECTION, line=line)
         if day is not None and str(key[6]) != str(day):
             continue
         current = best.get(key)
@@ -375,6 +420,7 @@ def build_points_parlay(
         (str(s.get("home_team")), str(s.get("away_team"))): s for s in stat_sides
     }
     chosen: dict[tuple, dict[str, Any]] = {}
+    two_point: dict[tuple, list[dict[str, Any]]] = {}
     for key, row in best.items():
         chance = probabilities.get(key)
         if chance is None:
@@ -391,6 +437,7 @@ def build_points_parlay(
             "american_odds": price,
             "book": str(getattr(row, "book", "")),
             "model_probability": round(float(chance), 4),
+            "line": key[5],
         }
         side = winners.get((home, away))
         if side is not None:
@@ -403,6 +450,11 @@ def build_points_parlay(
             plain_chance = min(0.999, base * learning.factor(None))
         else:
             featured_chance = plain_chance = float(chance)
+        if key[5] != LINE:
+            leg["why"] = f"{why}; 2+ points (no 1+ in a parlay)" if why else "2+ points (no 1+ in a parlay)"
+            leg["chance"] = round(featured_chance if why else plain_chance, 4)
+            two_point.setdefault(game, []).append(leg)
+            continue
         if why and featured_chance is not None and featured_chance >= FEATURED_MIN_CHANCE:
             leg["why"] = why
             leg["chance"] = round(featured_chance, 4)
@@ -414,6 +466,15 @@ def build_points_parlay(
             bool(current.get("why")), current["chance"], current["american_odds"]
         ):
             chosen[game] = leg
+
+    # A star whose one-point line cannot be parlayed takes his game at 2+
+    # points only when that pays more per unit, on its learned chance, than
+    # the leg the game would otherwise have.
+    for game, legs in two_point.items():
+        star = max(legs, key=_expected_return)
+        current = chosen.get(game)
+        if current is None or _expected_return(star) > _expected_return(current):
+            chosen[game] = star
 
     for game in games:
         if game not in chosen:
@@ -427,6 +488,10 @@ def build_points_parlay(
         key=lambda r: (r["commence_time"], r["away_team"]),
     )
     return out
+
+
+def _expected_return(leg: Mapping[str, Any]) -> float:
+    return float(leg["chance"]) * american_to_decimal(float(leg["american_odds"]))
 
 
 _CATEGORY = {"points": "point", "goals": "goal", "assists": "assist", "two_goals": "2+ goals",
@@ -470,6 +535,11 @@ def combined(legs: Sequence[Mapping[str, Any]]) -> tuple[float, float, float] | 
     return american, chance, tracked_stake(price=american)
 
 
+def _line_text(leg: Mapping[str, Any]) -> str:
+    line = leg.get("line")
+    return "" if line is None or float(line) == LINE else f" ({int(float(line) + 0.5)}+ points)"
+
+
 def _price_text(price: float) -> str:
     return f"{int(round(price)):+,d}"
 
@@ -489,7 +559,11 @@ def render_section(
         "his best staged price; books differ by leg. Chance is the learned "
         "chance: the model recalibrated on every settled points-over-0.5 "
         "opinion, times how that leg's reason (Due, Hot, likeliest) has hit "
-        "in past parlays.",
+        "in past parlays. Books usually will not parlay a 1+ point leg for "
+        + ", ".join(ONE_POINT_UNPARLAYABLE)
+        + ", so each of them is priced at 2+ points (over 1.5), and takes his "
+        "game only when that pays more per unit on its learned chance than "
+        "the game's other leg.",
         "",
     ]
     if not parlay.legs:
@@ -505,7 +579,7 @@ def render_section(
             winner_text = f"{winner} {float(win) * 100:.0f}%" if winner and win is not None else "-"
             lines.append(
                 f"| {_game_label(leg['home_team'], leg['away_team'])} | {start_text(leg)} "
-                f"| {winner_text} | **{leg['player']}** | {leg.get('why') or 'likeliest scorer'} "
+                f"| {winner_text} | **{leg['player']}**{_line_text(leg)} | {leg.get('why') or 'likeliest scorer'} "
                 f"| {float(leg['model_probability']) * 100:.1f}% "
                 f"| {float(leg.get('chance') or leg['model_probability']) * 100:.1f}% "
                 f"| {_price_text(float(leg['american_odds']))} | {leg['book'] or '-'} |"

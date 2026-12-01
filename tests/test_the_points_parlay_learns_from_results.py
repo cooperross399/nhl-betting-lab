@@ -107,7 +107,7 @@ def test_legs_are_recorded_once_graded_on_the_ledger_and_counted(tmp_path):
              "american_odds": -250, "book": "Book"}]
     assert record_legs(tmp_path, DAY, legs)
     assert not record_legs(tmp_path, DAY, [dict(legs[0], player="Someone Else")])
-    frame = load_legs(tmp_path, seed=None)
+    frame = load_legs(tmp_path, seed=None, as_bet=None)
     assert list(frame["player"]) == ["Connor McDavid", "David Pastrnak"]
     ledger = pd.DataFrame({
         "snapshot_date": [DAY, DAY], "home_team": ["Edmonton Oilers", "Boston Bruins"],
@@ -142,3 +142,56 @@ def test_the_card_section_prints_the_learned_chance_and_the_record():
     text = "\n".join(render_section(parlay, lambda leg: "7:00 PM ET"))
     assert "| Model | Chance |" in text
     assert "Chances recalibrated on 2,000 settled" in text
+
+
+def test_a_star_with_no_parlayable_one_point_line_is_priced_at_two_points():
+    from datetime import datetime, timezone
+
+    from nhl_betting_lab.points_parlay import build_points_parlay
+    from nhl_betting_lab.reports.card_pricing import selection_key
+
+    now = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)
+
+    def row(player, price, line):
+        return {"home_team": "Edmonton Oilers", "away_team": "Buffalo Sabres", "player": player,
+                "american_odds": price, "book": "Book", "market": "points", "selection": "over",
+                "line": line, "commence_time": "2026-12-02T01:10:00Z", "date": "2026-12-01"}
+
+    def build(two_point_chance):
+        frame = pd.DataFrame([row("Connor McDavid", -525, 0.5), row("Connor McDavid", 140, 1.5),
+                              row("Leon Draisaitl", -300, 0.5)])
+        chances = {("Connor McDavid", 0.5): 0.83, ("Connor McDavid", 1.5): two_point_chance,
+                   ("Leon Draisaitl", 0.5): 0.74}
+        probs = {selection_key(r, market="points", selection="over", line=r.line): chances[(r.player, r.line)]
+                 for r in frame.itertuples()}
+        return build_points_parlay(frame, probs, now=now, day="2026-12-01").legs
+
+    # McDavid's 1+ is never the leg. At 2+ for +140 with a 50% chance he pays
+    # 1.20 a unit against Draisaitl's 0.99, so he takes the game at 1.5.
+    legs = build(0.50)
+    assert [(leg["player"], leg["line"]) for leg in legs] == [("Connor McDavid", 1.5)]
+    assert "2+ points" in legs[0]["why"]
+    # At a 35% chance (0.84 a unit) the game goes to the other player's 1+.
+    assert [(leg["player"], leg["line"]) for leg in build(0.35)] == [("Leon Draisaitl", 0.5)]
+
+
+def test_a_leg_bet_at_two_points_is_graded_at_two_points(tmp_path):
+    from nhl_betting_lab.points_parlay import grade_legs, load_legs
+
+    seed = tmp_path / "seed.csv"
+    pd.DataFrame([{"date": "2026-12-01", "player": "Connor McDavid", "why": "Hot",
+                   "model_probability": 0.80, "chance": 0.82, "american_odds": -525,
+                   "book": "B"}]).to_csv(seed, index=False)
+    bets = tmp_path / "as_bet.csv"
+    pd.DataFrame([{"date": "2026-12-01", "player": "Connor McDavid", "line": 1.5}]).to_csv(bets, index=False)
+    legs = load_legs(None, seed=seed, as_bet=bets)
+    assert legs.loc[0, "line"] == 1.5 and pd.isna(legs.loc[0, "american_odds"])
+    ledger = pd.DataFrame([
+        {"snapshot_date": "2026-12-01", "player": "Connor McDavid", "home_team": "EDM",
+         "market": "points", "selection": "over", "line": line, "american_odds": price,
+         "model_probability": p, "outcome": outcome}
+        for line, price, p, outcome in ((0.5, -525, 0.80, "won"), (1.5, 140, 0.45, "lost"))
+    ])
+    graded = grade_legs(legs, ledger)
+    assert graded.loc[0, "outcome"] == "lost"
+    assert graded.loc[0, "american_odds"] == 140 and graded.loc[0, "model_probability"] == 0.45
