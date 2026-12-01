@@ -989,8 +989,7 @@ def main(argv: list[str] | None = None) -> int:
     # snapshot is frozen so the ledger keeps the model's own opinions:
     # each market's settled opinions say how far its disagreement with the
     # book has been worth trusting (`self_learning`).
-    learning_ledger = load_ledger_for_learning(processed / LEDGER_FILENAME)
-    trust = fit_trust(learning_ledger)
+    trust = fit_trust(load_ledger_for_learning(processed / LEDGER_FILENAME))
     # The points parlay learns on the model's own chances (as the ledger
     # froze them), so it keeps them before the trust is applied.
     model_probabilities = dict(probabilities)
@@ -1186,7 +1185,7 @@ def main(argv: list[str] | None = None) -> int:
     # Cooper, 2026-12-01: "make sure the points parlay is learning from past
     # results and adjusting" -- recalibrated on the settled ledger and on its
     # own graded legs, every card.
-    parlay_learning = learn_parlay(learning_ledger, processed, before=snapshot_day)
+    parlay_learning = learn_parlay(load_ledger_for_learning(processed / LEDGER_FILENAME), processed, before=snapshot_day)
     parlay = build_points_parlay(
         priceable, model_probabilities, now=moment, day=snapshot_day, stat_sides=sides.rows,
         featured=parlay_featured(drought.rows, hot.rows), learning=parlay_learning,
