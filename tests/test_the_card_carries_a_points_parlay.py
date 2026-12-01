@@ -22,10 +22,10 @@ def _row(home, away, player, price, book="Book", market="points", selection="ove
 
 def _frame():
     return pd.DataFrame([
-        _row("Edmonton Oilers", "Seattle Kraken", "Connor McDavid", -380),
-        _row("Edmonton Oilers", "Seattle Kraken", "Connor McDavid", -350, book="Other"),
+        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", -380),
+        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", -350, book="Other"),
         _row("Edmonton Oilers", "Seattle Kraken", "Jordan Eberle", -120),
-        _row("Edmonton Oilers", "Seattle Kraken", "Connor McDavid", 150, line=1.5),
+        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", 150, line=1.5),
         _row("Boston Bruins", "Toronto Maple Leafs", "David Pastrnak", -280),
         _row("Boston Bruins", "Toronto Maple Leafs", "David Pastrnak", 200, selection="under"),
         _row("Buffalo Sabres", "Pittsburgh Penguins", "", -150, market="moneyline", selection="home"),
@@ -35,7 +35,7 @@ def _frame():
 
 
 def _probabilities(frame):
-    chances = {"Connor McDavid": 0.78, "Jordan Eberle": 0.50, "David Pastrnak": 0.76,
+    chances = {"Leon Draisaitl": 0.78, "Jordan Eberle": 0.50, "David Pastrnak": 0.76,
                "Connor Bedard": 0.66}
     out = {}
     for row in frame.itertuples():
@@ -48,9 +48,9 @@ def test_one_leg_per_game_at_the_best_chance_and_best_price():
     frame = _frame()
     parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY)
     players = {leg["player"]: leg for leg in parlay.legs}
-    assert set(players) == {"Connor McDavid", "David Pastrnak"}
-    assert players["Connor McDavid"]["american_odds"] == -350
-    assert players["Connor McDavid"]["book"] == "Other"
+    assert set(players) == {"Leon Draisaitl", "David Pastrnak"}
+    assert players["Leon Draisaitl"]["american_odds"] == -350
+    assert players["Leon Draisaitl"]["book"] == "Other"
     assert parlay.missing_games == ["Pittsburgh Penguins @ Buffalo Sabres"]
     # The started game is pulled by the puck-drop guard, never a leg.
     assert parlay.removed_by_guard == 1
@@ -72,7 +72,7 @@ def test_the_section_names_legs_and_total():
     parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY)
     text = "\n".join(render_section(parlay, lambda row: "8:00 PM ET"))
     assert "## Points parlay" in text
-    assert "**Connor McDavid**" in text and "**David Pastrnak**" in text
+    assert "**Leon Draisaitl**" in text and "**David Pastrnak**" in text
     assert "2 legs. Combined" in text
     assert "Pittsburgh Penguins @ Buffalo Sabres" in text
 
@@ -84,7 +84,7 @@ def test_a_due_or_hot_list_player_with_a_real_chance_takes_his_game():
     featured = {player_key("Jordan Eberle"): "Due: no point in 3"}
     parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY, featured=featured)
     players = {leg["player"]: leg for leg in parlay.legs}
-    assert "Jordan Eberle" in players and "Connor McDavid" not in players
+    assert "Jordan Eberle" in players and "Leon Draisaitl" not in players
     assert players["Jordan Eberle"]["why"] == "Due: no point in 3"
     text = "\n".join(render_section(parlay, lambda row: "8:00 PM ET"))
     assert "Due: no point in 3" in text and "likeliest scorer" in text
@@ -100,7 +100,7 @@ def test_a_listed_player_under_the_chance_floor_does_not_take_his_game():
             probs[key] = 0.40
     parlay = build_points_parlay(frame, probs, now=NOW, day=DAY,
                                  featured={player_key("Jordan Eberle"): "Due"})
-    assert "Connor McDavid" in {leg["player"] for leg in parlay.legs}
+    assert "Leon Draisaitl" in {leg["player"] for leg in parlay.legs}
 
 
 def test_parlay_featured_reads_both_lists():
