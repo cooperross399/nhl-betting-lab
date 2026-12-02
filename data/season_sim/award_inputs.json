@@ -4,8 +4,8 @@
     "odds": [
       {
         "book": "DraftKings",
-        "date": "2026-11-30",
-        "source": "SportsBettingDime, Hart Trophy odds (page updated November 30, 2026 at 9:21 am EST; table note 'as of November 30, 2026 at DraftKings'; 'Mitchell Marner' as printed, NHL spelling used; MacKinnon and Bedard 'Not listed', left out)",
+        "date": "2026-12-01",
+        "source": "SportsBettingDime, Hart Trophy odds (page updated December 1, 2026 at 12:27 pm EST; table note 'as of December 1, 2026 at DraftKings'; 'Mitchell Marner' as printed, NHL spelling used; MacKinnon and Bedard 'Not listed', left out)",
         "url": "https://www.sportsbettingdime.com/nhl/futures/hart-trophy-odds/",
         "lines": [
           {"name": "Connor McDavid", "team": "EDM", "american": -450},
@@ -118,20 +118,20 @@
       },
       {
         "book": "BET99",
-        "date": "2026-11-17",
-        "source": "Covers, NHL MVP odds (page updated Nov 17, 2026; odds courtesy of Bet99 as of Nov. 17)",
+        "date": "2026-12-01",
+        "source": "Covers, NHL MVP odds (page updated Dec 1, 2026, 11:10 AM ET; odds courtesy of Bet99 as of Dec. 1; teams from the table's logos)",
         "url": "https://www.covers.com/nhl/nhl-mvp-odds",
         "lines": [
-          {"name": "Connor McDavid", "team": "EDM", "american": -350},
+          {"name": "Connor McDavid", "team": "EDM", "american": -455},
           {"name": "Kirill Kaprizov", "team": "MIN", "american": 900},
-          {"name": "Leon Draisaitl", "team": "EDM", "american": 975},
-          {"name": "Nikita Kucherov", "team": "TBL", "american": 1300},
-          {"name": "Jack Hughes", "team": "NJD", "american": 1600},
-          {"name": "Quinn Hughes", "team": "MIN", "american": 1900},
-          {"name": "Evan Bouchard", "team": "EDM", "american": 2100},
-          {"name": "Logan Cooley", "american": 2250},
-          {"name": "Cutter Gauthier", "american": 2250},
-          {"name": "Nico Hischier", "team": "NJD", "american": 2400}
+          {"name": "Leon Draisaitl", "team": "EDM", "american": 1700},
+          {"name": "Nikita Kucherov", "team": "TBL", "american": 1900},
+          {"name": "Jack Hughes", "team": "NJD", "american": 2400},
+          {"name": "Sebastian Aho", "team": "CAR", "american": 2900},
+          {"name": "Macklin Celebrini", "team": "SJS", "american": 3400},
+          {"name": "Jack Eichel", "team": "VGK", "american": 3400},
+          {"name": "Matthew Tkachuk", "team": "FLA", "american": 5400},
+          {"name": "Cutter Gauthier", "team": "ANA", "american": 5900}
         ]
       },
       {
@@ -207,16 +207,16 @@
       },
       {
         "book": "DraftKings",
-        "date": "2026-11-30",
-        "source": "SportsBettingDime, Norris Trophy odds (page updated November 30, 2026 at 9:20 am EST; table note 'as of November 30, 2026 at DraftKings')",
+        "date": "2026-12-01",
+        "source": "SportsBettingDime, Norris Trophy odds (page updated December 1, 2026 at 12:28 pm EST; table note 'as of December 1, 2026 at DraftKings')",
         "url": "https://www.sportsbettingdime.com/nhl/futures/norris-trophy-odds/",
         "lines": [
-          {"name": "Evan Bouchard", "team": "EDM", "american": -190},
-          {"name": "Quinn Hughes", "team": "MIN", "american": 260},
-          {"name": "Matthew Schaefer", "team": "NYI", "american": 950},
-          {"name": "Adam Fox", "team": "NYR", "american": 950},
-          {"name": "Lane Hutson", "team": "MTL", "american": 1500},
+          {"name": "Evan Bouchard", "team": "EDM", "american": -230},
+          {"name": "Quinn Hughes", "team": "MIN", "american": 320},
+          {"name": "Adam Fox", "team": "NYR", "american": 1100},
+          {"name": "Matthew Schaefer", "team": "NYI", "american": 1200},
           {"name": "Cale Makar", "team": "COL", "american": 1500},
+          {"name": "Lane Hutson", "team": "MTL", "american": 2000},
           {"name": "Jackson LaCombe", "team": "ANA", "american": 5000},
           {"name": "Seth Jones", "team": "FLA", "american": 5000},
           {"name": "Roman Josi", "team": "NSH", "american": 6000},
@@ -236,8 +236,8 @@
       },
       {
         "book": "Sports Interaction",
-        "date": "2026-12-01",
-        "source": "canadasportsbetting.ca, Norris Trophy odds (page updated December 1, 2026; table note 'last updated on Dec 01, 2026'; odds courtesy of Sports Interaction; the intro text gives Bouchard -130 and Quinn Hughes +200, table used)",
+        "date": "2026-12-02",
+        "source": "canadasportsbetting.ca, Norris Trophy odds (page updated December 2, 2026; table note 'last updated on Dec 02, 2026'; odds courtesy of Sports Interaction)",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/best-defenseman/",
         "lines": [
           {"name": "Evan Bouchard", "team": "EDM", "american": -250},
@@ -315,8 +315,8 @@
     "odds": [
       {
         "book": "Sports Interaction",
-        "date": "2026-11-27",
-        "source": "canadasportsbetting.ca, Selke Trophy odds (page updated November 27, 2026; table note 'last updated on Nov 27, 2026'; odds courtesy of Sports Interaction; every price unchanged from the November 20 table)",
+        "date": "2026-12-02",
+        "source": "canadasportsbetting.ca, Selke Trophy odds (page updated December 2, 2026; table note 'last updated on Dec 02, 2026'; odds courtesy of Sports Interaction)",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/selke-trophy/",
         "lines": [
           {"name": "Aleksander Barkov", "team": "FLA", "american": 175},
@@ -358,12 +358,12 @@
     "odds": [
       {
         "book": "DraftKings",
-        "date": "2026-11-30",
-        "source": "SportsBettingDime, Vezina Trophy odds (page updated November 30, 2026 at 9:21 am EST; table note 'as of November 30, 2026 at DraftKings'; Shesterkin 'Not listed', left out)",
+        "date": "2026-12-01",
+        "source": "SportsBettingDime, Vezina Trophy odds (page updated December 1, 2026 at 12:29 pm EST; table note 'as of December 1, 2026 at DraftKings'; Shesterkin 'Not listed', left out)",
         "url": "https://www.sportsbettingdime.com/nhl/futures/vezina-trophy-odds/",
         "lines": [
           {"name": "Jesper Wallstedt", "team": "MIN", "american": 200},
-          {"name": "Linus Ullmark", "team": "OTT", "american": 425},
+          {"name": "Linus Ullmark", "team": "OTT", "american": 400},
           {"name": "Jake Oettinger", "team": "DAL", "american": 600},
           {"name": "Connor Hellebuyck", "team": "WPG", "american": 650},
           {"name": "Jacob Fowler", "team": "MTL", "american": 1000},
@@ -461,17 +461,17 @@
     "odds": [
       {
         "book": "DraftKings",
-        "date": "2026-11-30",
-        "source": "SportsBettingDime, Calder Trophy odds (page updated November 30, 2026 at 9:19 am EST; table note 'as of November 30, 2026 at DraftKings'; six players 'Not listed', left out)",
+        "date": "2026-12-01",
+        "source": "SportsBettingDime, Calder Trophy odds (page updated December 1, 2026 at 12:39 pm EST; table note 'as of December 1, 2026 at DraftKings'; 'Albert Smits' as printed, NHL spelling 'Alberts Smits' used; six players 'Not listed', left out)",
         "url": "https://www.sportsbettingdime.com/nhl/futures/calder-trophy-odds/",
         "lines": [
-          {"name": "Jacob Fowler", "team": "MTL", "american": -145},
-          {"name": "Roman Kantserov", "team": "CHI", "american": 270},
-          {"name": "Cole Hutson", "team": "WSH", "american": 350},
+          {"name": "Jacob Fowler", "team": "MTL", "american": -135},
+          {"name": "Roman Kantserov", "team": "CHI", "american": 265},
+          {"name": "Cole Hutson", "team": "WSH", "american": 330},
           {"name": "Trevor Connelly", "team": "VGK", "american": 600},
-          {"name": "James Hagens", "team": "BOS", "american": 1200},
+          {"name": "James Hagens", "team": "BOS", "american": 1500},
           {"name": "Ivar Stenberg", "team": "SJS", "american": 2000},
-          {"name": "Gavin McKenna", "team": "TOR", "american": 2500},
+          {"name": "Gavin McKenna", "team": "TOR", "american": 2200},
           {"name": "Victor Eklund", "team": "NYI", "american": 2500},
           {"name": "TJ Hughes", "american": 2500},
           {"name": "Michael Brandsegg-Nygard", "team": "DET", "american": 5000},
@@ -486,7 +486,7 @@
           {"name": "Roger McQueen", "team": "ANA", "american": 30000},
           {"name": "Adam Jiricek", "american": 30000},
           {"name": "Theo Lindstein", "american": 30000},
-          {"name": "Albert Smits", "american": 30000},
+          {"name": "Alberts Smits", "team": "NYR", "american": 30000},
           {"name": "Felix Unger Sorum", "american": 50000},
           {"name": "Bradley Nadeau", "american": 50000}
         ]
