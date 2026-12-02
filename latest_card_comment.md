@@ -1,9 +1,9 @@
-**Selections changed** since the previous card — 1 best bet(s), 1 unit(s) staked.
+Selections are unchanged since the previous card; this comment is here because Cooper's Due List changed.
 
 # NHL gameday card
 
-- Generated: 2026-12-02T13:53:22+00:00
-- 1 best bet(s), 7 lean(s), 1377 pass(es) across 3 game(s); 1 unit(s) staked.
+- Generated: 2026-12-02T14:50:51+00:00
+- 1 best bet(s), 6 lean(s), 1380 pass(es) across 3 game(s); 1 unit(s) staked.
 - Included markets: **assists, blocked_shots, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -11,19 +11,18 @@
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book | Units |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|------:|
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `moneyline` | away | 56.0% | +10.5% | +120 | +113 | Circa Sports | 1 |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `moneyline` | away | 56.1% | +10.2% | +118 | +113 | BetOnline.ag | 1 |
 
 ## Leans
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `moneyline` | away | 54.1% | +7.8% | +116 | +108 | Bally Bet |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `moneyline` | away | 50.9% | +6.7% | +126 | +123 | BetOnline.ag |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `points` | Sidney Crosby over 0.5 | 63.6% | +5.3% | -140 | -153 | BetMGM |
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 3 | 51.9% | +4.3% | +110 | +107 | BetMGM |
+| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `moneyline` | away | 54.2% | +7.5% | +114 | +108 | Bally Bet |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `moneyline` | away | 50.9% | +6.4% | +125 | +123 | BetOnline.ag |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `points` | Sidney Crosby over 0.5 | 63.8% | +5.4% | -140 | -154 | BetMGM |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 3.5 | 39.5% | +4.6% | +186 | +178 | FanDuel |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 2.5 | 61.9% | +4.5% | -135 | -140 | Bovada |
 | Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `puck_line` | away -1.5 | 30.2% | +4.2% | +285 | +275 | Bally Bet |
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 3.5 | 40.0% | +4.0% | +178 | +174 | FanDuel |
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 2.5 | 62.2% | +3.9% | -140 | -142 | FanDuel |
 
 Leans are recorded and not staked.
 
@@ -39,31 +38,31 @@ Leans are recorded and not staked.
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
 | Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `puck_line` | away +1.5 | 76.9% | +9.2% | -210 | BetMGM |
 | Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `regulation_3_way` | away | 44.5% | +8.8% | +180 | Bally Bet |
-| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `points` | Zac Jones under 0.5 | 64.3% | +8.7% | -125 | Fliff |
-| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `assists` | Zac Jones under 0.5 | 68.3% | +8.3% | -150 | Hard Rock Bet |
-| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `regulation_3_way` | away | 42.7% | +7.7% | +185 | Bally Bet |
+| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `points` | Zac Jones under 0.5 | 64.2% | +8.7% | -125 | Fliff |
+| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `assists` | Zac Jones under 0.5 | 68.4% | +8.4% | -150 | Hard Rock Bet |
+| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `regulation_3_way` | away | 42.9% | +7.2% | +180 | Bally Bet |
 | Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `puck_line` | away +1.5 | 75.0% | +7.2% | -210 | BetMGM |
 | Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `puck_line` | away +2.5 | 87.2% | +7.2% | -400 | Caesars |
 | Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `goals` | Sidney Crosby over 0.5 | 35.3% | +6.8% | +250 | BetMGM |
 | Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `points` | Otto Stenberg over 0.5 | 34.5% | +6.7% | +260 | Bally Bet |
-| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `shots_on_goal` | Zac Jones under 1.5 | 53.5% | +5.9% | +110 | theScore Bet |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `regulation_3_way` | away | 40.3% | +5.9% | +190 | Bally Bet |
 | Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `puck_line` | away +2.5 | 85.7% | +5.7% | -400 | Caesars |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `puck_line` | away +1.5 | 72.3% | +5.6% | -200 | BetMGM |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `regulation_3_way` | away | 40.1% | +5.6% | +190 | Bally Bet |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `puck_line` | away +1.5 | 72.1% | +5.4% | -200 | BetMGM |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `shots_on_goal` | Lane Hutson under 1.5 | 50.6% | +5.2% | +120 | FanDuel |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `goals` | Otto Stenberg over 0.5 | 15.6% | +5.1% | +850 | Courtside |
 | Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `shots_on_goal` | Kyle Connor under 3.5 | 60.6% | +5.1% | -125 | theScore Bet |
 | Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `shots_on_goal` | Dylan Guenther under 2.5 | 47.4% | +5.0% | +136 | Caesars |
 | Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `puck_line` | away +2.5 | 83.8% | +5.0% | -370 | Caesars |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `goals` | Otto Stenberg over 0.5 | 15.5% | +5.0% | +850 | Courtside |
+| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `shots_on_goal` | Zac Jones under 1.5 | 54.9% | +4.9% | +100 | theScore Bet |
 | Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | `goals` | Gabriel Vilardi over 0.5 | 34.7% | +4.9% | +235 | Courtside |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `shots_on_goal` | Philip Broberg under 1.5 | 52.4% | +4.8% | +110 | Courtside |
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 2 | 78.0% | +4.7% | -275 | BetMGM |
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `shots_on_goal` | Lane Hutson under 1.5 | 51.1% | +4.6% | +115 | BetMGM |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `assists` | Robert Thomas over 0.5 | 57.2% | +4.6% | -111 | BetMGM |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `shots_on_goal` | Philip Broberg under 1.5 | 52.4% | +4.8% | +110 | Bovada |
 | Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `points` | Aleksanteri Kaskimaki over 0.5 | 37.1% | +4.3% | +205 | Bally Bet |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `assists` | Robert Thomas over 0.5 | 57.5% | +4.2% | -114 | Bally Bet |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | `team_total` | away_over 2 | 78.1% | +4.1% | -285 | BetMGM |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `assists` | Pavel Buchnevich over 0.5 | 32.3% | +3.8% | +250 | BetOnline.ag |
 | Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `assists` | Dylan Holloway over 0.5 | 43.7% | +3.7% | +150 | BetMGM |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | `assists` | Pavel Buchnevich over 0.5 | 32.3% | +3.7% | +250 | BetOnline.ag |
 
-_1352 further passes not listed._
+_1355 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -73,9 +72,9 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | **Tampa Bay Lightning** | 56.0% | -127 | +120 | Circa Sports | best bet on the card |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | **Pittsburgh Penguins** | 50.9% | -104 | +126 | BetOnline.ag | price is 6.7 pts long, under the bar |
-| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | **Winnipeg Jets** | 54.1% | -118 | +116 | Bally Bet | price is 7.8 pts long, under the bar |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | **Tampa Bay Lightning** | 56.0% | -128 | +118 | BetOnline.ag | best bet on the card |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | **Pittsburgh Penguins** | 50.9% | -104 | +125 | BetOnline.ag | price is 6.4 pts long, under the bar |
+| Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | **Winnipeg Jets** | 54.2% | -118 | +114 | Bally Bet | price is 7.5 pts long, under the bar |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -124,17 +123,18 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 
 | Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached | Bars (tier / surprise) | Rarity | Line tonight | Goalie faced | Shots in drought | Model | Band record | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|
-| Cole Caufield | MTL | TBL | Dec 2, 7:30 PM ET | goals | over 0.5 | 51 | 9 | 4 (tier) | tier 4 / surprise - | 1 in 243 for him | F2, PP1 | Andrei Vasilevskiy, -6% goals vs expected | shots down: 2.3 a game vs 3.4 usual | model 33% (-5.3 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +160 | Hard Rock Bet | 1u |  |
+| Cole Caufield | MTL | TBL | Dec 2, 7:30 PM ET | goals | over 0.5 | 51 | 9 | 4 (tier) | tier 4 / surprise - | 1 in 243 for him | F2, PP1 | Andrei Vasilevskiy, -6% goals vs expected | shots down: 2.3 a game vs 3.4 usual | model 33% (-5.1 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +160 | Hard Rock Bet | 1u |  |
 | Sidney Crosby | PIT | STL | Dec 2, 8:00 PM ET | goals | over 0.5 | 29 | 10 | 8 (tier) | tier 8 / surprise - | 1 in 78 for him | F1, PP1 | Joel Hofer, -8% goals vs expected | shots up: 2.3 a game vs 2.3 usual | model 35% (+6.8 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +250 | BetMGM | 0.6u |  |
-| Nick Suzuki | MTL | TBL | Dec 2, 7:30 PM ET | assists | over 0.5 | 72 | 5 | 1 (tier) | tier 1 / surprise - | 1 in 153 for him | F1, PP1 | Andrei Vasilevskiy, -6% goals vs expected | shots up: 2.4 a game vs 2.3 usual | model 47% (-2.7 pts) | band 60+ @1: +2.6% over 242 (95% -10.2% to +17.2%) | +100 | BetMGM | 1u |  |
+| Lane Hutson | MTL | TBL | Dec 2, 7:30 PM ET | assists | over 0.5 | 66 | 6 | 1 (tier) | tier 1 / surprise - | 1 in 165 for him | D1, PP1 | Andrei Vasilevskiy, -6% goals vs expected | shots up: 2.8 a game vs 1.6 usual | model 44% (-5.8 pts) | band 60+ @1: +2.6% over 242 (95% -10.2% to +17.2%) | +100 | Bovada | 1u |  |
+| Nick Suzuki | MTL | TBL | Dec 2, 7:30 PM ET | assists | over 0.5 | 72 | 5 | 1 (tier) | tier 1 / surprise - | 1 in 153 for him | F1, PP1 | Andrei Vasilevskiy, -6% goals vs expected | shots up: 2.4 a game vs 2.3 usual | model 48% (-2.4 pts) | band 60+ @1: +2.6% over 242 (95% -10.2% to +17.2%) | +100 | BetMGM | 1u |  |
 | Dylan Guenther | UTA | WPG | Dec 2, 9:30 PM ET | hat trick | over 2.5 | 40 | 61 | 50 (tier) | tier 50 / surprise - | 1 in 2 for him | F2, PP1 | backup Nico Daws, -1% goals vs expected | - | model 1% (-1.2 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +4500 | Courtside | 0.2u | lost in testing (band interval below zero) |
-| Nick Suzuki | MTL | TBL | Dec 2, 7:30 PM ET | 2+ points | over 1.5 | 101 | 5 | 3 (tier) | tier 3 / surprise - | 1 in 9 for him | F1, PP1 | Andrei Vasilevskiy, -6% goals vs expected | - | model 26% (-3.9 pts) | band 100+ @3: -0.8% over 174 (95% -19.7% to +17.9%) | +230 | FanDuel | 0.6u |  |
+| Nick Suzuki | MTL | TBL | Dec 2, 7:30 PM ET | 2+ points | over 1.5 | 101 | 5 | 3 (tier) | tier 3 / surprise - | 1 in 9 for him | F1, PP1 | Andrei Vasilevskiy, -6% goals vs expected | - | model 27% (-4.3 pts) | band 100+ @3: -0.8% over 174 (95% -19.7% to +17.9%) | +220 | FanDuel | 0.6u |  |
 | Mark Scheifele | WPG | UTA | Dec 2, 9:30 PM ET | 2+ points | over 1.5 | 103 | 3 | 3 (tier) | tier 3 / surprise - | 1 in 5 for him | F1, PP1 | Karel Vejmelka, -2% goals vs expected | - | model 31% (-1.6 pts) | band 100+ @3: -0.8% over 174 (95% -19.7% to +17.9%) | +210 | theScore Bet | 0.6u |  |
 
 A list, not bets: no units, no stakes, and none of it is in the best bets above. "Tracked at" is the notional size the site's Due List record counts it at (1u, less at +200 and longer); "lost in testing" marks a band whose backtest interval sits below zero.
 
 - 4 row(s) priced shorter than -130 are not listed.
-- 2 1+ point or 1+ assist row(s) priced outside their window (points +120 to +200, assists +100 or longer) are not listed.
+- 1 1+ point or 1+ assist row(s) priced outside their window (points +120 to +200, assists +100 or longer) are not listed.
 - Nikita Kucherov (TBL, points): not in TBL's posted lines tonight, so not listed.
 - Nick Schmaltz (UTA, points): not in UTA's posted lines tonight, so not listed.
 - Nikita Kucherov (TBL, assists): not in TBL's posted lines tonight, so not listed.
@@ -154,11 +154,11 @@ One player from every game, points over 0.5 (a goal or an assist): in each game 
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Chance | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|
-| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | Tampa Bay Lightning 56% | **Nick Suzuki** | Due: no assist in 5 | 60.7% | 66.8% | -190 | BetMGM |
-| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | Pittsburgh Penguins 51% | **Sidney Crosby** | Due: no goal in 10 | 67.8% | 62.3% | -140 | BetMGM |
+| Tampa Bay Lightning @ Montréal Canadiens | Dec 2, 7:40 PM ET | Tampa Bay Lightning 56% | **Nick Suzuki** | Due: no assist in 5 | 61.1% | 66.9% | -190 | BetMGM |
+| Pittsburgh Penguins @ St Louis Blues | Dec 2, 8:10 PM ET | Pittsburgh Penguins 51% | **Sidney Crosby** | Due: no goal in 10 | 68.1% | 62.4% | -140 | BetMGM |
 | Winnipeg Jets @ Utah Mammoth | Dec 2, 9:40 PM ET | Winnipeg Jets 54% | **Mark Scheifele** | Due: no 2+ points in 3 | 66.3% | 70.1% | -210 | BetMGM |
 
-**3 legs. Combined +286; chance 29.16% (about 1 in 3). Tracked at 0.6u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**3 legs. Combined +286; chance 29.25% (about 1 in 3). Tracked at 0.6u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
 
 **Learning.** Chances recalibrated on 10,190 settled points-over-0.5 opinions (model weight 0.26, price weight 0.90): where the two disagree, the learned chance leans the way results have gone.
@@ -213,7 +213,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-02T09:27: `assists` x1.5 (beats the close, +0.88% over 1,241); `blocked_shots` x1 (too few to judge, +0.82% over 157); `goalie_saves` x1.5 (beats the close, +5.27% over 519); `goals` x1.5 (beats the close, +2.63% over 368); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.46% over 116); `points` x1.5 (beats the close, +2.50% over 2,304); `puck_line` x1.5 (beats the close, +0.88% over 429); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 277); `shots_on_goal` x1.5 (beats the close, +3.23% over 3,699); `team_total` x1.5 (beats the close, +0.81% over 794); `total_goals` x1.5 (beats the close, +0.89% over 689). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-02T13:55: `assists` x1.5 (beats the close, +0.88% over 1,241); `blocked_shots` x1 (too few to judge, +0.82% over 157); `goalie_saves` x1.5 (beats the close, +5.27% over 519); `goals` x1.5 (beats the close, +2.63% over 368); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.46% over 116); `points` x1.5 (beats the close, +2.50% over 2,304); `puck_line` x1.5 (beats the close, +0.88% over 429); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 277); `shots_on_goal` x1.5 (beats the close, +3.23% over 3,699); `team_total` x1.5 (beats the close, +0.81% over 794); `total_goals` x1.5 (beats the close, +0.89% over 689). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -224,6 +224,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46894285798
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/46905635956
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
