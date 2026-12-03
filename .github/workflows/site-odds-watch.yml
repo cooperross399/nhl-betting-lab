@@ -38,6 +38,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Read the live board and republish when its odds are missing
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,7 +54,7 @@ jobs:
           fi
           host=$(tr -d '[:space:]' < web/CNAME)
           set +e
-          python3 scripts/site_odds_check.py live --url "https://${host}/data/board.json"
+          python scripts/site_odds_check.py live --url "https://${host}/data/board.json"
           code=$?
           set -e
           if [ "$code" -eq 0 ]; then

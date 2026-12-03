@@ -659,6 +659,7 @@ bought the window again and uploaded a thin copy as the newest carrier.
 | Line Movement Capture | six rounds daily in season (14:00, 15:30, 18:00, 21:00, 23:00, 01:00 UTC; the 15:30 round asks only games facing off within 150 minutes, so a night with no afternoon game costs it nothing): each cron fires eight hours early (eleven for 15:30) and `scripts/wait_for_round.py` holds the run until its round, because GitHub starts scheduled runs hours late; by hand, now or at a set `at` time | yes, capped |
 | Experiment Refresh | weekly; after the bought prices expire from CI (2026-11-29), it skips the experiments with a notice | no |
 | Publish Site | daily, and after each Gameday Refresh | no |
+| Site Odds Watch | every half hour; from 3 AM to noon New York `scripts/site_odds_check.py live` reads the live board and, when it is not today's or a game still to play has no moneyline, starts Publish Site by dispatch (`scripts/site_odds_check.py staged` is how a Gameday-started publish decides whether to ask odds) | no (the publish it starts asks about 6) |
 | Season Sim | daily at 13:05 UTC, before the site builds; on demand | no |
 | Season Sim Backtest | on demand only: scores the season engine on 2024-25 and 2025-26, report as the `season-sim-backtest` artifact | no |
 | Design Drop Guard | on every pull request from a `design/**` branch: fails it unless it changes only page files | no |
