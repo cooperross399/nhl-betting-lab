@@ -2,8 +2,8 @@
 
 The opinion the live card actually held, written down before puck drop, settled against the boxscore after, never revised. This is the only possible price evidence for the regulation three-way, which has never been bought historically (it is per-event only and was never requested), and the accumulating out-of-sample test for everything else.
 
-- Generated: 2026-12-02T14:51:07+00:00
-- Ledger rows: 1,328,475 — one per book — on 241,581 wager(s), each counted once at the best price the card could have taken (4,585 void, 0 unsettleable)
+- Generated: 2026-12-03T15:14:49+00:00
+- Ledger rows: 1,335,716 — one per book — on 242,833 wager(s), each counted once at the best price the card could have taken (4,616 void, 0 unsettleable)
 - Set aside: 67,873 team-market ledger row(s) frozen before 2026-10-22, priced on the goals ratings or the first xG ratings. From that day the team markets are priced on shooter-adjusted xG with each team's own home ice, and only those are measured here (Cooper's decision, 2026-10-21).
 - Set aside: 192 goalie-saves ledger row(s) frozen before 2026-10-21, priced on the props model's own saves mean. From that day saves are priced on the game-context model, and only those are measured here (Cooper's decision, 2026-10-20).
 
@@ -13,33 +13,33 @@ The opinion the live card actually held, written down before puck drop, settled 
 
 | Market | Opinions | Bets | Profit | ROI | 95% interval, uncorrected | Corrected interval | Survives correction |
 |:-------|---------:|-----:|-------:|----:|:--|:--|:--|
-| `assists` | 26,211 | 1,274 | -11.7u | -0.9% | -5.8% .. +3.9% | -8.0% .. +6.2% | no |
-| `blocked_shots` | 1,651 | 161 | +3.8u | +2.4% | -13.2% .. +18.0% | -20.4% .. +25.1% | no |
+| `assists` | 26,370 | 1,281 | -11.6u | -0.9% | -5.8% .. +3.9% | -8.0% .. +6.2% | no |
+| `blocked_shots` | 1,659 | 162 | +2.8u | +1.8% | -13.8% .. +17.3% | -20.9% .. +24.4% | no |
 | `goalie_saves` | 8,502 | 477 | +40.7u | +8.5% | -20.0% .. +37.1% | -33.2% .. +50.3% | no |
-| `goals` | 56,146 | 373 | -28.5u | -7.7% | -25.5% .. +10.2% | -33.7% .. +18.4% | no |
+| `goals` | 56,441 | 375 | -30.5u | -8.1% | -25.9% .. +9.6% | -34.1% .. +17.8% | no |
 | `hits` | 436 | 138 | +13.8u | +10.0% | -5.8% .. +25.8% | -13.1% .. +33.1% | no |
-| `moneyline` | 582 | 68 | +9.0u | +13.2% | -14.3% .. +40.7% | -27.1% .. +53.5% | no |
-| `points` | 50,320 | 2,338 | -77.2u | -3.3% | -8.1% .. +1.5% | -10.3% .. +3.7% | no |
-| `puck_line` | 4,549 | 270 | +8.6u | +3.2% | -8.5% .. +14.8% | -13.9% .. +20.2% | no |
-| `regulation_3_way` | 873 | 184 | -0.2u | -0.1% | -19.4% .. +19.2% | -28.3% .. +28.2% | no |
-| `shots_on_goal` | 52,984 | 3,819 | +155.3u | +4.1% | -3.8% .. +11.9% | -7.4% .. +15.6% | no |
-| `team_total` | 12,904 | 493 | -11.0u | -2.2% | -22.1% .. +17.7% | -31.3% .. +26.9% | no |
-| `total_goals` | 7,313 | 522 | +23.6u | +4.5% | -21.3% .. +30.3% | -33.2% .. +42.2% | no |
+| `moneyline` | 588 | 70 | +9.2u | +13.1% | -14.0% .. +40.3% | -26.5% .. +52.8% | no |
+| `points` | 50,637 | 2,349 | -75.0u | -3.2% | -8.0% .. +1.6% | -10.2% .. +3.8% | no |
+| `puck_line` | 4,585 | 275 | +10.3u | +3.7% | -7.7% .. +15.2% | -13.0% .. +20.5% | no |
+| `regulation_3_way` | 882 | 186 | +0.7u | +0.4% | -18.9% .. +19.6% | -27.8% .. +28.5% | no |
+| `shots_on_goal` | 53,239 | 3,835 | +157.7u | +4.1% | -3.7% .. +12.0% | -7.4% .. +15.6% | no |
+| `team_total` | 12,976 | 495 | -13.0u | -2.6% | -22.5% .. +17.2% | -31.6% .. +26.4% | no |
+| `total_goals` | 7,377 | 525 | +20.6u | +3.9% | -21.8% .. +29.6% | -33.6% .. +41.5% | no |
 
 The corrected interval is the 95% interval widened (Bonferroni) for the 12 markets measured on the same data — the interval docs/when_this_ends.md registers the decision on. "Survives correction" reads it: yes when it excludes zero, no when it spans zero, and too few below 30 bets, where nothing survives whatever the interval says. The uncorrected interval is shown beside it for reference only. Both are clustered on the game: the rungs, sides and players of one game settle on one boxscore, so they count as one draw, never as independent bets.
 
-- `assists`: -0.9% over 1274 bets, 95% interval -5.8% to +3.9%. The interval includes zero, which means **no demonstrated edge**.
-- `blocked_shots`: +2.4% over 161 bets, 95% interval -13.2% to +18.0%. The interval includes zero, which means **no demonstrated edge**.
+- `assists`: -0.9% over 1281 bets, 95% interval -5.8% to +3.9%. The interval includes zero, which means **no demonstrated edge**.
+- `blocked_shots`: +1.8% over 162 bets, 95% interval -13.8% to +17.3%. The interval includes zero, which means **no demonstrated edge**.
 - `goalie_saves`: +8.5% over 477 bets, 95% interval -20.0% to +37.1%. The interval includes zero, which means **no demonstrated edge**.
-- `goals`: -7.7% over 373 bets, 95% interval -25.5% to +10.2%. The interval includes zero, which means **no demonstrated edge**.
+- `goals`: -8.1% over 375 bets, 95% interval -25.9% to +9.6%. The interval includes zero, which means **no demonstrated edge**.
 - `hits`: +10.0% over 138 bets, 95% interval -5.8% to +25.8%. The interval includes zero, which means **no demonstrated edge**.
-- `moneyline`: +13.2% over 68 bets, 95% interval -14.3% to +40.7%. The interval includes zero, which means **no demonstrated edge**.
-- `points`: -3.3% over 2338 bets, 95% interval -8.1% to +1.5%. The interval includes zero, which means **no demonstrated edge**.
-- `puck_line`: +3.2% over 270 bets, 95% interval -8.5% to +14.8%. The interval includes zero, which means **no demonstrated edge**.
-- `regulation_3_way`: -0.1% over 184 bets, 95% interval -19.4% to +19.2%. The interval includes zero, which means **no demonstrated edge**.
-- `shots_on_goal`: +4.1% over 3819 bets, 95% interval -3.8% to +11.9%. The interval includes zero, which means **no demonstrated edge**.
-- `team_total`: -2.2% over 493 bets, 95% interval -22.1% to +17.7%. The interval includes zero, which means **no demonstrated edge**.
-- `total_goals`: +4.5% over 522 bets, 95% interval -21.3% to +30.3%. The interval includes zero, which means **no demonstrated edge**.
+- `moneyline`: +13.1% over 70 bets, 95% interval -14.0% to +40.3%. The interval includes zero, which means **no demonstrated edge**.
+- `points`: -3.2% over 2349 bets, 95% interval -8.0% to +1.6%. The interval includes zero, which means **no demonstrated edge**.
+- `puck_line`: +3.7% over 275 bets, 95% interval -7.7% to +15.2%. The interval includes zero, which means **no demonstrated edge**.
+- `regulation_3_way`: +0.4% over 186 bets, 95% interval -18.9% to +19.6%. The interval includes zero, which means **no demonstrated edge**.
+- `shots_on_goal`: +4.1% over 3835 bets, 95% interval -3.7% to +12.0%. The interval includes zero, which means **no demonstrated edge**.
+- `team_total`: -2.6% over 495 bets, 95% interval -22.5% to +17.2%. The interval includes zero, which means **no demonstrated edge**.
+- `total_goals`: +3.9% over 525 bets, 95% interval -21.8% to +29.6%. The interval includes zero, which means **no demonstrated edge**.
 
 ## Registered decision statistic
 
@@ -49,8 +49,8 @@ docs/when_this_ends.md registers the stop/continue decision on "the forward ledg
 
 | Population | Settled opinions | Pooled return | 95% interval, uncorrected | Corrected interval | Against zero |
 |:--|:--|:--|:--|:--|:--|
-| A. Every settled opinion (reference only) | 222,471, against the floor of 3,000 — floor met | -19.4% (-43131.2u) | -21.5% .. -17.3% | -22.4% .. -16.3% | excludes zero, negative |
-| B. Opinions clearing the edge bar (registered) | 10,117, against the floor of 3,000 — floor met | +1.2% (+126.1u) | -3.4% .. +5.9% | -5.5% .. +8.0% | spans zero (no demonstrated edge) |
+| A. Every settled opinion (reference only) | 223,692, against the floor of 3,000 — floor met | -19.4% (-43323.0u) | -21.4% .. -17.3% | -22.4% .. -16.3% | excludes zero, negative |
+| B. Opinions clearing the edge bar (registered) | 10,168, against the floor of 3,000 — floor met | +1.2% (+125.6u) | -3.4% .. +5.8% | -5.5% .. +7.9% | spans zero (no demonstrated edge) |
 
 - **A. Every settled opinion (reference only)**: every settled opinion in every market, whatever its edge.
 - **B. Opinions clearing the edge bar (registered)**: the settled opinions whose edge clears the measurement bar for their market — 6% for a prop, 3.5% for a team market, the bar the historical backtest measures at and the same filter as the per-market Bets column. These are not the card's staked bets; the note below says how they differ.
