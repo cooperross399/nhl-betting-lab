@@ -155,17 +155,20 @@ def test_the_seven_am_board_fetches_todays_team_odds_softly() -> None:
     """Cooper, 2026-11-11: live odds on the site by 7 AM. The 7 AM run's
     restored state holds last night's prices, for yesterday's games, so the
     publish job asks the bulk team markets itself: never per-event props,
-    never on a run a Gameday Refresh started (that run's prices are fresh),
+    never on a run a Gameday Refresh started that staged today's prices,
     and never able to stop the board being built. It must run before the
     board is built."""
     steps = _workflow()["jobs"]["publish"]["steps"]
     names = [s.get("name", "") for s in steps]
     (step,) = [s for s in steps if s.get("name") == "Fetch this morning's team odds for the board"]
     assert step.get("continue-on-error") is True
-    # Only a publish started by Gameday Refresh, which carries that run's
-    # fresh prices, skips the fetch; Season Sim's hourly publishes must not.
-    assert "github.event.workflow_run.name != 'Gameday Refresh'" in step["if"]
+    # Only a publish started by Gameday Refresh whose staged prices already
+    # hold today's games skips the fetch (2026-12-03: a stood-down Gameday
+    # run left yesterday's staging); Season Sim's hourly publishes never do.
+    assert "if" not in step
     run = step["run"]
+    assert '[ "${TRIGGER:-}" = "Gameday Refresh" ] && python scripts/site_odds_check.py staged' in run
+    assert step["env"]["TRIGGER"] == "${{ github.event.workflow_run.name }}"
     assert "run_provider_shadow.py --live" in run
     assert "--props" not in run
     assert "--output-dir \"$RUNNER_TEMP/" in run

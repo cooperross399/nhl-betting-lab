@@ -30,8 +30,9 @@ A job may run for at most six hours, so the wait is split across two jobs,
 each waiting at most `--budget-minutes`; the second picks up where the first
 stopped, because the round is recomputed from the same cron each time.
 
-The round is the most recent time the cron named, at or before now, plus
-`ROUND_LEAD`: a scheduled run always starts after its cron time, and never a
+The round is the time the cron named nearest before now, plus `ROUND_LEAD`;
+a cron time up to `EARLY_START` after now counts too, because GitHub has
+started scheduled runs before their cron time (2026-12-03). A run is never a
 day late. A cron that names specific days (the opening week) is read the same
 way; only its minute and hour matter here.
 
@@ -82,6 +83,16 @@ CRON_LEADS = {
     "0 21 * * *": timedelta(hours=11),  # 08:00 UTC, 3 AM EST
 }
 
+#: How long BEFORE its cron time GitHub may start a scheduled run. This said
+#: "a scheduled run always starts after its cron time", and on 2026-12-03 it
+#: did not: Publish Site's "55 2" cron started at 01:23 UTC and its "55 3"
+#: backup at 03:18, and Gameday Refresh's "30 5" backup at 05:21. Each read
+#: its cron as yesterday's, found that round long past and ran at once: the
+#: 7 AM site publish went out at 10:18 PM New York with the previous day's
+#: board, and the 13:50 card backup stood down twelve hours early. A cron
+#: time up to this far ahead of now is today's; a later one is yesterday's.
+EARLY_START = timedelta(hours=3)
+
 #: The longest lead any cron carries; two wait jobs must cover it.
 MAX_LEAD = max([ROUND_LEAD, *CRON_LEADS.values()])
 
@@ -97,7 +108,7 @@ def round_for(schedule: str, now: datetime) -> datetime:
         raise ValueError(f"not a five-field cron: {schedule!r}")
     minute, hour = int(fields[0]), int(fields[1])
     fired = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
-    if fired > now:
+    if fired - now > EARLY_START:
         fired -= timedelta(days=1)
     return fired + CRON_LEADS.get(" ".join(fields), ROUND_LEAD)
 

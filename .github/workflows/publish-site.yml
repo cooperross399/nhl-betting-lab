@@ -305,13 +305,22 @@ jobs:
         # 7 AM run published vanished an hour later. The card, its snapshot
         # and the forward ledger never read this runner. Soft: on any failure
         # the board is built as before.
-        if: ${{ github.event.workflow_run.name != 'Gameday Refresh' }}
+        #
+        # 2026-12-03: a run started by Gameday Refresh asks too when the
+        # staged prices hold no game of today's. That morning a Gameday run
+        # stood down (its slot was taken) and the build after it published
+        # today's twelve games with yesterday's staging and no odds.
         continue-on-error: true
         env:
           NHL_ODDS_API_KEY: ${{ secrets.NHL_ODDS_API_KEY }}
           PYTHONPATH: src
+          TRIGGER: ${{ github.event.workflow_run.name }}
         run: |
           set +e
+          if [ "${TRIGGER:-}" = "Gameday Refresh" ] && python scripts/site_odds_check.py staged --staging data/staging; then
+            echo "Gameday Refresh staged today's prices; no odds are asked."
+            exit 0
+          fi
           python scripts/run_provider_shadow.py --live --overwrite-staging \
             --horizon-days 1 --output-dir "$RUNNER_TEMP/odds-reports"
           code=$?

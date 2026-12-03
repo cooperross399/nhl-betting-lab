@@ -1,0 +1,69 @@
+name: Site Odds Watch
+
+# Backups for the 7 AM board (Cooper, 2026-12-03: "Need to have multiple back
+# up plans each morning before 7am so we make sure odds are up").
+#
+# That morning the site showed today's twelve games with no prices: GitHub
+# started Publish Site's 7 AM cron early, the run read it as yesterday's and
+# published at 10:18 PM New York, and the build after a stood-down Gameday
+# Refresh asked no odds. One cron is one chance, and GitHub has started crons
+# here hours late, early, and not at all.
+#
+# So this runs every half hour through the night and the morning. Between
+# 3 AM and noon New York it reads the LIVE board (scripts/site_odds_check.py
+# live) and, when the board is not today's or a game still to face off has no
+# moneyline, starts Publish Site by dispatch. A dispatched publish waits for
+# nothing and asks today's bulk team markets (about 6 credits). Outside those
+# hours, or when the board is fine, it does nothing. It reads no secret,
+# fetches no odds itself and places no bet.
+on:
+  schedule:
+    - cron: "5,35 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: site-odds-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check today's odds are on the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the live board and republish when its odds are missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          hour=$(TZ=America/New_York date +%-H)
+          if [ "$hour" -lt 3 ] || [ "$hour" -ge 12 ]; then
+            echo "It is ${hour}:00 in New York; the watch runs from 3 AM to noon."
+            exit 0
+          fi
+          host=$(tr -d '[:space:]' < web/CNAME)
+          set +e
+          python3 scripts/site_odds_check.py live --url "https://${host}/data/board.json"
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then
+            exit 0
+          fi
+          # A dispatch already asked in the last 20 minutes is still building.
+          since=$(date -u -d '20 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(gh api "repos/${REPO}/actions/workflows/publish-site.yml/runs?event=workflow_dispatch&per_page=5" \
+            -q "[.workflow_runs[] | select(.created_at >= \"${since}\")] | length" 2>/dev/null || echo 0)
+          if [ "${recent:-0}" != "0" ]; then
+            echo "A Publish Site dispatch started in the last 20 minutes is still building; not asking again."
+            exit 0
+          fi
+          gh api -X POST "repos/${REPO}/actions/workflows/publish-site.yml/dispatches" -f ref=main
+          echo "::warning::Today's odds were not on the site (exit $code); Publish Site was started to fetch them and rebuild the board."

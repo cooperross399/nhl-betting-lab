@@ -97,7 +97,7 @@ SCRIPT_CALL = re.compile(r"python scripts/(\S+\.py)")
 #: `gh` below and the file the live Archive stands in for. A script Publish
 #: Site gains is refused until it is named here or stubbed, so a new step
 #: cannot reach the network by being new.
-OFFLINE_SCRIPTS = frozenset({"restore_state.py", "site_history_floor.py"})
+OFFLINE_SCRIPTS = frozenset({"restore_state.py", "site_history_floor.py", "site_odds_check.py"})
 #: Scripts the chain replaces with STUB, so the step that runs one takes its
 #: own failure path. `run_shadow_stats.py --fetch` asks api-web.nhle.com for
 #: the play-by-play of every final game not yet cached in the checkout's own
@@ -479,6 +479,7 @@ class PublishSite:
         expressions = {
             "${{ github.token }}": "not-a-token",
             "${{ secrets.NHL_ODDS_API_KEY }}": "not-a-key",
+            "${{ github.event.workflow_run.name }}": "",  # a scheduled run
             "${{ inputs.start_history_afresh && 'true' || 'false' }}": "true" if afresh else "false",
             "${{ inputs.fold_history_from_run || '' }}": fold,
         }

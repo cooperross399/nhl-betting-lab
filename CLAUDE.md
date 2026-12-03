@@ -4657,6 +4657,28 @@ Re-derive rather than trust if the data has moved.
   fitted at 0.5 and applied to 1.5 unchanged, an assumption, not a
   measurement. Still a LIST: nothing staked, frozen or in the forward ledger.
 
+- **2026-12-03: GitHub starts crons early too, and the morning odds have
+  backups (Cooper: "Need to have multiple back up plans each morning before
+  7am so we make sure odds are up").** At 6:50 AM the site showed today's 12
+  games with no prices. Publish Site's 7 AM backup cron ("55 3") started at
+  03:18 UTC, 37 minutes BEFORE its cron time; `wait_for_round.round_for`
+  assumed a run never starts early, read the cron as yesterday's, found that
+  round past and published at 10:18 PM New York with the previous day's
+  board (the "55 2" cron started 92 minutes early too, and both 11-hour
+  primaries never ran). Gameday Refresh's "30 5" backup started at 05:21 for
+  05:30 and stood down as yesterday's 13:50 slot. Then the build after that
+  stood-down Gameday run asked no odds, since a Gameday-started publish
+  assumed the run had staged today's prices. Three fixes: a cron time up to
+  `wait_for_round.EARLY_START` (3 hours) after now is today's; a
+  Gameday-started publish asks the bulk team markets when the staged featured
+  prices hold no game of today's (`scripts/site_odds_check.py staged`); and
+  **Site Odds Watch** (`site-odds-watch.yml`, cron every half hour, acting 3
+  AM to noon New York) reads the live board (`site_odds_check.py live`) and,
+  when it is not today's or a game still to face off has no moneyline,
+  dispatches Publish Site (about 6 credits a dispatch, at most one per 20
+  minutes). It reads no secret. Re-published by hand at 11:52 UTC: 12 of 12
+  games priced. No card, snapshot, ledger, model or stake changed.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

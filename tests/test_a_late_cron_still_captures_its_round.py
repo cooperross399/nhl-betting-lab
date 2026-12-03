@@ -253,3 +253,18 @@ def test_an_hh_mm_time_is_the_nearest_one_either_side() -> None:
     # A second leg late at night for a target set before midnight.
     late = _utc("2026-09-30T00:10:00")
     assert wfr.target_for("", "23:50", late) == _utc("2026-09-29T23:50:00")
+
+
+@pytest.mark.parametrize(
+    "schedule, started, slot",
+    [
+        # 2026-12-03, as GitHub started them: each ran before its cron time.
+        ("55 3 * * *", "2026-12-03T03:18:17", "2026-12-03T11:55:00"),  # Publish Site 7 AM backup
+        ("55 2 * * *", "2026-12-03T01:23:49", "2026-12-03T10:55:00"),
+        ("30 5 * 1-4,10-12 *", "2026-12-03T05:21:23", "2026-12-03T13:50:00"),  # Gameday 13:50 backup
+    ],
+)
+def test_a_run_started_before_its_cron_time_waits_for_todays_round(schedule, started, slot) -> None:
+    # Read as yesterday's cron, each found its round long past and ran at
+    # once: the 7 AM site publish went out at 10:18 PM with no odds.
+    assert wfr.round_for(schedule, _utc(started)) == _utc(slot)
