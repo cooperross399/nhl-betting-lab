@@ -67,7 +67,7 @@ def test_where_the_price_has_been_right_the_calibration_leans_on_it():
 
 def _prices():
     rows = []
-    for player, price in (("Star", 150), ("Grinder", -300)):
+    for player, price in (("Star", 150), ("Grinder", -170)):
         rows.append({"home_team": "Edmonton Oilers", "away_team": "Seattle Kraken", "player": player,
                      "american_odds": price, "book": "Book", "market": "points", "selection": "over",
                      "line": 0.5, "commence_time": "2026-12-02T02:00:00Z", "date": DAY})
@@ -100,7 +100,7 @@ def test_a_reason_that_has_under_delivered_must_clear_the_bar_on_its_scaled_chan
 
 def test_legs_are_recorded_once_graded_on_the_ledger_and_counted(tmp_path):
     legs = [{"date": DAY, "home_team": "Edmonton Oilers", "away_team": "Seattle Kraken",
-             "player": "Connor McDavid", "why": "Hot: goal in 3 straight", "model_probability": 0.8,
+             "player": "Leon Draisaitl", "why": "Hot: goal in 3 straight", "model_probability": 0.8,
              "chance": 0.82, "american_odds": -400, "book": "Book"},
             {"date": DAY, "home_team": "Boston Bruins", "away_team": "Toronto Maple Leafs",
              "player": "David Pastrnak", "model_probability": 0.7, "chance": 0.7,
@@ -108,11 +108,11 @@ def test_legs_are_recorded_once_graded_on_the_ledger_and_counted(tmp_path):
     assert record_legs(tmp_path, DAY, legs)
     assert not record_legs(tmp_path, DAY, [dict(legs[0], player="Someone Else")])
     frame = load_legs(tmp_path, seed=None, as_bet=None)
-    assert list(frame["player"]) == ["Connor McDavid", "David Pastrnak"]
+    assert list(frame["player"]) == ["Leon Draisaitl", "David Pastrnak"]
     ledger = pd.DataFrame({
         "snapshot_date": [DAY, DAY], "home_team": ["Edmonton Oilers", "Boston Bruins"],
         "away_team": ["Seattle Kraken", "Toronto Maple Leafs"], "market": "points",
-        "player": ["Connor McDavid", "David Pastrnak"], "selection": "over", "line": 0.5,
+        "player": ["Leon Draisaitl", "David Pastrnak"], "selection": "over", "line": 0.5,
         "american_odds": [-400, -250], "model_probability": [0.8, 0.7], "outcome": ["won", "lost"]})
     graded = grade_legs(frame, ledger)
     assert list(graded["outcome"]) == ["won", "lost"]
@@ -144,35 +144,89 @@ def test_the_card_section_prints_the_learned_chance_and_the_record():
     assert "Chances recalibrated on 2,000 settled" in text
 
 
-def test_a_star_with_no_parlayable_one_point_line_is_priced_at_two_points():
+def _game_rows(*players):
+    return pd.DataFrame([
+        {"home_team": "New York Islanders", "away_team": "Edmonton Oilers", "player": name,
+         "american_odds": price, "book": "Book", "market": "points", "selection": "over",
+         "line": line, "commence_time": "2026-12-04T00:10:00Z", "date": "2026-12-03"}
+        for name, price, line in players
+    ])
+
+
+def _build(frame, chances, **kwargs):
     from datetime import datetime, timezone
 
     from nhl_betting_lab.points_parlay import build_points_parlay
     from nhl_betting_lab.reports.card_pricing import selection_key
 
-    now = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)
+    probs = {selection_key(r, market="points", selection="over", line=r.line): chances[r.player]
+             for r in frame.itertuples()}
+    now = datetime(2026, 12, 3, 15, 0, tzinfo=timezone.utc)
+    return build_points_parlay(frame, probs, now=now, day="2026-12-03", **kwargs)
 
-    def row(player, price, line):
-        return {"home_team": "Edmonton Oilers", "away_team": "Buffalo Sabres", "player": player,
-                "american_odds": price, "book": "Book", "market": "points", "selection": "over",
-                "line": line, "commence_time": "2026-12-02T01:10:00Z", "date": "2026-12-01"}
 
-    def build(two_point_chance):
-        frame = pd.DataFrame([row("Connor McDavid", -525, 0.5), row("Connor McDavid", 140, 1.5),
-                              row("Leon Draisaitl", -300, 0.5)])
-        chances = {("Connor McDavid", 0.5): 0.83, ("Connor McDavid", 1.5): two_point_chance,
-                   ("Leon Draisaitl", 0.5): 0.74}
-        probs = {selection_key(r, market="points", selection="over", line=r.line): chances[(r.player, r.line)]
-                 for r in frame.itertuples()}
-        return build_points_parlay(frame, probs, now=now, day="2026-12-01").legs
+def test_a_one_point_five_player_never_takes_a_leg():
+    # Cooper, 2026-12-03: "dont include guys whose typical point line is 1.5".
+    # McDavid is on the list; Draisaitl at -200 is past the -175 line; the leg
+    # goes to the next player, and McDavid's 1.5 rung is not used either.
+    frame = _game_rows(("Connor McDavid", 140, 1.5), ("Connor McDavid", -150, 0.5),
+                       ("Leon Draisaitl", -200, 0.5), ("Zach Hyman", -120, 0.5))
+    parlay = _build(frame, {"Connor McDavid": 0.8, "Leon Draisaitl": 0.75, "Zach Hyman": 0.55})
+    assert [(leg["player"], leg["line"]) for leg in parlay.legs] == [("Zach Hyman", 0.5)]
+    assert any("Leon Draisaitl" in d for d in parlay.dropped)
+    assert "Leon Draisaitl" in parlay.ruled_out
 
-    # McDavid's 1+ is never the leg. At 2+ for +140 with a 50% chance he pays
-    # 1.20 a unit against Draisaitl's 0.99, so he takes the game at 1.5.
-    legs = build(0.50)
-    assert [(leg["player"], leg["line"]) for leg in legs] == [("Connor McDavid", 1.5)]
-    assert "2+ points" in legs[0]["why"]
-    # At a 35% chance (0.84 a unit) the game goes to the other player's 1+.
-    assert [(leg["player"], leg["line"]) for leg in build(0.35)] == [("Leon Draisaitl", 0.5)]
+
+def test_coopers_named_one_point_five_players_are_all_on_the_list():
+    from nhl_betting_lab.points_parlay import ONE_POINT_UNPARLAYABLE
+
+    for name in ("Connor McDavid", "Jason Robertson", "Jack Eichel", "Kirill Kaprizov",
+                 "Macklin Celebrini", "Jack Hughes", "Clayton Keller"):
+        assert name in ONE_POINT_UNPARLAYABLE
+
+
+def _captures(tmp_path, rows):
+    folder = tmp_path / "line_combinations"
+    folder.mkdir()
+    base = {"team_abbreviation": "NYI", "team_name": "New York Islanders", "retrieved_at": "2026-12-03T14:00:00Z",
+            "injury_status": "", "game_time_decision": "False", "group_identifier": "f1"}
+    pd.DataFrame([{**base, **r} for r in rows]).to_csv(folder / "2026-12-03.csv", index=False)
+
+
+def test_a_player_listed_out_never_takes_a_leg(tmp_path):
+    # Cooper, 2026-12-03: "bo horvat isnt playing".
+    from nhl_betting_lab.points_parlay import tonight_availability
+
+    _captures(tmp_path, [{"player": "Bo Horvat", "group_identifier": "ir", "injury_status": "ir"},
+                         {"player": "Mathew Barzal", "game_time_decision": "True"}])
+    frame = _game_rows(("Bo Horvat", -130, 0.5), ("Mathew Barzal", -125, 0.5), ("Zach Hyman", -110, 0.5))
+    parlay = _build(frame, {"Bo Horvat": 0.62, "Mathew Barzal": 0.6, "Zach Hyman": 0.5},
+                    availability=tonight_availability(tmp_path, "2026-12-03"))
+    assert [leg["player"] for leg in parlay.legs] == ["Zach Hyman"]
+    assert set(parlay.ruled_out) == {"Bo Horvat", "Mathew Barzal"}
+
+
+def test_a_player_missing_from_both_clubs_posted_lines_never_takes_a_leg(tmp_path):
+    from nhl_betting_lab.points_parlay import tonight_availability
+
+    rows = [{"player": f"Islander {i}"} for i in range(17)]
+    rows += [{"player": f"Oiler {i}", "team_abbreviation": "EDM", "team_name": "Edmonton Oilers"} for i in range(17)]
+    _captures(tmp_path, rows)
+    frame = _game_rows(("Bo Horvat", -130, 0.5), ("Islander 3", -110, 0.5))
+    parlay = _build(frame, {"Bo Horvat": 0.62, "Islander 3": 0.5},
+                    availability=tonight_availability(tmp_path, "2026-12-03"))
+    assert [leg["player"] for leg in parlay.legs] == ["Islander 3"]
+
+
+def test_a_day_recorded_with_a_ruled_out_player_is_replaced(tmp_path):
+    from nhl_betting_lab.points_parlay import record_legs
+
+    leg = {"player": "Bo Horvat", "home_team": "NYI", "away_team": "EDM"}
+    assert record_legs(tmp_path, "2026-12-03", [leg])
+    assert not record_legs(tmp_path, "2026-12-03", [{**leg, "player": "Zach Hyman"}])
+    assert record_legs(tmp_path, "2026-12-03", [{**leg, "player": "Zach Hyman"}], ruled_out=["Bo Horvat"])
+    held = pd.read_csv(tmp_path / "points_parlay" / "2026-12-03.csv")
+    assert list(held["player"]) == ["Zach Hyman"]
 
 
 def test_a_leg_bet_at_two_points_is_graded_at_two_points(tmp_path):

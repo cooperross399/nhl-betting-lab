@@ -4679,6 +4679,22 @@ Re-derive rather than trust if the data has moved.
   minutes). It reads no secret. Re-published by hand at 11:52 UTC: 12 of 12
   games priced. No card, snapshot, ledger, model or stake changed.
 
+- **2026-12-03: no 1.5-line player and nobody out takes a parlay leg
+  (Cooper: "bo horvat isnt playing and dont include guys whose typical point
+  line is 1.5", then "kaprizov, celebrini, hughes all 1.5 guys ... keller
+  too").** Replaces the 2026-12-01 rule that priced such stars at 2+ points.
+  `points_parlay.ONE_POINT_UNPARLAYABLE` (McDavid, Robertson, Eichel,
+  Kaprizov, Celebrini, Jack Hughes, Keller) never take a leg, and neither
+  does anyone whose best points over 0.5 is -175 or shorter
+  (`ONE_POINT_SHORTEST`, Cooper's word, not measured). With tonight's Daily
+  Faceoff capture (`tonight_availability`), a player listed with an injury
+  status, on injured reserve or as a game-time decision is out, and so is
+  one missing from his club's posted lines when both clubs posted 16+
+  skaters. The card names who was kept off. A day already recorded holding a
+  player now ruled out is replaced by the corrected parlay
+  (`record_legs(ruled_out=)`). Still a LIST: nothing staked, frozen or in
+  the forward ledger.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

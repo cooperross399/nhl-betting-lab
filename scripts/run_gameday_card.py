@@ -81,7 +81,9 @@ from nhl_betting_lab.reports.gameday_card import (
 from nhl_betting_lab.dfs_hits_lines import build_hits_lines, load_lines as load_hits_lines
 from nhl_betting_lab.dfs_hits_lines import pricing_frame as hits_pricing_frame
 from nhl_betting_lab.stat_sides import build_stat_sides
-from nhl_betting_lab.points_parlay import build_points_parlay, learn as learn_parlay, parlay_featured, record_legs
+from nhl_betting_lab.points_parlay import (
+    build_points_parlay, learn as learn_parlay, parlay_featured, record_legs, tonight_availability,
+)
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.price_movement import apply_movement, movement, opening_snapshot
 from nhl_betting_lab.self_learning import (
@@ -1189,11 +1191,14 @@ def main(argv: list[str] | None = None) -> int:
     parlay = build_points_parlay(
         priceable, model_probabilities, now=moment, day=snapshot_day, stat_sides=sides.rows,
         featured=parlay_featured(drought.rows, hot.rows), learning=parlay_learning,
+        # Cooper, 2026-12-03: "bo horvat isnt playing" -- nobody listed out,
+        # injured or a game-time decision, or missing from posted lines.
+        availability=tonight_availability(processed, snapshot_day),
     )
     card.points_parlay_legs = parlay.legs
     card.points_parlay_learning = parlay_learning.payload()
     if not (args.now and processed.resolve() == PROCESSED_DIR.resolve()):
-        record_legs(processed, snapshot_day, parlay.legs)
+        record_legs(processed, snapshot_day, parlay.legs, ruled_out=parlay.ruled_out)
     card.points_parlay_missing = parlay.missing_games
     card.points_parlay_removed_by_guard = parlay.removed_by_guard
     print(f"Points parlay for {snapshot_day}: {len(parlay.legs)} leg(s), "

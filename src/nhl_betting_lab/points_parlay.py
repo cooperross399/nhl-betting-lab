@@ -55,6 +55,7 @@ The record (parlays and legs, by reason) prints under the parlay.
 from __future__ import annotations
 
 import math
+import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -65,7 +66,8 @@ import numpy as np
 import pandas as pd
 
 from nhl_betting_lab.drought_forward import tracked_stake
-from nhl_betting_lab.models.player_props import player_key
+from nhl_betting_lab.data.line_combinations import EV_GROUPS
+from nhl_betting_lab.models.player_props import player_key, player_name_aliases
 from nhl_betting_lab.models.value import OddsError, american_to_decimal, american_to_implied
 from nhl_betting_lab.puck_drop import apply_puck_drop_guard
 from nhl_betting_lab.reports.card_pricing import _line, selection_key
@@ -88,15 +90,25 @@ RECORD_DIRNAME = "points_parlay"
 SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "points_parlay" / "seed.csv"
 LEG_COLUMNS = ["date", "commence_time", "home_team", "away_team", "player", "why",
                "model_probability", "chance", "american_odds", "book", "line"]
-#: The two-point rung a star's leg takes when his one-point line cannot be
-#: parlayed.
+#: The two-point rung. No parlay leg is ever priced here any more (Cooper,
+#: 2026-12-03: "dont include guys whose typical point line is 1.5"); legs bet
+#: at it on 2026-12-01 are still graded at it (`as_bet.csv`).
 TWO_POINT_LINE = 1.5
-#: Players whose points over 0.5 books usually will not take in a parlay, so
-#: only the over 1.5 can be had (Cooper, 2026-12-01: "i was only able to get
-#: 1.5 point lines for robo, mcdavid, and eichel ... thats how it usually
-#: is"). Each game's leg for one of them is his over 1.5, or the best other
-#: player's over 0.5, whichever pays more per unit on its learned chance.
-ONE_POINT_UNPARLAYABLE = ("Connor McDavid", "Jason Robertson", "Jack Eichel")
+#: Players whose points line books usually post at 1.5, so a 1+ point leg on
+#: them cannot be had in a parlay. They never take a leg (Cooper, 2026-12-01:
+#: "i was only able to get 1.5 point lines for robo, mcdavid, and eichel";
+#: 2026-12-03: "dont include guys whose typical point line is 1.5 ...
+#: kaprizov, celebrini, hughes all 1.5 guys ... keller too"). The list is the
+#: backstop; `ONE_POINT_SHORTEST` catches the rest from the prices.
+ONE_POINT_UNPARLAYABLE = (
+    "Connor McDavid", "Jason Robertson", "Jack Eichel", "Kirill Kaprizov",
+    "Macklin Celebrini", "Jack Hughes", "Clayton Keller",
+)
+#: A player whose best points over 0.5 price is this or shorter is treated as
+#: a 1.5 player and never takes a leg: books post 1.5 as the main points line
+#: for the scorers whose 1+ point is this likely. A rule picked on Cooper's
+#: word (2026-12-03), not measured.
+ONE_POINT_SHORTEST = -175.0
 #: The legs as Cooper actually bet them, where they differ from the card's
 #: (date, player, line); price and model chance are read off the ledger.
 AS_BET_PATH = SEED_PATH.with_name("as_bet.csv")
@@ -214,14 +226,26 @@ def load_legs(processed_dir: Path | None, *, seed: Path | None = SEED_PATH,
     return out
 
 
-def record_legs(processed_dir: Path, day: str, legs: Sequence[Mapping[str, Any]]) -> bool:
-    """Write `day`'s legs once; a day already recorded keeps its first card."""
+def record_legs(
+    processed_dir: Path, day: str, legs: Sequence[Mapping[str, Any]],
+    *, ruled_out: Sequence[str] = (),
+) -> bool:
+    """Write `day`'s legs once; a day already recorded keeps its first card,
+    unless that card holds a player now ruled out (`ruled_out`, names: a 1.5
+    line player or one not playing), when the corrected parlay replaces it."""
     if not legs:
         return False
     folder = Path(processed_dir) / RECORD_DIRNAME
     path = folder / f"{day}.csv"
     if path.exists():
-        return False
+        out = {player_key(str(n)) for n in ruled_out} | {
+            player_key(n) for n in ONE_POINT_UNPARLAYABLE}
+        try:
+            held = pd.read_csv(path, dtype=str, keep_default_na=False)
+        except (OSError, ValueError, pd.errors.ParserError):
+            return False
+        if not any(player_key(str(n)) in out for n in held.get("player", [])):
+            return False
     folder.mkdir(parents=True, exist_ok=True)
     frame = pd.DataFrame([{c: leg.get(c) for c in LEG_COLUMNS} for leg in legs], columns=LEG_COLUMNS)
     frame["date"] = day
@@ -357,6 +381,81 @@ class PointsParlay:
     missing_games: list[str] = field(default_factory=list)
     removed_by_guard: int = 0
     learning: "ParlayLearning | None" = None
+    #: "Player (why)" for each player kept off the parlay: a 1.5 line player,
+    #: or not available tonight.
+    dropped: list[str] = field(default_factory=list)
+    #: The names in `dropped`.
+    ruled_out: list[str] = field(default_factory=list)
+
+
+def _nickname(team: object) -> str:
+    """A club's last word, folded ("islanders"): the provider's and Daily
+    Faceoff's full names agree on it where the cities may not."""
+    words = unicodedata.normalize("NFKD", str(team or "")).encode("ascii", "ignore").decode().split()
+    return words[-1].lower() if words else ""
+
+
+@dataclass
+class Availability:
+    """Who is out tonight, from Daily Faceoff's capture (`lineups`).
+
+    `hurt` holds every alias of a player listed with an injury status or as a
+    game-time decision, or on injured reserve; `posted` maps a club's
+    nickname to every alias on its posted lines, for clubs with at least
+    `lineups.MINIMUM_LISTED` skaters posted.
+    """
+
+    hurt: dict[str, str] = field(default_factory=dict)
+    posted: dict[str, set[str]] = field(default_factory=dict)
+
+    def reason_out(self, player: str, home: str, away: str) -> str | None:
+        aliases = set(player_name_aliases(player)) | {player_key(player)}
+        for alias in aliases:
+            if alias in self.hurt:
+                return self.hurt[alias]
+        clubs = [_nickname(home), _nickname(away)]
+        posted = [self.posted[c] for c in clubs if c in self.posted]
+        if any(aliases & names for names in posted):
+            return None
+        if posted and len(posted) == len(clubs):
+            return "not in tonight's posted lines"
+        return None
+
+
+def tonight_availability(processed_dir: Path | None, day: str) -> Availability | None:
+    """`Availability` from tonight's line capture; None when there is none."""
+    if processed_dir is None:
+        return None
+    from nhl_betting_lab.lineups import MINIMUM_LISTED, load_captures
+
+    captures = load_captures(Path(processed_dir), day)
+    if captures.empty:
+        return None
+    out = Availability()
+    for row in captures.itertuples():
+        status = str(getattr(row, "injury_status", "") or "").strip()
+        gtd = str(getattr(row, "game_time_decision", "") or "").strip().lower()
+        group = str(getattr(row, "group_identifier", "") or "").strip().lower()
+        reason = None
+        if status:
+            reason = f"listed {status}"
+        elif group == "ir":
+            reason = "on injured reserve"
+        elif gtd in {"true", "1", "yes"}:
+            reason = "a game-time decision"
+        if reason:
+            for alias in set(player_name_aliases(row.player)) | {player_key(str(row.player))}:
+                out.hurt.setdefault(alias, reason)
+    if "team_name" in captures.columns:
+        for team, rows in captures.groupby("team_name"):
+            ev = rows[rows["group_identifier"].isin(EV_GROUPS)]
+            if ev["player"].nunique() < MINIMUM_LISTED:
+                continue
+            names: set[str] = set()
+            for name in ev["player"]:
+                names |= set(player_name_aliases(name)) | {player_key(str(name))}
+            out.posted[_nickname(team)] = names
+    return out
 
 
 def _game_label(home: str, away: str) -> str:
@@ -372,8 +471,15 @@ def build_points_parlay(
     stat_sides: Sequence[Mapping[str, Any]] = (),
     featured: Mapping[str, str] | None = None,
     learning: ParlayLearning | None = None,
+    availability: "Availability | None" = None,
 ) -> PointsParlay:
     """One leg per game on `day`.
+
+    A player on `ONE_POINT_UNPARLAYABLE`, or whose best points over 0.5 is
+    `ONE_POINT_SHORTEST` or shorter, never takes a leg. With `availability`
+    (tonight's Daily Faceoff capture), neither does a player listed injured,
+    out or a game-time decision, nor one missing from his club's posted
+    lines.
 
     `featured` maps `player_key(name)` to why he is on a list tonight ("Due
     List: goals, 8 games"); such a player with a 45%+ chance of a point is
@@ -401,8 +507,7 @@ def build_points_parlay(
         if str(getattr(row, "selection", "")).strip().lower() != SELECTION:
             continue
         line = _line(getattr(row, "line", None))
-        unparlayable = player_key(str(getattr(row, "player", ""))) in stars
-        if line != (TWO_POINT_LINE if unparlayable else LINE):
+        if line != LINE or player_key(str(getattr(row, "player", ""))) in stars:
             continue
         try:
             price = float(getattr(row, "american_odds"))
@@ -416,11 +521,24 @@ def build_points_parlay(
         if current is None or price > float(getattr(current, "american_odds")):
             best[key] = row
 
+    for key in list(best):
+        row = best[key]
+        player = str(getattr(row, "player", "")).strip()
+        if float(getattr(row, "american_odds")) <= ONE_POINT_SHORTEST:
+            out.dropped.append(f"{player} (1+ point {_price_text(float(row.american_odds))}: a 1.5 line player)")
+            out.ruled_out.append(player)
+            del best[key]
+        elif availability is not None:
+            reason = availability.reason_out(player, key[2], key[3])
+            if reason:
+                out.dropped.append(f"{player} ({reason})")
+                out.ruled_out.append(player)
+                del best[key]
+
     winners = {
         (str(s.get("home_team")), str(s.get("away_team"))): s for s in stat_sides
     }
     chosen: dict[tuple, dict[str, Any]] = {}
-    two_point: dict[tuple, list[dict[str, Any]]] = {}
     for key, row in best.items():
         chance = probabilities.get(key)
         if chance is None:
@@ -450,11 +568,6 @@ def build_points_parlay(
             plain_chance = min(0.999, base * learning.factor(None))
         else:
             featured_chance = plain_chance = float(chance)
-        if key[5] != LINE:
-            leg["why"] = f"{why}; 2+ points (no 1+ in a parlay)" if why else "2+ points (no 1+ in a parlay)"
-            leg["chance"] = round(featured_chance if why else plain_chance, 4)
-            two_point.setdefault(game, []).append(leg)
-            continue
         if why and featured_chance is not None and featured_chance >= FEATURED_MIN_CHANCE:
             leg["why"] = why
             leg["chance"] = round(featured_chance, 4)
@@ -466,15 +579,6 @@ def build_points_parlay(
             bool(current.get("why")), current["chance"], current["american_odds"]
         ):
             chosen[game] = leg
-
-    # A star whose one-point line cannot be parlayed takes his game at 2+
-    # points only when that pays more per unit, on its learned chance, than
-    # the leg the game would otherwise have.
-    for game, legs in two_point.items():
-        star = max(legs, key=_expected_return)
-        current = chosen.get(game)
-        if current is None or _expected_return(star) > _expected_return(current):
-            chosen[game] = star
 
     for game in games:
         if game not in chosen:
@@ -559,11 +663,11 @@ def render_section(
         "his best staged price; books differ by leg. Chance is the learned "
         "chance: the model recalibrated on every settled points-over-0.5 "
         "opinion, times how that leg's reason (Due, Hot, likeliest) has hit "
-        "in past parlays. Books usually will not parlay a 1+ point leg for "
+        "in past parlays. No player whose points line is usually 1.5 takes a leg ("
         + ", ".join(ONE_POINT_UNPARLAYABLE)
-        + ", so each of them is priced at 2+ points (over 1.5), and takes his "
-        "game only when that pays more per unit on its learned chance than "
-        "the game's other leg.",
+        + f", or anyone whose 1+ point is {_price_text(ONE_POINT_SHORTEST)} or shorter), "
+        "nor anyone Daily Faceoff lists as injured, out or a game-time decision, "
+        "or missing from his club's posted lines.",
         "",
     ]
     if not parlay.legs:
@@ -600,6 +704,8 @@ def render_section(
             "No leg (no points price posted, or no opinion): "
             + ", ".join(parlay.missing_games) + "."
         )
+    if parlay.dropped:
+        lines.append("Kept off the parlay: " + "; ".join(parlay.dropped) + ".")
     if parlay.removed_by_guard:
         lines.append(
             f"{parlay.removed_by_guard} game(s) left out: started, or start not confirmed."

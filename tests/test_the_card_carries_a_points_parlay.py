@@ -22,14 +22,14 @@ def _row(home, away, player, price, book="Book", market="points", selection="ove
 
 def _frame():
     return pd.DataFrame([
-        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", -380),
-        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", -350, book="Other"),
+        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", -170),
+        _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", -160, book="Other"),
         _row("Edmonton Oilers", "Seattle Kraken", "Jordan Eberle", -120),
         _row("Edmonton Oilers", "Seattle Kraken", "Leon Draisaitl", 150, line=1.5),
-        _row("Boston Bruins", "Toronto Maple Leafs", "David Pastrnak", -280),
+        _row("Boston Bruins", "Toronto Maple Leafs", "David Pastrnak", -150),
         _row("Boston Bruins", "Toronto Maple Leafs", "David Pastrnak", 200, selection="under"),
         _row("Buffalo Sabres", "Pittsburgh Penguins", "", -150, market="moneyline", selection="home"),
-        _row("Chicago Blackhawks", "New York Rangers", "Connor Bedard", -200,
+        _row("Chicago Blackhawks", "New York Rangers", "Connor Bedard", -150,
              start="2026-11-27T14:00:00Z"),
     ])
 
@@ -49,7 +49,7 @@ def test_one_leg_per_game_at_the_best_chance_and_best_price():
     parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY)
     players = {leg["player"]: leg for leg in parlay.legs}
     assert set(players) == {"Leon Draisaitl", "David Pastrnak"}
-    assert players["Leon Draisaitl"]["american_odds"] == -350
+    assert players["Leon Draisaitl"]["american_odds"] == -160
     assert players["Leon Draisaitl"]["book"] == "Other"
     assert parlay.missing_games == ["Pittsburgh Penguins @ Buffalo Sabres"]
     # The started game is pulled by the puck-drop guard, never a leg.
