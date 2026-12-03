@@ -218,6 +218,27 @@ def test_a_player_missing_from_both_clubs_posted_lines_never_takes_a_leg(tmp_pat
     assert [leg["player"] for leg in parlay.legs] == ["Islander 3"]
 
 
+def test_a_player_reported_out_never_takes_a_leg_even_on_the_posted_lines(tmp_path):
+    # Cooper, 2026-12-03: "bo horvat isnt playing", while Daily Faceoff still
+    # had him on the Islanders' posted lines.
+    from nhl_betting_lab.points_parlay import tonight_availability
+
+    rows = [{"player": "Bo Horvat"}] + [{"player": f"Islander {i}"} for i in range(17)]
+    _captures(tmp_path, rows)
+    out = tmp_path / "out.csv"
+    out.write_text("date,player,reason\n2026-12-03,Bo Horvat,reported not playing\n")
+    frame = _game_rows(("Bo Horvat", -130, 0.5), ("Islander 3", -110, 0.5))
+    probs = {"Bo Horvat": 0.62, "Islander 3": 0.5}
+    kept = _build(frame, probs, availability=tonight_availability(tmp_path, "2026-12-03", out_path=None))
+    assert [leg["player"] for leg in kept.legs] == ["Bo Horvat"]
+    parlay = _build(frame, probs, availability=tonight_availability(tmp_path, "2026-12-03", out_path=out))
+    assert [leg["player"] for leg in parlay.legs] == ["Islander 3"]
+    assert parlay.ruled_out == ["Bo Horvat"]
+    # With no line capture at all, the report alone still rules him out.
+    alone = _build(frame, probs, availability=tonight_availability(None, "2026-12-03", out_path=out))
+    assert [leg["player"] for leg in alone.legs] == ["Islander 3"]
+
+
 def test_a_day_recorded_with_a_ruled_out_player_is_replaced(tmp_path):
     from nhl_betting_lab.points_parlay import record_legs
 

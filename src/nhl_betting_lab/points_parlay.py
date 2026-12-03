@@ -112,6 +112,9 @@ ONE_POINT_SHORTEST = -175.0
 #: The legs as Cooper actually bet them, where they differ from the card's
 #: (date, player, line); price and model chance are read off the ledger.
 AS_BET_PATH = SEED_PATH.with_name("as_bet.csv")
+#: Players Cooper says are not playing on a day (date, player, reason).
+#: Daily Faceoff can still have them on the posted lines: his word wins.
+OUT_PATH = SEED_PATH.with_name("out.csv")
 
 
 def _logit(p):
@@ -422,16 +425,36 @@ class Availability:
         return None
 
 
-def tonight_availability(processed_dir: Path | None, day: str) -> Availability | None:
-    """`Availability` from tonight's line capture; None when there is none."""
-    if processed_dir is None:
-        return None
-    from nhl_betting_lab.lineups import MINIMUM_LISTED, load_captures
+def _reported_out(out_path: Path | None, day: str) -> dict[str, str]:
+    """Aliases of the players `out_path` names as out on `day`."""
+    if out_path is None or not Path(out_path).is_file():
+        return {}
+    table = pd.read_csv(out_path, dtype=str).fillna("")
+    hurt: dict[str, str] = {}
+    for row in table.itertuples():
+        if str(row.date).strip() != day or not str(row.player).strip():
+            continue
+        reason = str(getattr(row, "reason", "") or "").strip() or "reported not playing"
+        for alias in set(player_name_aliases(row.player)) | {player_key(str(row.player))}:
+            hurt.setdefault(alias, reason)
+    return hurt
 
-    captures = load_captures(Path(processed_dir), day)
+
+def tonight_availability(processed_dir: Path | None, day: str, *,
+                         out_path: Path | None = OUT_PATH) -> Availability | None:
+    """`Availability` from tonight's line capture and `out_path`; None when
+    there is neither."""
+    reported = _reported_out(out_path, day)
+    captures = pd.DataFrame()
+    if processed_dir is not None:
+        from nhl_betting_lab.lineups import load_captures
+
+        captures = load_captures(Path(processed_dir), day)
     if captures.empty:
-        return None
-    out = Availability()
+        return Availability(hurt=reported) if reported else None
+    from nhl_betting_lab.lineups import MINIMUM_LISTED
+
+    out = Availability(hurt=dict(reported))
     for row in captures.itertuples():
         status = str(getattr(row, "injury_status", "") or "").strip()
         gtd = str(getattr(row, "game_time_decision", "") or "").strip().lower()

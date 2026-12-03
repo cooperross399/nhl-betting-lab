@@ -4695,6 +4695,15 @@ Re-derive rather than trust if the data has moved.
   (`record_legs(ruled_out=)`). Still a LIST: nothing staked, frozen or in
   the forward ledger.
 
+- **2026-12-03, later: a player Cooper says is out is out, whatever the
+  posted lines say.** The 15:37 ET rebuild still put Bo Horvat in the
+  parlay: Daily Faceoff had him on the Islanders' posted lines at 19:51
+  UTC. `data/points_parlay/out.csv` (date, player, reason) now names
+  players reported not playing; `tonight_availability` reads it before the
+  capture and rules them out even when they are on the posted lines, and
+  with no capture at all. Still a LIST: nothing staked, frozen or in the
+  forward ledger.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
