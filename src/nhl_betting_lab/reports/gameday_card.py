@@ -356,9 +356,19 @@ def lean_only_reason(market_key: str, selection: str, edge: Any = None, price: A
 #: Chosen on the weeks it is scored on, every interval spans zero: no
 #: demonstrated edge. The snapshot is frozen before the card, so the forward
 #: ledger is unchanged.
+#: Then the 72-hour upgrade of 2026-12-04 (Cooper's standing authorization of
+#: 2026-11-29): blocked-shots unders priced longer than +100 are neither
+#: listed nor staked. On the self-learned edge (6% bar, -160 to +600, one
+#: wager at the best frozen price, 1u, 2026-10-13 to 12-02, split at 11-03)
+#: blocks unders were flagged losing in both halves for a fourth review,
+#: -8.4u over 118; the plus-money ones carried it, -12.1u over 45 in 31
+#: games (-26.9%, 95% by game -53.0% to -0.0%; -7.1u over 31 then -5.0u
+#: over 14), while +100 and shorter made +3.7u over 73 (+5.0%, -15.6% to
+#: +24.9%). Chosen on the weeks it is scored on: no demonstrated edge.
 LEAN_MAX_PRICE: dict[tuple[str, str], float] = {
     ("points", "over"): 200.0,
     ("goalie_saves", "over"): 110.0,
+    ("blocked_shots", "under"): 100.0,
 }
 LEAN_MAX_PRICE_REASONS: dict[tuple[str, str], str] = {
     ("points", "over"): (
@@ -369,6 +379,10 @@ LEAN_MAX_PRICE_REASONS: dict[tuple[str, str], str] = {
         "this season they lost -42.1u over 123 at 1u on the self-learned "
         "edge, and the saves-over best bets went 0-4, while the shorter ones "
         "made +1.4u over 44"
+    ),
+    ("blocked_shots", "under"): (
+        "this season they lost in both halves, -12.1u over 45 at 1u on the "
+        "self-learned edge, while +100 and shorter made +3.7u over 73"
     ),
 }
 

@@ -4704,6 +4704,33 @@ Re-derive rather than trust if the data has moved.
   with no capture at all. Still a LIST: nothing staked, frozen or in the
   forward ledger.
 
+- **2026-12-04, NOT a defect fix: blocked-shots unders priced longer than
+  +100 are neither listed nor staked (the 72-hour upgrade, under Cooper's
+  standing authorization of 2026-11-29).** The review read card-feed's
+  forward ledger through settled 2026-12-02 (`run_weekly_review.py`, 207,141
+  wagers scored on the self-learned edge; 6% prop / 3.5% team bar, -160 to
+  +600, one wager at the best frozen price, 1u, split at 2026-11-03).
+  `blocked_shots` unders were flagged losing in both halves for the fourth
+  review, -8.4u over 118 (-7.2% [-23.8%, +8.8%]); the plus-money ones
+  carried it, **-12.1u over 45 in 31 games, -26.9% [-53.0%, -0.0%]**, -7.1u
+  over 31 then -5.0u over 14, while +100 and shorter made +3.7u over 73
+  (+5.0% [-15.6%, +24.9%]). `LEAN_MAX_PRICE[("blocked_shots", "under")] =
+  100`, with its reason, and the site's prop-leans record applies the same
+  cap (`web/prop_leans.MAX_PRICE`). Read and left alone: saves overs still
+  lead the losses (-31.6u over 182) but all of it is past the +110 cap set
+  on 11-24 (+110 and shorter +1.8u over 51); goals overs past +150 (already
+  off the leans) -20.4u over 137; the layer scorecard's "last-five team
+  form, props" costs -106.8u in population B in both halves but adds +23.9u
+  to the staked bets, so its rule keeps it. Best bets this season +26.5u
+  over 354 at 1u (+12.5u at the card's stakes), +4.1u over 5 since 11-27.
+  Site records (Publish Site run 47222228073): picks +10.96u, leans +2.38u,
+  totals -26.88u, straight up +0.97u, Due List +23.41u. Chosen on the weeks
+  it is scored on, the interval only touches zero: no demonstrated edge.
+  The snapshot is frozen before `build_card`, so the forward ledger,
+  population B and the 2027-04-25 test are unchanged; the model, edge bars,
+  market list and stakes are unchanged.
+  `tests/test_long_blocked_shots_unders_are_off_the_card.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

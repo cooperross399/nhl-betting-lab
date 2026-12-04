@@ -193,7 +193,8 @@ def ledger_outcomes(text: str) -> dict[tuple, set[str]]:
 #: etc all updated on the website with correct profits").
 EXCLUDED_SIDES = (("points", "under"), ("assists", "under"))
 MAX_PRICE: dict[tuple[str, str], float] = {
-    ("points", "over"): 200.0, ("goalie_saves", "over"): 110.0, ("goals", "over"): 150.0}
+    ("points", "over"): 200.0, ("goalie_saves", "over"): 110.0, ("goals", "over"): 150.0,
+    ("blocked_shots", "under"): 100.0}
 
 
 def meets_lean_rules(row: dict) -> bool:
