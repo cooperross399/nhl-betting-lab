@@ -31,8 +31,8 @@
       },
       {
         "book": "Sports Interaction",
-        "date": "2026-11-30",
-        "source": "canadasportsbetting.ca, Hart Trophy odds (page updated November 30, 2026; table note 'last updated on Nov 30, 2026'; odds courtesy of Sports Interaction; the intro text gives McDavid -425, Kaprizov +850, Draisaitl +1800, Kucherov +2000 and Jack Hughes +2500, table used; Nathan MacKinnon is not in the table)",
+        "date": "2026-12-04",
+        "source": "canadasportsbetting.ca, Hart Trophy odds (page updated December 4, 2026; table note 'last updated on Dec 04, 2026'; odds courtesy of Sports Interaction; table used)",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/mvp/",
         "lines": [
           {"name": "Connor McDavid", "team": "EDM", "american": -475},
@@ -514,8 +514,8 @@
       },
       {
         "book": "Sports Interaction",
-        "date": "2026-11-30",
-        "source": "canadasportsbetting.ca, Calder Trophy odds (page updated November 30, 2026; table note 'last updated on Nov 30, 2026', body 'Odds as of Nov 26' with Fowler -160 and Hutson +450; odds courtesy of Sports Interaction; table used)",
+        "date": "2026-12-03",
+        "source": "canadasportsbetting.ca, Calder Trophy odds (page updated December 3, 2026; table note 'last updated on Dec 04, 2026', body 'Odds as of Dec 3' with Fowler -160, Hutson +450 and McKenna +800; odds courtesy of Sports Interaction; page's updated date used; table used)",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/rookie-of-the-year.html",
         "lines": [
           {"name": "Jacob Fowler", "team": "MTL", "american": -155},
