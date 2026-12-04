@@ -1,9 +1,9 @@
-Selections are unchanged since the previous card; this comment is here because Cooper's Due List changed.
+Selections are unchanged since the previous card; this comment was posted on request, and the run was clean.
 
 # NHL gameday card
 
-- Generated: 2026-12-04T13:48:31+00:00
-- 0 best bet(s), 3 lean(s), 1955 pass(es) across 4 game(s); 0 unit(s) staked.
+- Generated: 2026-12-04T14:16:18+00:00
+- 0 best bet(s), 3 lean(s), 1958 pass(es) across 4 game(s); 0 unit(s) staked.
 - Included markets: **assists, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -15,9 +15,9 @@ _No best bets._
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | `shots_on_goal` | Jack Quinn under 2.5 | 54.6% | +8.7% | +118 | +106 | FanDuel |
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `moneyline` | away | 45.5% | +6.3% | +155 | +153 | Circa Sports |
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `puck_line` | away +1.5 | 66.7% | +5.9% | -155 | -160 | BetMGM |
+| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | `shots_on_goal` | Jack Quinn under 2.5 | 54.5% | +8.7% | +118 | +107 | FanDuel |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `moneyline` | away | 45.7% | +6.5% | +155 | +153 | Bally Bet |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `puck_line` | away +1.5 | 66.3% | +5.6% | -155 | -160 | BetMGM |
 
 Leans are recorded and not staked.
 
@@ -27,12 +27,13 @@ Leans are recorded and not staked.
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `puck_line` | away +2.5 | 79.2% | +5.5% | -280 | Caesars |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `regulation_3_way` | away | 35.9% | +6.0% | +235 | Bally Bet |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `puck_line` | away +2.5 | 79.0% | +5.3% | -280 | Caesars |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `shots_on_goal` | Philip Broberg under 1.5 | 48.8% | +5.3% | +130 | Fanatics |
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `regulation_3_way` | away | 35.4% | +5.1% | +230 | Bally Bet |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `points` | Sam Rinzel under 0.5 | 59.5% | +5.0% | -120 | Courtside |
-| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `assists` | Sam Rinzel under 0.5 | 65.7% | +4.9% | -155 | Courtside |
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `shots_on_goal` | Matthew Schaefer under 2.5 | 48.3% | +4.8% | +130 | Hard Rock Bet |
+| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `assists` | Sam Rinzel under 0.5 | 65.6% | +4.8% | -155 | Courtside |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `shots_on_goal` | Matthew Schaefer under 2.5 | 48.2% | +4.8% | +130 | Hard Rock Bet |
+| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `shots_on_goal` | Frank Nazar under 2.5 | 68.8% | +4.7% | -178 | FanDuel |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `team_total` | away_under 2.5 | 62.3% | +4.5% | -137 | Caesars |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `shots_on_goal` | Frank Nazar under 1.5 | 46.1% | +4.5% | +140 | Courtside |
 | Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | `team_total` | away_under 3.5 | 72.2% | +4.4% | -210 | Courtside |
@@ -40,20 +41,19 @@ Leans are recorded and not staked.
 | Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | `shots_on_goal` | Mattias Samuelsson under 1.5 | 59.9% | +4.3% | -125 | Hard Rock Bet |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `assists` | Jake Neighbours under 0.5 | 57.8% | +4.3% | -115 | Courtside |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `shots_on_goal` | Sam Rinzel under 1.5 | 47.8% | +4.3% | +130 | BetMGM |
-| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `shots_on_goal` | Frank Nazar under 2.5 | 69.2% | +4.3% | -185 | BetMGM |
-| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | `team_total` | away_under 2.5 | 50.8% | +4.2% | +115 | Courtside |
+| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | `team_total` | away_under 2.5 | 50.7% | +4.2% | +115 | Courtside |
 | Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | `shots_on_goal` | Beckett Sennecke under 2.5 | 55.1% | +3.9% | -105 | BetMGM |
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `shots_on_goal` | Luca Cagnoni under 1.5 | 63.8% | +3.8% | -150 | Bally Bet |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `assists` | Philip Broberg under 0.5 | 61.6% | +3.8% | -137 | Caesars |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `shots_on_goal` | Luca Cagnoni under 1.5 | 64.1% | +3.7% | -152 | Bally Bet |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `goals` | Tyler Bertuzzi over 0.5 | 27.2% | +3.7% | +325 | Hard Rock Bet |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `team_total` | away_under 1.5 | 36.5% | +3.7% | +205 | FanDuel |
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `points` | Ben Hutton over 0.5 | 32.7% | +3.7% | +245 | Bally Bet |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `shots_on_goal` | Cam Fowler under 1.5 | 67.6% | +3.7% | -177 | Bally Bet |
-| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | `shots_on_goal` | Josh Doan under 1.5 | 47.3% | +3.7% | +129 | Caesars |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | `points` | Ben Hutton over 0.5 | 32.7% | +3.7% | +245 | Bally Bet |
 | Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | `team_total` | away_under 3 | 65.2% | +3.6% | -160 | BetMGM |
 | Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | `team_total` | away_under 3 | 77.6% | +3.6% | -285 | BetMGM |
+| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | `points` | Jackson LaCombe under 0.5 | 45.4% | +3.4% | +138 | Caesars |
 
-_1930 further passes not listed._
+_1933 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -63,10 +63,10 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | **New York Islanders** | 54.5% | -120 | -170 | theScore Bet | price is 8.5 pts short |
-| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | **St Louis Blues** | 71.4% | -249 | -252 | Circa Sports | price is 0.2 pts short |
-| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | **Buffalo Sabres** | 65.2% | -188 | -195 | theScore Bet | price is 0.9 pts short |
-| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | **Anaheim Ducks** | 64.3% | -180 | -185 | BetOnline.ag | price is 0.7 pts short |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | **New York Islanders** | 54.4% | -119 | -170 | Hard Rock Bet | price is 8.6 pts short |
+| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | **St Louis Blues** | 71.2% | -248 | -267 | Circa Sports | price is 1.5 pts short |
+| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | **Buffalo Sabres** | 65.6% | -190 | -195 | theScore Bet | price is 0.5 pts short |
+| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | **Anaheim Ducks** | 63.9% | -177 | -185 | BetOnline.ag | price is 1.0 pts short |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -109,9 +109,9 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 
 | Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached | Bars (tier / surprise) | Rarity | Line tonight | Goalie faced | Shots in drought | Model | Band record | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|
-| Bo Horvat | NYI | SJS | Dec 4, 7:00 PM ET | goals | over 0.5 | 31 | 9 | 8 (tier) | tier 8 / surprise - | 1 in 62 for him | F1, PP1 | Yaroslav Askarov, -1% goals vs expected | shots down: 2.2 a game vs 3.2 usual | model 41% (+1.2 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +150 | BetMGM | 1u |  |
+| Bo Horvat | NYI | SJS | Dec 4, 7:00 PM ET | goals | over 0.5 | 31 | 9 | 8 (tier) | tier 8 / surprise - | 1 in 62 for him | F1, PP1 | Yaroslav Askarov, -1% goals vs expected | shots down: 2.2 a game vs 3.2 usual | model 41% (+1.3 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +150 | BetMGM | 1u |  |
 | Tage Thompson | BUF | VAN | Dec 4, 9:00 PM ET | goals | over 0.5 | 40 | 4 | 4 (tier) | tier 4 / surprise - | 1 in 10 for him | F1, PP1 | Leevi Merilainen, +3% goals vs expected | shots down: 1.8 a game vs 3.4 usual | model 46% (+2.3 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +130 | Bally Bet | 1u |  |
-| Macklin Celebrini | SJS | NYI | Dec 4, 7:00 PM ET | hat trick | over 2.5 | 45 | 91 | 50 (tier) | tier 50 / surprise - | 1 in 9 for him | F1, PP1 | backup Semyon Varlamov (Confirmed), -2% goals vs expected | - | model 1% (-1.1 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5000 | DraftKings | 0.2u | lost in testing (band interval below zero) |
+| Macklin Celebrini | SJS | NYI | Dec 4, 7:00 PM ET | hat trick | over 2.5 | 45 | 91 | 50 (tier) | tier 50 / surprise - | 1 in 9 for him | F1, PP1 | backup Semyon Varlamov (Confirmed), -2% goals vs expected | - | model 1% (-1.1 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5000 | Bovada | 0.2u | lost in testing (band interval below zero) |
 
 A list, not bets: no units, no stakes, and none of it is in the best bets above. "Tracked at" is the notional size the site's Due List record counts it at (1u, less at +200 and longer); "lost in testing" marks a band whose backtest interval sits below zero.
 
@@ -135,19 +135,19 @@ One player from every game, points over 0.5 (a goal or an assist): in each game 
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Chance | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|
-| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | New York Islanders 55% | **Brayden Schenn** | likeliest scorer | 54.6% | 52.8% | -140 | BetMGM |
-| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | St Louis Blues 71% | **Jake Neighbours** | likeliest scorer | 53.9% | 55.2% | -160 | Hard Rock Bet |
-| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | Buffalo Sabres 65% | **Brock Boeser** | likeliest scorer | 57.6% | 54.8% | -150 | BetMGM |
-| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | Anaheim Ducks 64% | **Jackson LaCombe** | likeliest scorer | 45.1% | 51.2% | -145 | BetMGM |
+| San Jose Sharks @ New York Islanders | Dec 4, 7:10 PM ET | New York Islanders 54% | **Brayden Schenn** | likeliest scorer | 54.6% | 54.1% | -140 | BetMGM |
+| Chicago Blackhawks @ St Louis Blues | Dec 4, 8:10 PM ET | St Louis Blues 71% | **Jake Neighbours** | likeliest scorer | 53.9% | 56.6% | -160 | Hard Rock Bet |
+| Buffalo Sabres @ Vancouver Canucks | Dec 4, 9:10 PM ET | Buffalo Sabres 66% | **Brock Boeser** | likeliest scorer | 57.6% | 56.3% | -150 | BetMGM |
+| Seattle Kraken @ Anaheim Ducks | Dec 4, 10:10 PM ET | Anaheim Ducks 64% | **Jackson LaCombe** | likeliest scorer | 45.1% | 52.4% | -145 | BetMGM |
 
-**4 legs. Combined +684; chance 8.18% (about 1 in 12). Tracked at 0.4u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**4 legs. Combined +684; chance 9.05% (about 1 in 11). Tracked at 0.4u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
 
-**Learning.** Chances recalibrated on 10,258 settled points-over-0.5 opinions (model weight 0.27, price weight 0.89): where the two disagree, the learned chance leans the way results have gone.
-Record so far: parlays 0-6, legs 23-17 (57% against 65% expected).
-- Due List: 5 of 9 hit against 5.9 the recalibrated chances expected; scaled x0.96.
+**Learning.** Chances recalibrated on 10,544 settled points-over-0.5 opinions (model weight 0.28, price weight 0.88): where the two disagree, the learned chance leans the way results have gone.
+Record so far: parlays 0-7, legs 29-22 (57% against 62% expected).
+- Due List: 7 of 14 hit against 8.8 the recalibrated chances expected; scaled x0.92.
 - Hot List: 2 of 4 hit against 2.1 the recalibrated chances expected; scaled x0.99.
-- Likeliest scorer: 16 of 27 hit against 19.2 the recalibrated chances expected; scaled x0.91.
+- Likeliest scorer: 20 of 33 hit against 22.7 the recalibrated chances expected; scaled x0.93.
 
 A list, not a bet on the card: no units on the card, nothing frozen into the forward ledger. No measurement shows a long parlay of short prices makes money.
 
@@ -191,7 +191,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-03T20:32: `assists` x1.5 (beats the close, +0.90% over 1,247); `blocked_shots` x1 (too few to judge, +0.80% over 158); `goalie_saves` x1.5 (beats the close, +5.27% over 519); `goals` x1.5 (beats the close, +2.72% over 371); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.46% over 118); `points` x1.5 (beats the close, +2.50% over 2,315); `puck_line` x1.5 (beats the close, +0.87% over 434); `regulation_3_way` x0.5 (no demonstrated CLV, +0.40% over 279); `shots_on_goal` x1.5 (beats the close, +3.24% over 3,715); `team_total` x1.5 (beats the close, +0.79% over 796); `total_goals` x1.5 (beats the close, +0.88% over 691). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-04T13:52: `assists` x1.5 (beats the close, +0.89% over 1,291); `blocked_shots` x1 (too few to judge, +0.79% over 171); `goalie_saves` x1.5 (beats the close, +5.22% over 530); `goals` x1.5 (beats the close, +2.67% over 380); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.46% over 120); `points` x1.5 (beats the close, +2.45% over 2,384); `puck_line` x1.5 (beats the close, +0.86% over 444); `regulation_3_way` x0.5 (no demonstrated CLV, +0.41% over 287); `shots_on_goal` x1.5 (beats the close, +3.28% over 3,813); `team_total` x1.5 (beats the close, +0.70% over 824); `total_goals` x1.5 (beats the close, +0.77% over 721). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -202,6 +202,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/47259369440
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/47346701267
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
