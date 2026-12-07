@@ -42,7 +42,8 @@
     {"name": "Filip Chytil", "team": "VAN", "pos": "C", "born": "1999-09-05", "return": "2026-12-26", "note": "upper body; IR, CBS at least Dec 26 (Dec 3)"},
     {"name": "Anthony Duclair", "team": "NYI", "pos": "L", "born": "1995-08-26", "return": "2026-12-30", "note": "lower body; IR, CBS at least Dec 30 (Nov 29)"},
     {"name": "Philipp Grubauer", "team": "SEA", "pos": "G", "return": "2026-12-20", "note": "upper body; IR, CBS at least Dec 20 (Dec 6)"},
-    {"name": "Dan Vladar", "team": "PHI", "pos": "G", "return": "2026-12-14", "note": "lower body; IR, CBS at least Dec 14 (Dec 5); last played Dec 1"}
+    {"name": "Dan Vladar", "team": "PHI", "pos": "G", "return": "2026-12-14", "note": "lower body; IR, CBS at least Dec 14 (Dec 5); last played Dec 1"},
+    {"name": "Mackenzie Blackwood", "team": "COL", "pos": "G", "return": "2026-12-14", "note": "lower body; Daily Faceoff lists him out with no return date, reported out about a week (Dec 7); without a date the sim gave him no starts all season"}
   ],
   "prospects": [
     {"name": "Gavin McKenna", "toi": 16.5},
@@ -72,7 +73,7 @@
     "EDM": {"Tristan Jarry": 0.6, "Frederik Andersen": 0.25, "Devon Levi": 0.15},
     "FLA": {"Jacob Markstrom": 0.58, "Akira Schmid": 0.42},
     "LAK": {"Darcy Kuemper": 0.52, "Anton Forsberg": 0.48},
-    "MIN": {"Jesper Wallstedt": 0.55, "Filip Gustavsson": 0.33, "Calvin Pickard": 0.12},
+    "MIN": {"Jesper Wallstedt": 0.55, "Filip Gustavsson": 0.45},
     "MTL": {"Jakub Dobes": 0.7, "Jacob Fowler": 0.3},
     "NJD": {"Connor Hellebuyck": 0.6, "Jake Allen": 0.4},
     "NSH": {"Juuse Saros": 0.65, "Justus Annunen": 0.35},
@@ -89,7 +90,7 @@
     "UTA": {"Karel Vejmelka": 0.7, "Sebastian Cossa": 0.3},
     "VAN": {"Kevin Lankinen": 0.45, "Thatcher Demko": 0.3, "Leevi Meriläinen": 0.25},
     "VGK": {"Adin Hill": 0.55, "Carter Hart": 0.45},
-    "WPG": {"Stuart Skinner": 0.72, "Clay Stevenson": 0.2, "Nico Daws": 0.08},
+    "WPG": {"Stuart Skinner": 0.72, "Nico Daws": 0.28},
     "WSH": {"Logan Thompson": 0.66, "Charlie Lindgren": 0.34}
   }
 }
