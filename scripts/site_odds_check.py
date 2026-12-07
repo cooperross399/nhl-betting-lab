@@ -19,6 +19,13 @@ Two checks, each an exit code a workflow step reads:
         to face off carries a moneyline; 1 when it is not (each missing game
         is named); 2 when the board could not be read.
 
+    python scripts/site_odds_check.py fresh --url https://nhl.maverickhightower.com/data/board.json --max-minutes 30
+        (Cooper, 2026-12-07: "live up-to-date lines on each game preview")
+        0 when no game on today's board is still to face off, or the newest
+        live lines on the board are under --max-minutes old; 1 when they are
+        older, or missing, while a game is still to face off; 2 when the
+        board could not be read.
+
 It reads; it fetches no odds, spends no credit and places no bet.
 """
 
@@ -86,6 +93,33 @@ def missing_odds(board: dict, now: datetime) -> list[str]:
     return problems
 
 
+def stale_lines(board: dict, now: datetime, max_minutes: float) -> list[str]:
+    """Why the board's live lines need a refresh; empty when they do not."""
+    today = league_day(now).isoformat()
+    if board.get("boardDate") != today:
+        return [f"the board is for {board.get('boardDate')!r}, not {today}"]
+    waiting = []
+    newest = None
+    for game in board.get("games") or []:
+        if int(game.get("gameType") or 0) != 2:
+            continue
+        start = _instant(game.get("startUtc"))
+        if start is None or start <= now:
+            continue
+        waiting.append(game)
+        stamp = _instant((game.get("liveLines") or {}).get("updatedAt"))
+        if stamp is not None and (newest is None or stamp > newest):
+            newest = stamp
+    if not waiting:
+        return []
+    if newest is None:
+        return [f"{len(waiting)} game(s) still to face off and no live lines on the board"]
+    age = (now - newest).total_seconds() / 60
+    if age >= max_minutes:
+        return [f"the newest live lines are {age:.0f} minutes old ({len(waiting)} game(s) still to face off)"]
+    return []
+
+
 def read_board(url: str) -> dict:
     request = urllib.request.Request(
         f"{url}{'&' if '?' in url else '?'}t={int(datetime.now(timezone.utc).timestamp())}",
@@ -102,6 +136,9 @@ def main(argv: list[str] | None = None) -> int:
     staged.add_argument("--staging", type=Path, default=Path("data/staging"))
     live = sub.add_parser("live")
     live.add_argument("--url", required=True)
+    fresh = sub.add_parser("fresh")
+    fresh.add_argument("--url", required=True)
+    fresh.add_argument("--max-minutes", type=float, default=30.0)
     args = parser.parse_args(argv)
     now = datetime.now(timezone.utc)
 
@@ -115,6 +152,13 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:  # noqa: BLE001 - any failure is "could not read"
         print(f"::warning::The live board could not be read: {exc}")
         return 2
+    if args.mode == "fresh":
+        stale = stale_lines(board, now, args.max_minutes)
+        for line in stale:
+            print(f"Stale: {line}")
+        if not stale:
+            print("The live lines are fresh, or no game is still to face off.")
+        return 1 if stale else 0
     problems = missing_odds(board, now)
     if problems:
         for line in problems:

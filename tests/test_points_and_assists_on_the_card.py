@@ -75,8 +75,9 @@ def test_the_reason_reads_the_price() -> None:
     assert lean_excluded_reason("goals", "over", 900) is None
 
 
-def test_the_team_lineup_layer_is_off() -> None:
-    """The one layer Layer Scoring cut on the settled live picks (2026-11-09)."""
+def test_the_team_lineup_layer_is_back_on() -> None:
+    """Cut on 2026-11-09 by Layer Scoring; back on at Cooper's word on
+    2026-12-07, so missing players move the team picks."""
     from nhl_betting_lab import lineups
 
-    assert lineups.TEAM_LINEUP_LAYER_ON is False
+    assert lineups.TEAM_LINEUP_LAYER_ON is True

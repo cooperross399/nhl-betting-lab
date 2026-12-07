@@ -504,6 +504,15 @@ def _reported_out(out_path: Path | None, day: str) -> dict[str, str]:
     return hurt
 
 
+def reported_out_aliases(day: str, out_path: Path | None = OUT_PATH) -> dict[str, str]:
+    """{alias: reason} for every player `out_path` reports out on `day`.
+
+    The card reads it for the team lineup layer as well as the parlay
+    (2026-12-07), so one list covers both.
+    """
+    return _reported_out(out_path, day)
+
+
 def tonight_availability(processed_dir: Path | None, day: str, *,
                          out_path: Path | None = OUT_PATH) -> Availability | None:
     """`Availability` from tonight's line capture and `out_path`; None when
