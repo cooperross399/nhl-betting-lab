@@ -35,7 +35,8 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
     const k = key(u); const f = name(k, ct.includes("png") ? ".png" : ct.includes("csv") ? ".csv" : ".json");
     fs.writeFileSync(path.join(dir, f), body); files[k] = f;
   })().catch(() => {})));
-  await p.goto("https://the-lineup.cooperross399.workers.dev/", { waitUntil: "networkidle", timeout: 120000 });
+  // The app moved to /app on 2026-12-04; "/" is now the signed-out front page (the-lineup worker/src/landing.js).
+  await p.goto("https://the-lineup.cooperross399.workers.dev/app", { waitUntil: "networkidle", timeout: 120000 });
   await p.waitForTimeout(10000);
   for (const t of ["Players", "Lineups", "Results", "Bankroll", "Settings", "Golf", "NHL", "Tonight"]) {
     try { await p.getByRole("button", { name: t, exact: true }).first().click({ timeout: 3000 }); }
