@@ -45,6 +45,8 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
   await p.waitForTimeout(5000);
   await Promise.all(pending);
   const finalUrl = p.url(), title = await p.title().catch(() => "");
+  const bodyText = await p.evaluate(() => (document.body ? document.body.innerText : "").replace(/\s+/g, " ").slice(0, 600)).catch(() => "");
+  const workers = p.context().serviceWorkers().length;
   await b.close();
 
   // Every NHL logo, so any team on any night has one.
@@ -58,6 +60,7 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
   if (Object.keys(files).filter((k) => /workers\.dev/.test(k)).length < 5) {
     console.error("Too little data recorded; not publishing.");
     console.error(`page: ${finalUrl} title: ${JSON.stringify(title)}`);
+    console.error(`service workers: ${workers} page text: ${JSON.stringify(bodyText)}`);
     console.error("responses by host: " + JSON.stringify(seen));
     console.error("recorded: " + JSON.stringify(Object.keys(files)));
     for (const e of errors.slice(0, 30)) console.error(e);
