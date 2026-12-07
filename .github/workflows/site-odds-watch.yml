@@ -16,6 +16,13 @@ name: Site Odds Watch
 # nothing and asks today's bulk team markets (about 6 credits). Outside those
 # hours, or when the board is fine, it does nothing. It reads no secret,
 # fetches no odds itself and places no bet.
+#
+# Live lines (Cooper, 2026-12-07: "live up-to-date lines on each game
+# preview for the website"). From noon to midnight New York it reads the
+# live board (site_odds_check.py fresh) and, while a game is still to face
+# off and the board's newest lines are 30 minutes old or more, starts
+# Publish Site the same way. That is about two rebuilds an hour until the
+# last puck drop, about 6 credits each: roughly 120 credits a game day.
 on:
   schedule:
     - cron: "5,35 * * * *"
@@ -48,13 +55,17 @@ jobs:
         run: |
           set -u
           hour=$(TZ=America/New_York date +%-H)
-          if [ "$hour" -lt 3 ] || [ "$hour" -ge 12 ]; then
-            echo "It is ${hour}:00 in New York; the watch runs from 3 AM to noon."
+          if [ "$hour" -lt 3 ]; then
+            echo "It is ${hour}:00 in New York; the watch runs from 3 AM to midnight."
             exit 0
           fi
           host=$(tr -d '[:space:]' < web/CNAME)
           set +e
-          python scripts/site_odds_check.py live --url "https://${host}/data/board.json"
+          if [ "$hour" -lt 12 ]; then
+            python scripts/site_odds_check.py live --url "https://${host}/data/board.json"
+          else
+            python scripts/site_odds_check.py fresh --url "https://${host}/data/board.json" --max-minutes 30
+          fi
           code=$?
           set -e
           if [ "$code" -eq 0 ]; then
@@ -69,4 +80,8 @@ jobs:
             exit 0
           fi
           gh api -X POST "repos/${REPO}/actions/workflows/publish-site.yml/dispatches" -f ref=main
-          echo "::warning::Today's odds were not on the site (exit $code); Publish Site was started to fetch them and rebuild the board."
+          if [ "$hour" -lt 12 ]; then
+            echo "::warning::Today's odds were not on the site (exit $code); Publish Site was started to fetch them and rebuild the board."
+          else
+            echo "The game pages' live lines were due a refresh; Publish Site was started to fetch them (about 6 credits)."
+          fi

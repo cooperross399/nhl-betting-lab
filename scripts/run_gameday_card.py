@@ -82,7 +82,8 @@ from nhl_betting_lab.dfs_hits_lines import build_hits_lines, load_lines as load_
 from nhl_betting_lab.dfs_hits_lines import pricing_frame as hits_pricing_frame
 from nhl_betting_lab.stat_sides import build_stat_sides
 from nhl_betting_lab.points_parlay import (
-    build_points_parlay, learn as learn_parlay, parlay_featured, record_legs, tonight_availability,
+    build_points_parlay, learn as learn_parlay, parlay_featured, record_legs, reported_out_aliases,
+    tonight_availability,
 )
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.price_movement import apply_movement, movement, opening_snapshot
@@ -695,6 +696,11 @@ def main(argv: list[str] | None = None) -> int:
             lineups = tonight_lineups(
                 processed, moment.astimezone(LEAGUE_TIMEZONE).date().isoformat(), logs,
                 birth_dates=current_birth_dates(raw_dir=raw),
+                # Players Cooper reports out tonight (2026-12-07) leave the
+                # posted lines, so they count in the team layer too.
+                reported_out=set(reported_out_aliases(
+                    moment.astimezone(LEAGUE_TIMEZONE).date().isoformat()
+                )),
             )
             print(f"Lineups: {lineups.describe()}.")
             props_model.game_factors = crews
@@ -795,8 +801,8 @@ def main(argv: list[str] | None = None) -> int:
             # Tonight's dressed skaters against the club's usual eighteen,
             # on each skater's offensive rating (`lineups`, 2026-10-25): a
             # missing star takes attack off, one back puts it on.
-            # Off since 2026-11-09 (`lineups.TEAM_LINEUP_LAYER_ON`): the one
-            # layer the settled live picks cut. The factors are still printed.
+            # Off from 2026-11-09 to 2026-12-07 (`lineups.TEAM_LINEUP_LAYER_ON`);
+            # back on at Cooper's word. When off, the factors are still printed.
             if not TEAM_LINEUP_LAYER_ON:
                 for club, factor in sorted(lineups.attack_factors.items()):
                     if factor != 1.0:

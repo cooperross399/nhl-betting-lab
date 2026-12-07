@@ -309,6 +309,21 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
         </div>
       </section>
 
+      <sc-if value="{{ hasLive }}" hint-placeholder-val="{{ true }}">
+      <section aria-labelledby="ll-h" style="padding:28px 0 26px;border-bottom:1px solid var(--ink);">
+        <h2 id="ll-h" style="margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.01em;">Live lines</h2>
+        <p style="margin:8px 0 0;font-size:13px;color:var(--mute);">{{ liveNote }}</p>
+        <div style="margin-top:12px;border-top:2px solid var(--ink);max-width:560px;">
+          <sc-for list="{{ liveRows }}" as="r" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:9px 0;border-top:1px solid var(--rule-2);align-items:baseline;">
+              <span style="font-size:15px;font-weight:500;">{{ r.label }}</span>
+              <span style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;">{{ r.quote }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      </sc-if>
+
       <sc-if value="{{ priced }}" hint-placeholder-val="{{ true }}">
       <section aria-labelledby="mk-h" style="padding:28px 0 26px;border-bottom:1px solid var(--ink);">
         <h2 id="mk-h" style="margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.01em;">The odds</h2>
@@ -429,8 +444,13 @@ class Component extends DCLogic {
     this.onMq = () => this.setState({ wide: this.mq.matches });
     this.mq.addEventListener("change", this.onMq); this.onMq();
     this.load();
+    // Live lines: re-read tonight's board every two minutes (never an archived one).
+    this.tick = setInterval(async () => {
+      if (this.state.dateParam || this.state.archived || this.state.isSample || document.hidden) return;
+      try { const r = await fetch("./data/board.json", { cache: "no-store" }); if (r.ok) { const fresh = await r.json(); if (fresh && fresh.games) this.setState({ data: fresh }); } } catch (_) { /* keep the last board */ }
+    }, 120000);
   }
-  componentWillUnmount() { if (this.mq) this.mq.removeEventListener("change", this.onMq); }
+  componentWillUnmount() { if (this.mq) this.mq.removeEventListener("change", this.onMq); if (this.tick) clearInterval(this.tick); }
   componentDidUpdate() { this.load(); }
   renderVals() {
     // mh-guard (2026-11-26): one bad field in a feed must not blank the page. Keep the last good view;
@@ -654,7 +674,23 @@ class Component extends DCLogic {
       after = { pending: true, done: false, note: started ? "In progress or awaiting the final. The score and the pick's grade land here the morning after, with the Results page." : `Puck drop ${F.fmtTime(g.startUtc)}. The final score and whether the pick won land here the morning after, with the Results page.` };
     }
 
+    // Live lines (Cooper, 2026-12-07): the best price and book for each side right now, refreshed through the day.
+    const LL = g.liveLines || null;
+    const quote = (q) => (q && num(q.price) ? `${odds(q.price)}${q.book ? ` · ${q.book}` : ""}` : "—");
+    const liveRows = [];
+    if (LL && !arc) {
+      const mlL = LL.moneyline || {};
+      liveRows.push({ label: `${a.abbr} to win`, quote: quote(mlL.away) }, { label: `${h.abbr} to win`, quote: quote(mlL.home) });
+      const plL = LL.puckLine || {};
+      for (const [side, ab] of [["away", a.abbr], ["home", h.abbr]]) if (plL[side]) liveRows.push({ label: `${ab} ${F.fmtLine(plL[side].line)}`, quote: quote(plL[side]) });
+      if (LL.total && num(LL.total.line)) liveRows.push({ label: `Over ${LL.total.line}`, quote: quote(LL.total.over) }, { label: `Under ${LL.total.line}`, quote: quote(LL.total.under) });
+    }
+    const agoMin = LL && LL.updatedAt ? Math.max(0, Math.round((Date.now() - Date.parse(LL.updatedAt)) / 60000)) : null;
+    const begunLive = Date.parse(g.startUtc) <= Date.now() || !!g.final;
+    const liveNote = agoMin == null ? "" : begunLive ? `Last lines before puck drop, updated ${agoMin < 90 ? `${agoMin} min` : `${Math.round(agoMin / 60)} hr`} ago.` : `Updated ${agoMin < 1 ? "just now" : agoMin < 90 ? `${agoMin} min ago` : `${Math.round(agoMin / 60)} hr ago`}. Refreshes through the day until puck drop.`;
+
     return { ...base, builtLine, ready: true, missing: false,
+      hasLive: liveRows.length > 0, liveRows, liveNote,
       kicker: `${F.fmtDayLong(g.startUtc)} · ${g.gameType === 1 ? "Exhibition" : g.gameType === 3 ? "Playoffs" : "Regular season"}`,
       sides, time: F.fmtTime(g.startUtc), tz: F.tzName(), venueLine: [g.venue, g.city].filter(Boolean).join(" · ") || "Venue TBA", tvLine: g.tv ? `TV ${g.tv}` : "",
       unpriced: !priced, priced, hasWin, headline, scoreLine, why, hasWhy: why.length > 0, winTop: priced ? "0" : "18px", awayWin: pct1(aw), homeWin: pct1(hw), awayPct: `${(aw * 100).toFixed(1)}%`, awayColor: aColor, homeColor: hColor, awayAbbr: a.abbr, homeAbbr: h.abbr,

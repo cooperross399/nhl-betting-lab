@@ -377,6 +377,67 @@ def earliest_capture(processed: Path, day: date) -> list[dict]:
     return [r for moment, r in stamped if moment == first[key(r)]]
 
 
+def live_lines(featured: list[dict], home: str, away: str) -> dict | None:
+    """The game's live lines for its preview page (Cooper, 2026-12-07: "live
+    up-to-date lines on each game preview").
+
+    The best price and the book offering it for each side of the moneyline,
+    the main puck line and the main total, from this build's staged featured
+    (bulk) prices alone, so a ladder rung is never shown as the line, with
+    `updatedAt` the newest `fetched_at` among them. The card's
+    best price and book, as the board already publishes for its picks: no
+    line history, no other book's price, no capture. None when nothing is
+    staged for the game.
+    """
+    mine = [r for r in featured if r.get("home_team") == home and r.get("away_team") == away]
+    if not mine:
+        return None
+
+    def best(market: str, selection: str, line: float | None = None) -> dict | None:
+        top = None
+        for r in mine:
+            if r.get("market") != market or str(r.get("selection", "")).lower() != selection:
+                continue
+            if line is not None:
+                try:
+                    if abs(float(r.get("line") or 0) - line) > 1e-6:
+                        continue
+                except ValueError:
+                    continue
+            try:
+                price = float(r["american_odds"])
+            except (KeyError, ValueError, TypeError):
+                continue
+            if top is None or price > top[0]:
+                top = (price, str(r.get("book") or "").strip() or None)
+        return {"price": int(top[0]), "book": top[1]} if top else None
+
+    stamps = [m for m in (_moment(r.get("fetched_at")) for r in mine) if m is not None]
+    out: dict = {
+        "updatedAt": max(stamps).astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z") if stamps else None,
+        "moneyline": {"home": best("moneyline", "home"), "away": best("moneyline", "away")},
+    }
+    pl = {}
+    for side in ("home", "away"):
+        lines = [r.get("line") for r in mine if r.get("market") == "puck_line" and str(r.get("selection", "")).lower() == side]
+        try:
+            common = max(set(lines), key=lines.count) if lines else None
+            line = float(common) if common not in (None, "") else None
+        except ValueError:
+            line = None
+        quote = best("puck_line", side, line) if line is not None else None
+        if quote:
+            pl[side] = {**quote, "line": line}
+    if pl:
+        out["puckLine"] = pl
+    total = headline_line(mine, home, away, "total_goals")
+    if total is not None:
+        out["total"] = {"line": total, "over": best("total_goals", "over", total), "under": best("total_goals", "under", total)}
+    if not any(v for v in out["moneyline"].values()) and "puckLine" not in out and "total" not in out:
+        return None
+    return out
+
+
 def best_price(rows: list[dict], home: str, away: str, market: str, selection: str, line: float | None = None) -> float | None:
     best = None
     for r in rows:
@@ -1076,6 +1137,9 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
                 # publish was the current price under another name: a line
                 # that never moved because it was only ever read once.
                 row["moneyline"] = {"open": opn, "current": cur, "fair": {"home": to_american(ml["home"]), "away": to_american(ml["away"])}}
+                live = live_lines(featured, provider_home, provider_away)
+                if live:
+                    row["liveLines"] = live
                 fav_home = ml["home"] >= ml["away"]
                 pl = m.puck_line_probabilities(home_key, away_key, line=1.5, **rest)
                 row["puckLine"] = {

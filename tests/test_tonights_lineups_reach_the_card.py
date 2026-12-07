@@ -148,3 +148,18 @@ def test_aging_moves_a_young_skaters_past_seasons_up_and_an_old_ones_down() -> N
     young, old = "skater 1", "skater 2"
     assert aged[young] > plain[young]
     assert aged[old] < plain[old]
+
+
+def test_a_player_reported_out_leaves_the_posted_lines(tmp_path) -> None:
+    """Cooper, 2026-12-07: a player he reports out counts as missing in the
+    club's attack even while Daily Faceoff still lists him."""
+    logs = _VARIED.varied_logs()
+    _capture(tmp_path, "TOR", _full_lines(["Player 1", "Player 2", "Player 99"]),
+             when="2025-06-01T12:00:00+00:00")
+    listed = lu.tonight_lineups(tmp_path, DAY, logs)
+    reported = lu.tonight_lineups(tmp_path, DAY, logs,
+                                  reported_out=set(lu._aliases("Player 2")))
+    assert "Player 2" not in listed.absent.get("TOR", [])
+    assert reported.absent["TOR"] == ["Player 2"]
+    assert reported.role("TOR", "Player 2") is None
+    assert reported.attack_factors["TOR"] <= listed.attack_factors["TOR"]

@@ -72,7 +72,10 @@ ROLE_HISTORY_DAYS = 400
 #: edge either way. The factors are still computed and printed, and the
 #: posted lines still decide which skaters get a prop opinion and their ice
 #: time; only the team table is no longer moved. Flip to True to restore it.
-TEAM_LINEUP_LAYER_ON = False
+#: Back on from 2026-12-07 on Cooper's word ("that should be affecting the
+#: models picks like the lightning are missing tons of players"): NOT a
+#: defect fix, against the 2026-11-09 scoring above.
+TEAM_LINEUP_LAYER_ON = True
 
 #: Recent games that decide a club's usual eighteen, and the range of the
 #: attack factor tonight's lineup can set.
@@ -456,10 +459,21 @@ def _lineup_defence(
 
 
 def tonight_lineups(
-    processed_dir: Path, day: str, logs: pd.DataFrame, birth_dates: dict[int, str] | None = None
+    processed_dir: Path, day: str, logs: pd.DataFrame, birth_dates: dict[int, str] | None = None,
+    reported_out: set[str] | frozenset[str] = frozenset(),
 ) -> TonightLineups:
-    """Everything the card reads from tonight's posted lines; empty when none."""
+    """Everything the card reads from tonight's posted lines; empty when none.
+
+    `reported_out` holds aliases of players reported not playing tonight
+    (Cooper's word, `data/points_parlay/out.csv`): they are taken off a
+    posted club's lines even when Daily Faceoff still lists them, so they
+    get no prop opinion and count as missing in the club's attack and
+    defence.
+    """
     captures = load_captures(processed_dir, day)
+    if not captures.empty and reported_out:
+        keep = [not (_aliases(name) & set(reported_out)) for name in captures["player"]]
+        captures = captures[keep]
     lineups = TonightLineups()
     if captures.empty:
         return lineups

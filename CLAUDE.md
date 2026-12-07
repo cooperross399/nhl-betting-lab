@@ -4754,6 +4754,51 @@ Re-derive rather than trust if the data has moved.
   forward ledger; the model, edge bars and staking rule are unchanged.
   `tests/test_the_points_parlay_is_tracked_with_its_profit.py`.
 
+- **2026-12-07, NOT a defect fix: missing players move the team picks
+  again, and every game page shows live lines (Cooper: "i want us to start
+  including live-up-to-date lines on each game preview for the website",
+  "and it turn that should be affecting the models picks like the lightning
+  are missing tons of players", then "hagel also out and cernak and
+  cirelli").** Three parts.
+  1. **The team lineup layer is back on** (`lineups.TEAM_LINEUP_LAYER_ON =
+     True`), against the 2026-11-09 Layer Scoring cut (-20.6u over the 88
+     wagers it changed, both halves; every interval spans zero: no
+     demonstrated edge either way). Tonight's dressed skaters against the
+     club's usual eighteen move its attack and defence again, clamped as
+     before (attack 0.85-1.10, defence 0.90-1.10). The morning run had TBL
+     at attack x0.904, not applied, with Kucherov and Hedman off the posted
+     lines.
+  2. **A player Cooper reports out counts in the team layer too.**
+     `tonight_lineups(..., reported_out=)` drops the players
+     `data/points_parlay/out.csv` names for the day from the posted lines
+     before anything is read, so they get no prop opinion and count as
+     missing in the club's attack and defence even while Daily Faceoff
+     lists them (`points_parlay.reported_out_aliases`, one list for the
+     parlay and the card). 2026-12-07: Kucherov, Hedman, Hagel, Cernak and
+     Cirelli.
+  3. **Live lines on the game pages.** Each priced game on the board
+     carries `liveLines` (`build_site_json.live_lines`): the best price and
+     book for each side of the moneyline, the main puck line and the main
+     total, from the staged featured (bulk) prices alone, and `updatedAt`,
+     their newest fetch time. `Game.dc.html` shows them under "Live lines"
+     with "Updated N min ago" and re-reads the board every two minutes.
+     Site Odds Watch now also runs from noon to midnight New York
+     (`site_odds_check.py fresh --max-minutes 30`): while a game is still
+     to face off and the newest lines are 30 minutes old or more, it starts
+     Publish Site, which asks the bulk team markets (about 6 credits). About
+     two rebuilds an hour until the last puck drop, roughly 120 credits a
+     game day, about 3,600 a month; Cooper's request is the approval for
+     this scheduled spend. The board shows the card's best price and book,
+     as it already did: no line history or capture reaches the site.
+  The re-prices at 20:30 and 22:30 UTC already re-fetch the slate and move
+  each opinion with the books since the morning (`price_movement`), and they
+  now carry the lineup layer. The snapshot is frozen from the same priced
+  frame, so the team opinions the forward ledger records from this card
+  carry the lineup layer again, as before 2026-11-09; `TEAM_RATINGS_FROM`
+  is not moved (Cooper's call to set aside). The edge bars, market list and
+  staking rule are unchanged. `tests/test_game_pages_show_live_lines.py`,
+  `tests/test_tonights_lineups_reach_the_card.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
