@@ -19,8 +19,14 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
   await p.route("**/*", (r) => { const rq = r.request(); if (rq.method() !== "GET" && !rq.url().startsWith("blob:")) return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }); return r.continue(); });
   const files = {};
   const pending = [];
+  const seen = {}; // host -> {status: count}, every response, so a failed run says what the app actually called
+  const errors = [];
+  p.on("pageerror", (e) => errors.push("pageerror: " + String(e.message || e).slice(0, 200)));
+  p.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text().slice(0, 200)); });
+  p.on("requestfailed", (rq) => errors.push("failed: " + rq.url().slice(0, 150) + " " + ((rq.failure() || {}).errorText || "")));
   p.on("response", (r) => pending.push((async () => {
     const rq = r.request(), u = rq.url();
+    try { const h = new URL(u).host; const st = rq.method() + " " + r.status(); (seen[h] = seen[h] || {})[st] = (seen[h][st] || 0) + 1; } catch (e) {}
     if (rq.method() !== "GET" || !/^https:/.test(u) || r.status() !== 200) return;
     const x = new URL(u);
     if (!/workers\.dev|espn|maverickhightower/.test(x.host)) return;
@@ -38,6 +44,7 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
   }
   await p.waitForTimeout(5000);
   await Promise.all(pending);
+  const finalUrl = p.url(), title = await p.title().catch(() => "");
   await b.close();
 
   // Every NHL logo, so any team on any night has one.
@@ -48,7 +55,14 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
     if (old[k] === f && fs.existsSync(path.join(dir, f))) { files[k] = f; continue; }
     try { const r = await fetch("https://" + k); if (r.ok) { fs.writeFileSync(path.join(dir, f), Buffer.from(await r.arrayBuffer())); files[k] = f; } } catch (e) {}
   }
-  if (Object.keys(files).filter((k) => /workers\.dev/.test(k)).length < 5) { console.error("Too little data recorded; not publishing."); process.exit(2); }
+  if (Object.keys(files).filter((k) => /workers\.dev/.test(k)).length < 5) {
+    console.error("Too little data recorded; not publishing.");
+    console.error(`page: ${finalUrl} title: ${JSON.stringify(title)}`);
+    console.error("responses by host: " + JSON.stringify(seen));
+    console.error("recorded: " + JSON.stringify(Object.keys(files)));
+    for (const e of errors.slice(0, 30)) console.error(e);
+    process.exit(2);
+  }
 
   fs.writeFileSync(path.join(dir, "index.json"), JSON.stringify({ at: new Date().toISOString(), files }));
   const map = {};
