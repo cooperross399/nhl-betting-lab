@@ -2,8 +2,8 @@ Selections are unchanged since the previous card; this comment was posted on req
 
 # NHL gameday card
 
-- Generated: 2026-12-07T14:10:37+00:00
-- 0 best bet(s), 8 lean(s), 1935 pass(es) across 4 game(s); 0 unit(s) staked.
+- Generated: 2026-12-07T14:53:07+00:00
+- 0 best bet(s), 8 lean(s), 1960 pass(es) across 4 game(s); 0 unit(s) staked.
 - Included markets: **assists, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -18,10 +18,10 @@ _No best bets._
 | Colorado Avalanche @ New York Islanders | Dec 7, 1:10 PM ET | `shots_on_goal` | Matthew Schaefer under 2.5 | 52.9% | +10.4% | +135 | +114 | Hard Rock Bet |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Cole Hutson under 2.5 | 69.3% | +9.3% | -150 | -160 | Hard Rock Bet |
 | Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `shots_on_goal` | Charlie Coyle under 1.5 | 52.8% | +7.3% | +120 | +114 | Fanatics |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `shots_on_goal` | Ivan Provorov under 1.5 | 59.5% | +7.1% | -110 | -115 | Bally Bet |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Ryan Leonard under 2.5 | 54.7% | +7.1% | +110 | +106 | Hard Rock Bet |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `shots_on_goal` | Ivan Provorov under 1.5 | 59.9% | +7.0% | -112 | -116 | Bally Bet |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Cole Hutson under 1.5 | 48.5% | +6.8% | +140 | +136 | BetMGM |
-| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `points` | Alex Ovechkin over 0.5 | 50.7% | +6.3% | +125 | +110 | Caesars |
+| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `points` | Alex Ovechkin over 0.5 | 51.4% | +5.9% | +120 | +107 | BetOnline.ag |
 | Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `points` | Valeri Nichushkin over 0.5 | 43.5% | +3.5% | +150 | +147 | BetMGM |
 
 Stats check, props: a prop is staked only when the model's hit chance clears what the shortest price in its odds bracket would need. These cleared the edge bar without it and are recorded here.
@@ -38,29 +38,29 @@ Leans are recorded and not staked.
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `goals` | Alex Ovechkin over 0.5 | 31.7% | +6.1% | +290 | Bally Bet |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `assists` | Alex Ovechkin over 0.5 | 30.8% | +5.8% | +300 | Hard Rock Bet |
 | Colorado Avalanche @ New York Islanders | Dec 7, 1:10 PM ET | `puck_line` | away +1.5 | 82.9% | +5.4% | -345 | Caesars |
+| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Boone Jenner under 1.5 | 51.8% | +5.3% | +115 | Hard Rock Bet |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `team_total` | away_under 4.5 | 66.5% | +5.3% | -158 | BetOnline.ag |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `assists` | Cole Hutson under 0.5 | 57.2% | +5.2% | -108 | Caesars |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `goals` | Dmitri Voronkov over 0.5 | 19.4% | +5.1% | +600 | Courtside |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `team_total` | away_under 4 | 58.6% | +5.1% | -115 | BetMGM |
-| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Boone Jenner under 1.5 | 51.4% | +4.9% | +115 | Hard Rock Bet |
+| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `puck_line` | home +2.5 | 67.8% | +4.8% | -170 | Courtside |
 | Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `points` | Gage Goncalves under 0.5 | 54.8% | +4.8% | +100 | Bally Bet |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `assists` | John Carlson under 0.5 | 58.1% | +4.8% | -114 | Bally Bet |
 | Colorado Avalanche @ New York Islanders | Dec 7, 1:10 PM ET | `moneyline` | away | 64.8% | +4.8% | -150 | BetMGM |
 | New Jersey Devils @ New York Rangers | Dec 7, 7:10 PM ET | `points` | Scott Morrow under 0.5 | 70.9% | +4.8% | -195 | Bally Bet |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `goals` | Dmitri Voronkov over 0.5 | 19.5% | +4.7% | +575 | FanDuel |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `goals` | Valeri Nichushkin over 0.5 | 24.7% | +4.7% | +400 | FanDuel |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `team_total` | away_under 3.5 | 46.4% | +4.7% | +140 | Bovada |
-| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Liam Ohgren under 1.5 | 46.3% | +4.7% | +140 | Courtside |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `goals` | Valeri Nichushkin over 0.5 | 24.5% | +4.5% | +400 | FanDuel |
+| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `shots_on_goal` | Liam Ohgren under 1.5 | 46.3% | +4.7% | +140 | Fanatics |
 | Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `assists` | Gage Goncalves under 0.5 | 69.0% | +4.5% | -182 | Bally Bet |
-| Colorado Avalanche @ New York Islanders | Dec 7, 1:10 PM ET | `assists` | Matthew Schaefer under 0.5 | 60.5% | +4.2% | -129 | Caesars |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `regulation_3_way` | home | 49.6% | +4.2% | +120 | Courtside |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `assists` | John Carlson under 0.5 | 58.4% | +4.5% | -117 | Bally Bet |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `shots_on_goal` | Zach Werenski under 2.5 | 48.6% | +4.1% | +125 | Hard Rock Bet |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `regulation_3_way` | home | 49.6% | +4.1% | +120 | Courtside |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `points` | Cole Hutson under 0.5 | 44.1% | +4.1% | +150 | Caesars |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `points` | John Carlson under 0.5 | 49.9% | +4.0% | +118 | Bally Bet |
-| Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | `puck_line` | home +2.5 | 68.3% | +4.0% | -180 | Courtside |
 | Colorado Avalanche @ New York Islanders | Dec 7, 1:10 PM ET | `puck_line` | away +2.5 | 91.1% | +4.0% | -675 | Caesars |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `points` | John Carlson under 1.5 | 85.2% | +3.9% | -435 | Bally Bet |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `points` | John Carlson under 0.5 | 50.2% | +3.9% | +116 | Bally Bet |
 | Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `puck_line` | home +1.5 | 80.9% | +3.9% | -335 | Caesars |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | `assists` | Ilya Mikheyev under 0.5 | 76.5% | +3.9% | -265 | Bally Bet |
 
-_1910 further passes not listed._
+_1935 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -71,7 +71,7 @@ Who the model expects to win each game, from the same team ratings the card pric
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
 | Colorado Avalanche @ New York Islanders | Dec 7, 1:10 PM ET | **Colorado Avalanche** | 64.8% | -184 | -150 | BetMGM | price is 4.8 pts long, under the bar |
-| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | **Tampa Bay Lightning** | 59.8% | -149 | -140 | BetOnline.ag | price is 1.4 pts long, under the bar |
+| Columbus Blue Jackets @ Tampa Bay Lightning | Dec 7, 7:10 PM ET | **Tampa Bay Lightning** | 59.6% | -148 | -140 | BetOnline.ag | price is 1.3 pts long, under the bar |
 | New Jersey Devils @ New York Rangers | Dec 7, 7:10 PM ET | **New Jersey Devils** | 59.5% | -147 | -148 | Circa Sports | price is 0.2 pts short |
 | Washington Capitals @ Vancouver Canucks | Dec 7, 9:10 PM ET | **Washington Capitals** | 69.7% | -230 | -260 | ReBet | price is 2.6 pts short |
 
@@ -249,7 +249,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-07T13:45: `assists` x1.5 (beats the close, +0.89% over 1,385); `blocked_shots` x1 (too few to judge, +0.80% over 174); `goalie_saves` x1.5 (beats the close, +4.67% over 613); `goals` x1.5 (beats the close, +2.73% over 394); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.56% over 127); `points` x1.5 (beats the close, +2.35% over 2,512); `puck_line` x1.5 (beats the close, +0.91% over 464); `regulation_3_way` x1.5 (beats the close, +0.57% over 306); `shots_on_goal` x1.5 (beats the close, +3.30% over 3,985); `team_total` x1.5 (beats the close, +0.73% over 845); `total_goals` x1.5 (beats the close, +0.72% over 741). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-07T14:13: `assists` x1.5 (beats the close, +0.89% over 1,385); `blocked_shots` x1 (too few to judge, +0.80% over 174); `goalie_saves` x1.5 (beats the close, +4.67% over 613); `goals` x1.5 (beats the close, +2.73% over 394); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.56% over 127); `points` x1.5 (beats the close, +2.35% over 2,512); `puck_line` x1.5 (beats the close, +0.91% over 464); `regulation_3_way` x1.5 (beats the close, +0.57% over 306); `shots_on_goal` x1.5 (beats the close, +3.30% over 3,985); `team_total` x1.5 (beats the close, +0.73% over 845); `total_goals` x1.5 (beats the close, +0.72% over 741). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -260,6 +260,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/47835645083
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/47844889536
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
