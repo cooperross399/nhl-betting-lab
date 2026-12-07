@@ -2332,6 +2332,45 @@ def meets_due_bars(market: object, last_season: object, drought: object, price: 
     return odds is None or (odds >= lo and (hi is None or odds <= hi))
 
 
+def parlay_tracker_rows(processed: Path | None) -> list[dict]:
+    """The daily points parlay's settled nights (Cooper, 2026-12-07: "start
+    keeping track of the points parlay profit/record"), one tracker row a
+    night at the combined price of the legs that stood, tracked on the 1u
+    ladder like every other entry: a parlay is long, so mostly 0.2u-0.4u.
+    Read from the lab (points_parlay.load_legs and grade_legs on the forward
+    ledger); none without the lab or its ledger."""
+    if processed is None:
+        return []
+    try:
+        import pandas as pd
+        from nhl_betting_lab import points_parlay
+    except ImportError:  # pragma: no cover - Publish Site always has the package
+        return []
+    ledger_path = Path(processed) / "forward_evidence.csv"
+    try:
+        ledger = (pd.read_csv(ledger_path, dtype={"player": str}, low_memory=False)
+                  if ledger_path.is_file() else pd.DataFrame())
+        graded = points_parlay.grade_legs(points_parlay.load_legs(Path(processed)), ledger)
+        nights = points_parlay.parlay_nights(graded)
+    except (OSError, ValueError, KeyError, pd.errors.ParserError):
+        return []
+    to_result = {"won": "win", "lost": "loss"}
+    out: list[dict] = []
+    for n in nights:
+        result = to_result.get(n.get("result"))
+        price = _real(n.get("american_odds"))
+        if result is None or not price:
+            continue
+        settled = n["legs_won"] + n["legs_lost"]
+        out.append(restake({"date": n["date"], "group": "parlay", "market": "points_parlay",
+                            "propType": "Points parlay",
+                            "label": f"Points parlay, {n['legs_won']} of {settled} legs hit",
+                            "legs": n["legs"], "legsWon": n["legs_won"], "legsLost": n["legs_lost"],
+                            "players": [p.get("player") for p in n.get("players") or []],
+                            "price": price, "result": result, "staked": 0.0, "units": 0.0}))
+    return out
+
+
 def due_ledger_tracker_rows(rows: list[dict]) -> list[dict]:
     """The tracker's Due List rows from the lab's ledger: every graded,
     priced entry meeting today's bars, one per (night, player, category),
@@ -2664,7 +2703,8 @@ TEAM_PICK_DEFAULT_UNITS = 1.0
 
 #: The tracker's groups: the card's team best bets, its prop best bets, and
 #: the Due List at its notional DUE_LIST_STAKE. Leans are never tracked.
-TRACKER_GROUPS = {"team": "Team picks", "props": "Player props", "due": "Due List", "hot": "Hot List"}
+TRACKER_GROUPS = {"team": "Team picks", "props": "Player props", "due": "Due List", "hot": "Hot List",
+                  "parlay": "Points parlay"}
 
 #: Price bands, by the American price taken.
 PRICE_BANDS = ((-10_000, -151, "−150 and shorter"), (-150, -111, "−149 to −111"), (-110, 110, "−110 to +110"),
@@ -2682,7 +2722,7 @@ TRACKED_STAKE_RULE = ("1u, to win 1u on a minus price; props +200 to +500 0.6u, 
 def restake(row: dict) -> dict:
     """One tracker row restated at RECORD_STAKE (to win it on a minus price),
     from its own price and result: a row kept at the card's stake reads the same."""
-    stake = prop_stake(row.get("price")) if row.get("group") in ("due", "hot", "props", "leans") else RECORD_STAKE
+    stake = prop_stake(row.get("price")) if row.get("group") in ("due", "hot", "props", "leans", "parlay") else RECORD_STAKE
     got = record_units(row.get("price"), row.get("result"), stake=stake)
     if got is None:
         return row
@@ -2850,7 +2890,7 @@ def tracker(rows: list[dict], *, nights: int, generated_at: str | None = None) -
         return f"{'Due List · ' if r['group'] == 'due' else 'Hot List · ' if r['group'] == 'hot' else ''}{r.get('propType')}"
 
     def player_key(r):
-        if r["group"] == "team":
+        if r["group"] in ("team", "parlay"):
             return [None]
         return [str(r.get("playerId") or r.get("player"))]
 
@@ -3330,6 +3370,8 @@ def main(argv: list[str] | None = None) -> int:
     ledger_due = due_ledger_tracker_rows(read_due_ledger(processed)[0])
     if ledger_due:
         tracked[:] = [r for r in tracked if r.get("group") != "due"] + ledger_due
+    # The daily points parlay, one row a settled night (parlay_tracker_rows).
+    tracked[:] = [r for r in tracked if r.get("group") != "parlay"] + parlay_tracker_rows(processed)
     tracked_page = tracker(tracked, nights=season["nights"])
     (out / "tracker.json").write_text(json.dumps(tracked_page, indent=1, ensure_ascii=False), encoding="utf-8")
     # Every season record's units and what it risked, at the stake in force,

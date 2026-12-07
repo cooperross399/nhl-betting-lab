@@ -85,6 +85,8 @@ CALIBRATION_MIN_ROWS = 200
 #: Pseudo-hits pulling each reason's factor toward 1.
 REASON_PRIOR_HITS = 15.0
 REASON_BOUNDS = (0.85, 1.15)
+#: Settled nights the card's learning block lists, newest first.
+NIGHTS_SHOWN = 10
 #: Where the legs are recorded, one file a day (first card of the day stands).
 RECORD_DIRNAME = "points_parlay"
 SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "points_parlay" / "seed.csv"
@@ -337,7 +339,69 @@ def parlay_record(graded: pd.DataFrame) -> dict[str, Any]:
     chance = pd.to_numeric(done.get("chance"), errors="coerce").fillna(
         pd.to_numeric(done["model_probability"], errors="coerce"))
     record["expected"] = float(chance.sum())
+    nights = parlay_nights(graded)
+    settled = [n for n in nights if n["result"] in ("won", "lost") and n["units"] is not None]
+    record["units"] = round(sum(n["units"] for n in settled), 4)
+    record["staked"] = round(sum(float(n["stake"]) for n in settled), 4)
+    record["nights"] = nights
     return record
+
+
+def parlay_nights(graded: pd.DataFrame) -> list[dict[str, Any]]:
+    """One row per recorded night, oldest first: legs won, lost, void and
+    pending, the combined price of the legs that stand (a void leg drops
+    out, as books settle it), the tracked stake at that price (the 1u
+    ladder) and the night's result in units. A night with a lost leg is
+    lost whatever is still pending; one with nothing lost and a leg pending
+    is pending; one whose every leg is void is void."""
+    out: list[dict[str, Any]] = []
+    if graded.empty:
+        return out
+    for day, part in graded.groupby("date", sort=True):
+        outcomes = [str(o) for o in part["outcome"]]
+        live = part[part["outcome"].isin(["won", "lost", "pending"])]
+        prices = pd.to_numeric(live["american_odds"] if "american_odds" in live else pd.Series(np.nan, index=live.index),
+                               errors="coerce")
+        decimal = 1.0
+        priced = bool(len(live)) and bool(prices.notna().all())
+        if priced:
+            for o in prices:
+                decimal *= american_to_decimal(float(o))
+        american = ((decimal - 1) * 100 if decimal >= 2 else -100 / (decimal - 1)) if priced and decimal > 1 else None
+        stake = tracked_stake(price=american) if american is not None else None
+        if stake is not None and american is not None and american < 0:
+            # Cooper's rule: a minus price risks what wins the ladder stake.
+            stake = round(stake * abs(american) / 100.0, 4)
+        if "lost" in outcomes:
+            result = "lost"
+        elif "pending" in outcomes:
+            result = "pending"
+        elif "won" in outcomes:
+            result = "won"
+        else:
+            result = "void"
+        units = None
+        if stake is not None and result == "lost":
+            units = -stake
+        elif stake is not None and result == "won":
+            units = stake * (decimal - 1)
+        elif result == "void":
+            units = 0.0
+        out.append({
+            "date": str(day), "legs": int(len(part)),
+            "legs_won": outcomes.count("won"), "legs_lost": outcomes.count("lost"),
+            "legs_void": outcomes.count("void") + outcomes.count("push"),
+            "legs_pending": outcomes.count("pending"),
+            "american_odds": None if american is None else round(float(american), 1),
+            "stake": stake, "result": result,
+            "units": None if units is None else round(float(units), 4),
+            "players": [{"player": str(getattr(r, "player", "") or ""), "why": str(getattr(r, "why", "") or ""),
+                         "line": float(pd.to_numeric(getattr(r, "line", LINE), errors="coerce") if pd.notna(pd.to_numeric(getattr(r, "line", LINE), errors="coerce")) else LINE),
+                         "american_odds": (None if pd.isna(pd.to_numeric(getattr(r, "american_odds", np.nan), errors="coerce"))
+                                           else float(r.american_odds)),
+                         "outcome": str(r.outcome)} for r in part.itertuples()],
+        })
+    return out
 
 
 @dataclass
@@ -765,7 +829,23 @@ def render_learning(learning: ParlayLearning | None) -> list[str]:
         legs_text = (f"legs {rec['legs_won']}-{rec['legs_lost']} "
                      f"({rec['legs_won'] / legs * 100:.0f}% against {rec['expected'] / legs * 100:.0f}% "
                      "expected)") if legs else "no leg settled yet"
-        out.append(f"Record so far: parlays {parlays}, {legs_text}.")
+        units = rec.get("units")
+        money = (f", {float(units):+.2f}u on {float(rec.get('staked') or 0):.2f}u risked at the "
+                 "1u ladder") if units is not None else ""
+        out.append(f"Record so far: parlays {parlays}{money}, {legs_text}.")
+    nights = [n for n in rec.get("nights") or [] if n.get("result") != "pending"]
+    if nights:
+        out += ["", "| Night | Legs | Legs hit | Price | Tracked at | Result |",
+                "|:--|--:|--:|--:|--:|--:|"]
+        for n in reversed(nights[-NIGHTS_SHOWN:]):
+            price = _price_text(float(n["american_odds"])) if n.get("american_odds") is not None else "-"
+            stake = f"{float(n['stake']):g}u" if n.get("stake") is not None else "-"
+            result = (f"{n['result']} {float(n['units']):+.2f}u" if n.get("units") is not None
+                      else n["result"])
+            settled = n["legs_won"] + n["legs_lost"]
+            out.append(f"| {n['date']} | {n['legs']} | {n['legs_won']} of {settled} | {price} "
+                       f"| {stake} | {result} |")
+        out.append("")
     for group in ("due", "hot", "likeliest"):
         r = learning.reasons.get(group)
         if not r:
