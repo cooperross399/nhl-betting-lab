@@ -4731,6 +4731,29 @@ Re-derive rather than trust if the data has moved.
   market list and stakes are unchanged.
   `tests/test_long_blocked_shots_unders_are_off_the_card.py`.
 
+- **2026-12-07: the points parlay is tracked with its own record and profit
+  (Cooper: "i want you to start keeping track of the points parlay
+  profit/record and learn from each night/legs's success/failures").**
+  `points_parlay.parlay_nights` grades each recorded night as one parlay:
+  lost on any lost leg, pending while a leg is unsettled and none lost, a
+  void leg dropping out as books settle it, at the combined price of the
+  legs that stood and tracked on the 1u ladder (a minus price risks what
+  wins the stake, as every site record does). `parlay_record` adds units,
+  units risked and the nights; the card's learning block prints the record
+  with its profit and the last 10 settled nights. Publish Site adds one
+  tracker row a settled night (`build_site_json.parlay_tracker_rows`,
+  group `parlay`, read from the lab's recorded legs and forward ledger), and
+  the Record page shows it as its own "Points parlay" card and filter, kept
+  out of the model-bets headline like the Due and Hot Lists. The learning
+  already reads every settled leg (each reason's factor) and every settled
+  points-over-0.5 opinion (the calibration). Rebuilt from card-feed's card
+  history and ledger, 2026-11-27 to 12-06: parlays 0-10, -3.80u on 3.80u
+  risked (0.2u-1u a night), legs 42-32 (56.8%) against 61.9% the chances
+  gave and 63.9% the prices implied. No demonstrated edge: a long parlay pays
+  the margin on every leg. Still a LIST: nothing staked, frozen or in the
+  forward ledger; the model, edge bars and staking rule are unchanged.
+  `tests/test_the_points_parlay_is_tracked_with_its_profit.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
