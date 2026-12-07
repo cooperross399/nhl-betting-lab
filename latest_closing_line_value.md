@@ -6,12 +6,12 @@ backtest needs, which is the whole reason it exists — but it answers
 a *narrower* question. Beating the close is evidence of finding
 something; it is not profit, and this file never calls it profit.
 
-- Generated: 2026-12-06T22:47:48+00:00
-- Opinions considered: **259261**; matched to a closing price: **249558**; no closing price found: **9703**.
-- Within that count, priced before face-off but no close near face-off: **9347** — no capture was taken within 150 minutes of face-off (a round missed, or none is scheduled that close). An older price is an intraday price, not the market's last word, so they are not scored.
+- Generated: 2026-12-07T13:45:28+00:00
+- Opinions considered: **261381**; matched to a closing price: **251652**; no closing price found: **9729**.
+- Within that count, priced before face-off but no close near face-off: **9373** — no capture was taken within 150 minutes of face-off (a round missed, or none is scheduled that close). An older price is an intraday price, not the market's last word, so they are not scored.
 - Of those, **67** are in a market the store holds no price for, in their game, from before face-off: `blocked_shots` (15), `goalie_saves` (42), `moneyline` (10). No book pulled these. The capture never priced that market for that game — its request for that market failed or was not yet made (the bulk moneyline, puck line and total joined the capture after its first rounds), or no capture ran before face-off — so they are a gap in what is captured and say nothing about the model.
 - The other **289** are in a market that was captured for their game, but their own line or side never was before face-off: the books pulled or moved it, or the capture's ladders did not carry that line.
-- Not yet played: **2120** opinion(s), 95 of them clearing the measurement bar (not the card's staked bets), whose game starts after this report was built. None has a closing price yet and none is counted above; each is scored against its close once its game has started.
+- Not yet played: **1929** opinion(s), 99 of them clearing the measurement bar (not the card's staked bets), whose game starts after this report was built. None has a closing price yet and none is counted above; each is scored against its close once its game has started.
 
 A closing price is the last price captured **strictly before** the
 listed start, and no more than 150 minutes before it.
@@ -31,9 +31,9 @@ cannot bound an interval at all.
 
 | Rows | Beat close | Tied | Beat rate [95%] | Mean CLV% [95%] | EV at close [95%] (n) | Games |
 | --- | --- | --- | --- | --- | --- | --- |
-| 249558 | 77848 | 79023 | 45.6% [45.2%, 46.1%] | +0.42% [+0.27%, +0.58%] | -4.4% [-4.5%, -4.4%] (157052) | 465 |
+| 251652 | 78444 | 79727 | 45.6% [45.2%, 46.1%] | +0.42% [+0.26%, +0.57%] | -4.4% [-4.5%, -4.4%] (158149) | 469 |
 
-9703 opinion(s) had no closing price and are not in this table.
+9729 opinion(s) had no closing price and are not in this table.
 
 The interval excludes zero on the positive side.
 
@@ -43,7 +43,7 @@ On expected value at the close — the money figure: The interval excludes zero 
 
 | Rows | Beat close | Tied | Beat rate [95%] | Mean CLV% [95%] | EV at close [95%] (n) | Games |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11571 | 5576 | 2703 | 62.9% [61.2%, 64.5%] | +2.25% [+1.82%, +2.69%] | -1.8% [-2.2%, -1.3%] (9878) | 464 |
+| 11666 | 5621 | 2731 | 62.9% [61.3%, 64.5%] | +2.26% [+1.83%, +2.69%] | -1.8% [-2.2%, -1.3%] (9943) | 468 |
 
 428 bet(s) had no closing price and are not in this table.
 
@@ -57,7 +57,7 @@ The opinions that clear the card's best-bet bar as far as a frozen opinion shows
 
 | Rows | Beat close | Tied | Beat rate [95%] | Mean CLV% [95%] | EV at close [95%] (n) | Games |
 | --- | --- | --- | --- | --- | --- | --- |
-| 919 | 530 | 181 | 71.8% [67.5%, 75.8%] | +3.42% [+2.18%, +4.67%] | -0.7% [-1.2%, -0.1%] (850) | 355 |
+| 923 | 532 | 183 | 71.9% [67.6%, 75.8%] | +3.43% [+2.19%, +4.67%] | -0.7% [-1.2%, -0.1%] (854) | 358 |
 
 32 opinion(s) had no closing price and are not in this table.
 
@@ -73,40 +73,40 @@ row that only looks remarkable among a dozen is not remarkable.
 
 | Market | View | Rows | Beat close | Tied | Beat rate [95% family-wise, 12 markets] | Mean CLV% [95% family-wise, 12 markets] | EV at close [95% family-wise, 12 markets] (n) | Games |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `assists` | opinions | 27499 | 8923 | 8060 | 45.9% [44.6%, 47.2%] | -0.43% [-0.76%, -0.09%] | -4.1% [-4.2%, -3.9%] (17200) | 459 |
-| `assists` | bets | 1367 | 596 | 368 | 59.7% [54.9%, 64.3%] | +0.90% [+0.59%, +1.20%] | -2.0% [-2.3%, -1.7%] (1361) | 439 |
+| `assists` | opinions | 27723 | 8991 | 8134 | 45.9% [44.6%, 47.2%] | -0.43% [-0.76%, -0.10%] | -4.1% [-4.2%, -3.9%] (17339) | 463 |
+| `assists` | bets | 1385 | 602 | 374 | 59.5% [54.8%, 64.1%] | +0.89% [+0.59%, +1.18%] | -2.0% [-2.3%, -1.7%] (1379) | 443 |
 | `assists` | best-bet bar | 95 | 38 | 26 | 55.1% [37.4%, 71.6%] | +0.92% [-0.23%, +2.07%] | -1.7% [-2.9%, -0.5%] (95) | 86 |
-| `blocked_shots` | opinions | 1924 | 325 | 1195 | 44.6% [36.0%, 53.5%] | -0.13% [-0.54%, +0.29%] | -7.8% [-8.1%, -7.5%] (883) | 220 |
-| `blocked_shots` | bets | 173 | 39 | 110 | 61.9% [43.7%, 77.3%] | +0.79% [-0.10%, +1.69%] | -6.7% [-7.4%, -6.1%] (158) | 123 |
+| `blocked_shots` | opinions | 1933 | 328 | 1198 | 44.6% [36.1%, 53.5%] | -0.13% [-0.54%, +0.29%] | -7.8% [-8.1%, -7.5%] (887) | 222 |
+| `blocked_shots` | bets | 174 | 40 | 110 | 62.5% [44.4%, 77.7%] | +0.80% [-0.09%, +1.69%] | -6.7% [-7.4%, -6.1%] (159) | 124 |
 | `blocked_shots` | best-bet bar | 33 | 13 | 18 | 86.7% [49.7%, 97.7%] | +1.84% [+0.21%, +3.47%] | -5.6% [-7.0%, -4.1%] (33) | 31 |
-| `goalie_saves` | opinions | 9647 | 2593 | 4055 | 46.4% [41.7%, 51.1%] | -0.58% [-1.22%, +0.06%] | -3.7% [-4.1%, -3.3%] (1784) | 302 |
-| `goalie_saves` | bets | 589 | 313 | 180 | 76.5% [64.1%, 85.6%] | +4.61% [+0.23%, +9.00%] | -0.0% [-2.6%, +2.5%] (180) | 125 |
+| `goalie_saves` | opinions | 9795 | 2630 | 4121 | 46.4% [41.7%, 51.0%] | -0.58% [-1.21%, +0.05%] | -3.7% [-4.1%, -3.3%] (1804) | 306 |
+| `goalie_saves` | bets | 613 | 330 | 185 | 77.1% [65.0%, 85.9%] | +4.67% [+0.45%, +8.89%] | -0.1% [-2.5%, +2.4%] (186) | 128 |
 | `goalie_saves` | best-bet bar | 46 | 38 | 6 | 95.0% [74.8%, 99.2%] | +17.12% [-12.60%, +46.84%] | +8.1% [-10.0%, +26.1%] (21) | 16 |
-| `goals` | opinions | 59972 | 15652 | 26421 | 46.7% [45.3%, 48.0%] | +0.88% [+0.58%, +1.18%] | -3.8% [-4.0%, -3.7%] (26931) | 459 |
-| `goals` | bets | 393 | 210 | 96 | 70.7% [61.9%, 78.2%] | +2.73% [+1.69%, +3.77%] | -1.9% [-2.8%, -1.0%] (364) | 232 |
+| `goals` | opinions | 60408 | 15752 | 26591 | 46.6% [45.3%, 47.9%] | +0.87% [+0.57%, +1.17%] | -3.8% [-4.0%, -3.7%] (27002) | 463 |
+| `goals` | bets | 394 | 211 | 96 | 70.8% [62.0%, 78.3%] | +2.73% [+1.69%, +3.77%] | -1.9% [-2.8%, -1.0%] (365) | 233 |
 | `goals` | best-bet bar | 12 | 6 | 1 | 54.5% [20.0%, 85.2%] | -0.26% [-6.18%, +5.66%] | -4.6% [-9.7%, +0.5%] (12) | 12 |
 | `hits` | opinions | 374 | 134 | 106 | 50.0% [41.4%, 58.6%] | +0.01% [-0.70%, +0.73%] | -7.9% [-8.6%, -7.3%] (374) | 67 |
 | `hits` | bets | 120 | 57 | 34 | 66.3% [47.1%, 81.3%] | +1.07% [-0.29%, +2.43%] | -7.0% [-8.2%, -5.8%] (120) | 59 |
 | `hits` | best-bet bar | 68 | 38 | 18 | 76.0% [52.1%, 90.2%] | +2.27% [+0.59%, +3.94%] | -5.9% [-7.4%, -4.4%] (68) | 42 |
-| `moneyline` | opinions | 920 | 400 | 114 | 49.6% [44.6%, 54.7%] | -0.22% [-0.56%, +0.11%] | -2.0% [-2.4%, -1.7%] (920) | 460 |
+| `moneyline` | opinions | 928 | 404 | 115 | 49.7% [44.7%, 54.7%] | -0.22% [-0.55%, +0.12%] | -2.0% [-2.4%, -1.7%] (928) | 464 |
 | `moneyline` | bets | 127 | 67 | 14 | 59.3% [45.9%, 71.5%] | +0.56% [-0.45%, +1.58%] | -1.3% [-2.3%, -0.3%] (127) | 127 |
 | `moneyline` | best-bet bar | 10 | 4 | 2 | 50.0% [14.4%, 85.6%] | -0.30% [-5.21%, +4.61%] | -2.5% [-7.4%, +2.3%] (10) | 10 |
-| `points` | opinions | 52891 | 16672 | 13643 | 42.5% [41.4%, 43.5%] | +0.99% [+0.23%, +1.75%] | -5.2% [-5.3%, -5.0%] (40322) | 459 |
-| `points` | bets | 2492 | 1134 | 574 | 59.1% [55.2%, 63.0%] | +2.37% [+0.12%, +4.62%] | -0.6% [-2.9%, +1.6%] (2490) | 455 |
+| `points` | opinions | 53341 | 16791 | 13780 | 42.4% [41.4%, 43.5%] | +0.97% [+0.22%, +1.73%] | -5.2% [-5.3%, -5.0%] (40669) | 463 |
+| `points` | bets | 2512 | 1139 | 581 | 59.0% [55.0%, 62.8%] | +2.35% [+0.12%, +4.58%] | -0.7% [-2.9%, +1.5%] (2510) | 459 |
 | `points` | best-bet bar | 0 | 0 | 0 | — | — | — | 0 |
-| `puck_line` | opinions | 7632 | 2982 | 1862 | 51.7% [49.8%, 53.6%] | +0.36% [+0.10%, +0.63%] | -2.9% [-3.1%, -2.6%] (6687) | 465 |
+| `puck_line` | opinions | 7693 | 3002 | 1888 | 51.7% [49.8%, 53.6%] | +0.36% [+0.10%, +0.62%] | -2.8% [-3.1%, -2.6%] (6741) | 469 |
 | `puck_line` | bets | 464 | 243 | 103 | 67.3% [57.9%, 75.5%] | +0.91% [+0.17%, +1.65%] | -2.1% [-2.7%, -1.4%] (463) | 256 |
 | `puck_line` | best-bet bar | 18 | 13 | 2 | 81.2% [43.7%, 96.0%] | +2.23% [-0.44%, +4.90%] | -0.3% [-2.2%, +1.6%] (18) | 14 |
-| `regulation_3_way` | opinions | 1377 | 504 | 325 | 47.9% [43.5%, 52.3%] | -0.18% [-0.47%, +0.11%] | — | 459 |
-| `regulation_3_way` | bets | 304 | 140 | 66 | 58.8% [49.5%, 67.5%] | +0.57% [-0.21%, +1.35%] | — | 304 |
+| `regulation_3_way` | opinions | 1389 | 506 | 330 | 47.8% [43.4%, 52.2%] | -0.18% [-0.48%, +0.11%] | — | 463 |
+| `regulation_3_way` | bets | 306 | 141 | 67 | 59.0% [49.7%, 67.7%] | +0.57% [-0.20%, +1.35%] | — | 306 |
 | `regulation_3_way` | best-bet bar | 36 | 17 | 5 | 54.8% [31.0%, 76.6%] | +1.09% [-1.53%, +3.71%] | — | 36 |
-| `shots_on_goal` | opinions | 55318 | 18388 | 14386 | 44.9% [43.5%, 46.4%] | +0.25% [-0.06%, +0.55%] | -4.6% [-4.7%, -4.5%] (30447) | 459 |
-| `shots_on_goal` | bets | 3956 | 2056 | 822 | 65.6% [62.4%, 68.7%] | +3.30% [+2.63%, +3.97%] | -1.1% [-1.5%, -0.7%] (3029) | 458 |
-| `shots_on_goal` | best-bet bar | 503 | 322 | 77 | 75.6% [68.8%, 81.3%] | +3.83% [+2.91%, +4.75%] | +1.0% [+0.1%, +1.9%] (495) | 286 |
-| `team_total` | opinions | 20536 | 7313 | 5545 | 48.8% [47.6%, 50.0%] | +0.04% [-0.06%, +0.15%] | -4.8% [-4.9%, -4.7%] (20290) | 459 |
+| `shots_on_goal` | opinions | 55772 | 18528 | 14530 | 44.9% [43.5%, 46.4%] | +0.25% [-0.06%, +0.55%] | -4.6% [-4.7%, -4.5%] (30611) | 463 |
+| `shots_on_goal` | bets | 3985 | 2070 | 831 | 65.6% [62.4%, 68.7%] | +3.30% [+2.64%, +3.97%] | -1.1% [-1.5%, -0.7%] (3048) | 462 |
+| `shots_on_goal` | best-bet bar | 507 | 324 | 79 | 75.7% [68.9%, 81.4%] | +3.84% [+2.93%, +4.76%] | +1.0% [+0.2%, +1.9%] (499) | 289 |
+| `team_total` | opinions | 20725 | 7380 | 5599 | 48.8% [47.6%, 50.0%] | +0.04% [-0.07%, +0.15%] | -4.8% [-4.9%, -4.7%] (20478) | 463 |
 | `team_total` | bets | 845 | 388 | 192 | 59.4% [48.3%, 69.6%] | +0.73% [-0.17%, +1.64%] | -4.4% [-5.2%, -3.5%] (845) | 202 |
 | `team_total` | best-bet bar | 50 | 28 | 10 | 70.0% [34.9%, 91.0%] | +1.62% [-1.56%, +4.80%] | -4.0% [-6.9%, -1.0%] (50) | 22 |
-| `total_goals` | opinions | 11468 | 3962 | 3311 | 48.6% [47.0%, 50.2%] | +0.09% [-0.08%, +0.26%] | -3.4% [-3.6%, -3.3%] (11214) | 465 |
+| `total_goals` | opinions | 11571 | 3998 | 3335 | 48.5% [47.0%, 50.1%] | +0.09% [-0.08%, +0.26%] | -3.4% [-3.6%, -3.3%] (11316) | 469 |
 | `total_goals` | bets | 741 | 333 | 144 | 55.8% [44.9%, 66.1%] | +0.72% [-0.19%, +1.63%] | -3.1% [-3.9%, -2.2%] (741) | 158 |
 | `total_goals` | best-bet bar | 48 | 13 | 16 | 40.6% [13.3%, 75.4%] | -0.50% [-2.86%, +1.87%] | -4.5% [-6.5%, -2.5%] (48) | 15 |
 
