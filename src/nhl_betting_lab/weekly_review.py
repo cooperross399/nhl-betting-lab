@@ -173,6 +173,7 @@ def learned_population(ledger: pd.DataFrame, *, warmup_days: int = WARMUP_DAYS) 
                 "game": f"{day}|{row.home_team}|{row.away_team}",
                 "market": row.market,
                 "side": side,
+                "selection": str(row.selection),
                 "american_odds": float(row.american_odds),
                 "edge": probability - 1.0 / float(row.decimal),
                 "units": float(row.profit_units),
@@ -249,6 +250,46 @@ def side_trends(population: pd.DataFrame) -> tuple[list[dict[str, Any]], str]:
     return sorted(out, key=lambda r: r["units"]), split
 
 
+def venue_trends(population: pd.DataFrame, split: str) -> list[dict[str, Any]]:
+    """Team picks above the bar by the side of the ice they back, home or away
+    (2026-12-08): every team market but game totals and the draw. A report:
+    from 2026-10-22 the away side ran well ahead of the home side across
+    markets, and this says each week whether that holds."""
+    if population.empty or "selection" not in population or not split:
+        return []
+    frame = population[
+        population["market"].isin(TEAM_MARKETS)
+        & (population["american_odds"] >= SHORTEST) & (population["american_odds"] <= LONGEST)
+        & (population["edge"] >= TEAM_BAR)
+    ]
+    venue = frame["selection"].astype(str).str.lower().str.extract(r"^(home|away)")[0]
+    frame = frame.assign(venue=venue).dropna(subset=["venue"])
+    out = []
+    for name, part in frame.groupby("venue"):
+        first = part[part["day"] < split]
+        second = part[part["day"] >= split]
+        whole = clustered_roi(part["units"], part["game"])
+        flag = ""
+        if len(first) >= MIN_PER_HALF and len(second) >= MIN_PER_HALF:
+            if first["units"].sum() < 0 and second["units"].sum() < 0:
+                flag = "loses in both halves"
+            elif first["units"].sum() > 0 and second["units"].sum() > 0:
+                flag = "wins in both halves"
+        out.append({
+            "venue": name,
+            "wagers": whole.n if whole else 0,
+            "games": whole.games if whole else 0,
+            "units": whole.units if whole else 0.0,
+            "roi": whole.roi if whole else 0.0,
+            "low": whole.low if whole else None,
+            "high": whole.high if whole else None,
+            "first_half": {"wagers": len(first), "units": float(first["units"].sum())},
+            "second_half": {"wagers": len(second), "units": float(second["units"].sum())},
+            "flag": flag,
+        })
+    return sorted(out, key=lambda r: r["venue"])
+
+
 def _pct(value: float | None) -> str:
     if value is None:
         return "—"
@@ -274,6 +315,7 @@ def build_review(
         "season": staked_record(listings, scored),
         "last_week": staked_record(listings, scored, since=last_week_from),
         "trends": trends,
+        "venues": venue_trends(population, split),
         "split_day": split,
         "window": [str(population["day"].min()), str(population["day"].max())] if not population.empty else [],
         "bars": {"prop": PROP_BAR, "team": TEAM_BAR, "shortest": SHORTEST, "longest": LONGEST},
@@ -344,6 +386,24 @@ def render(review: Mapping[str, Any], *, generated: str = "") -> str:
             f"| {r['second_half']['units']:+.1f}u / {r['second_half']['wagers']} | {r['flag'] or '—'} "
             f"| {r.get('card', 'on')} |"
         )
+    if review.get("venues"):
+        lines += [
+            "",
+            "## Team picks by home and away",
+            "",
+            "The team rows above, every team market but game totals and the draw, by the side of the ice "
+            "the pick backs. Same bar, window and split.",
+            "",
+            "| Side | Wagers | Games | Units | ROI [95%, by game] | First half | Second half | Flag |",
+            "|:--|--:|--:|--:|:--|:--|:--|:--|",
+        ]
+        for r in review["venues"]:
+            lines.append(
+                f"| {r['venue']} | {r['wagers']} | {r['games']} | {r['units']:+.1f}u "
+                f"| {_pct(r['roi'])} [{_pct(r['low'])}, {_pct(r['high'])}] "
+                f"| {r['first_half']['units']:+.1f}u / {r['first_half']['wagers']} "
+                f"| {r['second_half']['units']:+.1f}u / {r['second_half']['wagers']} | {r['flag'] or '—'} |"
+            )
     lines += [
         "",
         "A flag is a lead, not a finding: an interval that includes zero means **no demonstrated edge**, "

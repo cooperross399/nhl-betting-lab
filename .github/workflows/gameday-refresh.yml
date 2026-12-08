@@ -882,6 +882,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
+          # The card history for the "Last night" recap (Cooper, 2026-12-08).
+          # Soft: without it the card is built with no recap.
+          git fetch --no-tags --quiet origin +refs/heads/card-feed:refs/remotes/origin/card-feed 2>/dev/null \
+            || echo "::warning::card-feed could not be fetched, so the card carries no 'Last night' recap."
           python scripts/run_gameday_card.py
 
       - name: Record whether the card was built
