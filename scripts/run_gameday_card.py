@@ -50,7 +50,12 @@ from nhl_betting_lab.market_eligibility import (
 from nhl_betting_lab.models.player_props import PlayerPropsModel, player_key
 from nhl_betting_lab.models.toi_corrections import load_current_corrections
 from nhl_betting_lab.models.team_model import TeamModel
-from nhl_betting_lab.models.team_ratings import TEAM_GOALIE_LAYER_ON, apply_starters, apply_xg_ratings
+from nhl_betting_lab.models.team_ratings import (
+    TEAM_FORM_LAYER_ON,
+    TEAM_GOALIE_LAYER_ON,
+    apply_starters,
+    apply_xg_ratings,
+)
 from nhl_betting_lab.providers import odds_api
 from nhl_betting_lab.providers.team_names import (
     TEAM_NAMES_FILENAME,
@@ -914,7 +919,8 @@ def main(argv: list[str] | None = None) -> int:
                 team_factors = slate_breakdowns(
                     priceable, team_model, team_names=team_names,
                     rated=rated_teams, lineup=lineup_teams, goalies=goalie_teams,
-                    form=ratings_form(processed),
+                    # Form is already divided out when the layer is off.
+                    form=ratings_form(processed) if TEAM_FORM_LAYER_ON else {},
                     history=team_history, schedule_history=team_model_games,
                 )
             except Exception as exc:  # noqa: BLE001 - descriptive only

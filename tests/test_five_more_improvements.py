@@ -69,3 +69,22 @@ def test_the_board_carries_tonight_at_a_glance():
     assert "Tonight at a glance" in patched
     assert "spots: ((gs) =>" in patched
     assert patched.count("{{ spots.show }}") == 1
+
+
+def test_last_five_team_form_is_off_the_team_markets(tmp_path):
+    import json
+
+    from nhl_betting_lab.models.team_model import TeamModel, TeamRates
+    from nhl_betting_lab.models.team_ratings import TEAM_FORM_LAYER_ON, apply_xg_ratings
+
+    assert TEAM_FORM_LAYER_ON is False
+    (tmp_path / "shadow_team_ratings.json").write_text(json.dumps({
+        "variant": "xg_shooter_gsax", "last_game_date": "2026-12-07",
+        "teams": {"AAA": {"attack": 1.1, "defence": 0.9}},
+        "form": {"AAA": {"attack": 1.1, "defence": 0.9}}, "home_ice": {}}), encoding="utf-8")
+    games = pd.DataFrame({"game_type": [2], "date": ["2026-12-07"]})
+    model = TeamModel()
+    model.teams = {"AAA": TeamRates(team="AAA", games=10, attack=1.0, defence=1.0)}
+    kind, detail = apply_xg_ratings(model, games, tmp_path)
+    assert kind == "xg" and "form off" in detail
+    assert model.teams["AAA"].attack == 1.0 and model.teams["AAA"].defence == 1.0
