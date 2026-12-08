@@ -87,6 +87,9 @@ REASON_PRIOR_HITS = 15.0
 REASON_BOUNDS = (0.85, 1.15)
 #: Settled nights the card's learning block lists, newest first.
 NIGHTS_SHOWN = 10
+#: The short version tracked beside the full parlay (Cooper, 2026-12-08:
+#: "all 6", item 1): each night's legs with the highest learned chance.
+SHORT_LEGS = 3
 #: Where the legs are recorded, one file a day (first card of the day stands).
 RECORD_DIRNAME = "points_parlay"
 SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "points_parlay" / "seed.csv"
@@ -318,6 +321,34 @@ def fit_reason_factors(
     return out
 
 
+def short_legs(legs: pd.DataFrame, n: int = SHORT_LEGS) -> pd.DataFrame:
+    """Each night's `n` legs with the highest learned chance (the model's
+    chance where none was recorded), ties by name: the short parlay. A night
+    with `n` legs or fewer has no short version."""
+    if legs.empty:
+        return legs
+    legs = legs.reset_index(drop=True)
+    counts = legs["date"].astype(str).map(legs["date"].astype(str).value_counts())
+    legs = legs[(counts > n).to_numpy()]
+    if legs.empty:
+        return legs
+    chance = pd.to_numeric(legs.get("chance"), errors="coerce").fillna(
+        pd.to_numeric(legs.get("model_probability"), errors="coerce")).fillna(0.0)
+    names = legs["player"].astype(str) if "player" in legs else pd.Series("", index=legs.index)
+    ranked = legs.assign(_chance=chance, _name=names)
+    ranked = ranked.sort_values(["date", "_chance", "_name"], ascending=[True, False, True])
+    return ranked.groupby("date", sort=True).head(n).drop(columns=["_chance", "_name"])
+
+
+def short_parlay(legs: Sequence[Mapping[str, Any]], n: int = SHORT_LEGS) -> list[dict[str, Any]]:
+    """Tonight's short parlay: the `n` legs with the highest learned chance."""
+    if len(legs) <= n:
+        return []
+    ranked = sorted(legs, key=lambda leg: (-float(leg.get("chance") or leg["model_probability"]),
+                                           str(leg.get("player"))))
+    return [dict(leg) for leg in ranked[:n]]
+
+
 def parlay_record(graded: pd.DataFrame) -> dict[str, Any]:
     """Parlays won and lost (a void leg drops out; any pending leg leaves the
     day pending), and legs won and lost with the chance they were given."""
@@ -344,6 +375,13 @@ def parlay_record(graded: pd.DataFrame) -> dict[str, Any]:
     record["units"] = round(sum(n["units"] for n in settled), 4)
     record["staked"] = round(sum(float(n["stake"]) for n in settled), 4)
     record["nights"] = nights
+    short = [n for n in parlay_nights(short_legs(graded)) if n["result"] in ("won", "lost")
+             and n["units"] is not None]
+    record["short"] = {"legs": SHORT_LEGS,
+                       "won": sum(n["result"] == "won" for n in short),
+                       "lost": sum(n["result"] == "lost" for n in short),
+                       "units": round(sum(n["units"] for n in short), 4),
+                       "staked": round(sum(float(n["stake"]) for n in short), 4)}
     return record
 
 
@@ -795,6 +833,18 @@ def render_section(
             "independent; books often cap a parlay's payout below the full price.",
             "",
         ]
+        short = short_parlay(parlay.legs)
+        if short:
+            s_price, s_chance, s_stake = combined(short)  # type: ignore[misc]
+            lines += [
+                f"**Short version, {len(short)} legs** (the highest chances above, tracked "
+                "beside the full parlay): "
+                + ", ".join(f"{leg['player']}{_line_text(leg)} {_price_text(float(leg['american_odds']))}"
+                            for leg in short)
+                + f". Combined {_price_text(s_price)}; chance {s_chance * 100:.1f}%. "
+                f"Tracked at {s_stake:g}u.",
+                "",
+            ]
     if parlay.missing_games:
         lines.append(
             "No leg (no points price posted, or no opinion): "
@@ -842,6 +892,11 @@ def render_learning(learning: ParlayLearning | None) -> list[str]:
         money = (f", {float(units):+.2f}u on {float(rec.get('staked') or 0):.2f}u risked at the "
                  "1u ladder") if units is not None else ""
         out.append(f"Record so far: parlays {parlays}{money}, {legs_text}.")
+        short = rec.get("short") or {}
+        if short.get("won", 0) + short.get("lost", 0):
+            out.append(f"Short version ({short['legs']} legs, the highest chances each night, "
+                       f"graded back to the first night): {short['won']}-{short['lost']}, "
+                       f"{float(short['units']):+.2f}u on {float(short['staked']):.2f}u risked.")
     nights = [n for n in rec.get("nights") or [] if n.get("result") != "pending"]
     if nights:
         out += ["", "| Night | Legs | Legs hit | Price | Tracked at | Result |",

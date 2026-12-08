@@ -373,7 +373,10 @@ PATCHES: dict[str, list[tuple[str, str]]] = {
         ),
         (
             "statSide: statSide(r),",
-            "statSide: statSide(r, (!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now),",
+            # Cooper, 2026-12-08 (item 5): a game still to face off whose lines
+            # or starting goalie changed since the morning reads "Lines changed".
+            "statSide: statSide(r, (!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now)"
+            " + (Array.isArray(r.changes) && r.changes.length && !((!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now) ? \" · Lines changed\" : \"\"),",
         ),
         (
             "${scored ? e[p2].score : \"–\"} ${r[p2].abbr}`, shots,",

@@ -50,7 +50,7 @@ from nhl_betting_lab.market_eligibility import (
 from nhl_betting_lab.models.player_props import PlayerPropsModel, player_key
 from nhl_betting_lab.models.toi_corrections import load_current_corrections
 from nhl_betting_lab.models.team_model import TeamModel
-from nhl_betting_lab.models.team_ratings import apply_starters, apply_xg_ratings
+from nhl_betting_lab.models.team_ratings import TEAM_GOALIE_LAYER_ON, apply_starters, apply_xg_ratings
 from nhl_betting_lab.providers import odds_api
 from nhl_betting_lab.providers.team_names import (
     TEAM_NAMES_FILENAME,
@@ -769,6 +769,7 @@ def main(argv: list[str] | None = None) -> int:
     # game-total under is not listed (gameday_card.STRONG_DEFENCE_REASON).
     strong_defence_clubs: set[str] = set()
     team_factors: list[dict] = []
+    team_lineups: list[dict] = []
     if games.empty:
         blockers.append(
             "No team games on disk, so no team market can be priced."
@@ -826,6 +827,15 @@ def main(argv: list[str] | None = None) -> int:
                 team_model.teams[club] = dataclasses.replace(rate, defence=rate.defence * factor)
                 print(f"{club}: defence x{factor:.3f} for tonight's lineup.")
             lineup_teams = dict(getattr(team_model, "teams", {}))
+            # For the game pages (2026-12-08): who each club is missing and
+            # what the layer did, as applied (1.0 when the layer is off).
+            for club in sorted(set(lineups.attack_factors) | set(lineups.defence_factors) | set(lineups.absent)):
+                team_lineups.append({
+                    "club": club,
+                    "attack": round(lineups.attack_factors.get(club, 1.0), 4) if TEAM_LINEUP_LAYER_ON else 1.0,
+                    "defence": round(lineups.defence_factors.get(club, 1.0), 4) if TEAM_LINEUP_LAYER_ON else 1.0,
+                    "absent": list(lineups.absent.get(club, [])),
+                })
             # Tonight's listed starter in place of the team's goalies
             # together (Cooper, 2026-10-25), from Daily Faceoff's listing.
             for line in apply_starters(
@@ -837,6 +847,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(line)
             goalie_teams = dict(getattr(team_model, "teams", {}))
             strong_defence_clubs = strong_defences(goalie_teams)
+            if not TEAM_GOALIE_LAYER_ON and hasattr(team_model, "teams"):
+                # Off from 2026-12-08 (`team_ratings.TEAM_GOALIE_LAYER_ON`):
+                # the starter still picks the strong defences above, but the
+                # team prices go back to the table before the starters.
+                team_model.teams.clear()
+                team_model.teams.update(lineup_teams)
+                goalie_teams = dict(lineup_teams)
+                print("Starting goalies: not applied to team prices (layer off since 2026-12-08).")
             print(
                 "Defences in the league's better half tonight (starter included): "
                 + (", ".join(sorted(strong_defence_clubs)) or "none")
@@ -1065,6 +1083,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     card.team_ratings = team_ratings
     card.team_factors = team_factors
+    card.team_lineups = team_lineups
     if team_ratings == "goals":
         # The reason (a path, a date) is printed above, not carried on the
         # card, so a reproduced card stays byte-identical.

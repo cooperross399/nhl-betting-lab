@@ -699,6 +699,10 @@ class GamedayCard:
     #: (`factor_breakdown.slate_breakdowns`), for the public game pages. A
     #: description of the team model, never a selection or a stake.
     team_factors: list[dict[str, Any]] = field(default_factory=list)
+    #: Each club's lineup layer tonight (Cooper, 2026-12-08): `club`, the
+    #: attack and defence multipliers applied and the recent regulars not on
+    #: tonight's lines, for the game pages. A description, never a stake.
+    team_lineups: list[dict[str, Any]] = field(default_factory=list)
     #: Cooper's Due List (2026-10-07): an UNSTAKED list he picks from.
     #: `drought_built` tells a card that built the list (possibly empty) from
     #: one that never asked, which renders no section. Nothing here is a best
