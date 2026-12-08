@@ -2225,7 +2225,19 @@ TOTAL_UNDER_LINES = (5.5, 6.5)
 TOTAL_UNDER_MIN_EDGE = 0.06
 
 
-def total_side(total: dict) -> str | None:
+#: The board calls a total only when the better side's expected return at the
+#: best price is at least this (Cooper, 2026-12-08, "all": "call an over or
+#: under only when the model's edge is 4% or more, and show no call
+#: otherwise"). Replayed on the forward ledger's main lines, 2026-10-22 to
+#: 12-06, 1u: every game -12.6u over 332 (+0.7u / -13.3u by half, split at
+#: 11-15); a 4% floor -0.8u over 164 (+0.4u / -1.2u). No demonstrated edge.
+#: Applies to boards from TOTAL_CALL_FROM; earlier nights keep their grading
+#: (every game, Cooper's 2026-11-25 rule).
+TOTAL_CALL_MIN_EDGE = 0.04
+TOTAL_CALL_FROM = "2026-12-09"
+
+
+def total_side(total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE) -> str | None:
     """The side of the total the board calls: the one whose price the
     model's chance beats by more (expected return per unit at the best
     price), or None without both prices and a chance.
@@ -2247,6 +2259,9 @@ def total_side(total: dict) -> str | None:
     def ret(prob: float, american: float) -> float:
         return prob * (1 + (american / 100.0 if american > 0 else 100.0 / abs(american))) - 1
 
+    best = max(ret(p, over), ret(1 - p, under))
+    if min_edge is not None and best < min_edge:
+        return NO_TOTAL_CALL
     if ret(p, over) >= ret(1 - p, under):
         return "over"
     # Every game gets a call (Cooper, 2026-11-25: "i want the model to have
@@ -2261,14 +2276,17 @@ def total_side(total: dict) -> str | None:
     return "under"
 
 
-def graded_total_side(total: dict) -> str | None:
+def graded_total_side(total: dict, day: str | None = None) -> str | None:
     """The side a settled board's total is graded on: the model's
     better-return side at the frozen prices (total_side), so every game of
     the season is graded by one rule, the boards frozen with no call
     ("none", 2026-11-11 to 11-25) and those frozen before `side` existed
     (to 2026-11-05) included. A board without both prices and a chance falls
     back to its frozen side, then to the projection against the line."""
-    side = total_side(total)
+    if day is not None and str(day) >= TOTAL_CALL_FROM:
+        side = total_side(total)
+        return side if side in ("over", "under") else None
+    side = total_side(total, min_edge=None)
     if side in ("over", "under"):
         return side
     if total.get("side") in ("over", "under"):
@@ -2385,7 +2403,7 @@ def settle(day: date, history_dir: Path, *, processed: Path | None = None) -> di
                "away": {"abbr": aa, "projGoals": g["away"]["projGoals"], "final": as_},
                "home": {"abbr": ha, "projGoals": g["home"]["projGoals"], "final": hs}}
         tot = g.get("total")
-        proj_side = graded_total_side(tot) if tot and isinstance(tot.get("current"), (int, float)) else None
+        proj_side = graded_total_side(tot, day.isoformat()) if tot and isinstance(tot.get("current"), (int, float)) else None
         if proj_side:
             total_goals = hs + as_
             res = "push" if total_goals == tot["current"] else "over" if total_goals > tot["current"] else "under"
@@ -2673,12 +2691,26 @@ def parlay_tracker_rows(processed: Path | None) -> list[dict]:
         graded = points_parlay.grade_legs(points_parlay.load_legs(Path(processed)), ledger)
         nights = points_parlay.parlay_nights(graded)
         short = points_parlay.parlay_nights(points_parlay.short_legs(graded))
+        two = points_parlay.parlay_nights(points_parlay.short_legs(graded, points_parlay.TWO_LEGS))
     except (OSError, ValueError, KeyError, pd.errors.ParserError):
         return []
     to_result = {"won": "win", "lost": "loss"}
     out: list[dict] = []
     # The short version (Cooper, 2026-12-08, item 1): each night's three
     # highest-chance legs, its own group, no legRows (a leg is ranked once).
+    # The suggested 2-leg play (Cooper, 2026-12-08, "all"): its own group too.
+    for n in two:
+        result = to_result.get(n.get("result"))
+        price = _real(n.get("american_odds"))
+        if result is None or not price:
+            continue
+        settled = n["legs_won"] + n["legs_lost"]
+        out.append(restake({"date": n["date"], "group": "parlay2", "market": "points_parlay_2",
+                            "propType": "2-leg points parlay",
+                            "label": f"2-leg points parlay, {n['legs_won']} of {settled} legs hit",
+                            "legs": n["legs"], "legsWon": n["legs_won"], "legsLost": n["legs_lost"],
+                            "players": [p.get("player") for p in n.get("players") or []],
+                            "price": price, "result": result, "staked": 0.0, "units": 0.0}))
     for n in short:
         result = to_result.get(n.get("result"))
         price = _real(n.get("american_odds"))
@@ -3064,7 +3096,8 @@ TEAM_PICK_DEFAULT_UNITS = 1.0
 #: The tracker's groups: the card's team best bets, its prop best bets, and
 #: the Due List at its notional DUE_LIST_STAKE. Leans are never tracked.
 TRACKER_GROUPS = {"team": "Team picks", "props": "Player props", "due": "Due List", "hot": "Hot List",
-                  "parlay": "Points parlay", "parlay3": "3-leg points parlay"}
+                  "parlay": "Points parlay", "parlay3": "3-leg points parlay",
+                  "parlay2": "2-leg points parlay"}
 
 #: Price bands, by the American price taken.
 PRICE_BANDS = ((-10_000, -151, "−150 and shorter"), (-150, -111, "−149 to −111"), (-110, 110, "−110 to +110"),
@@ -3082,13 +3115,42 @@ TRACKED_STAKE_RULE = ("1u, to win 1u on a minus price; props +200 to +500 0.6u, 
 def restake(row: dict) -> dict:
     """One tracker row restated at RECORD_STAKE (to win it on a minus price),
     from its own price and result: a row kept at the card's stake reads the same."""
-    stake = prop_stake(row.get("price")) if row.get("group") in ("due", "hot", "props", "leans", "parlay", "parlay3") else RECORD_STAKE
+    stake = prop_stake(row.get("price")) if row.get("group") in ("due", "hot", "props", "leans", "parlay", "parlay3", "parlay2") else RECORD_STAKE
     got = record_units(row.get("price"), row.get("result"), stake=stake)
     if got is None:
         return row
     out = {k: v for k, v in row.items() if k != "stakeAssumed"}
     out.update(staked=round(got[1], 4), units=round(got[0], 2))
     return out
+
+
+def price_moved_record(rows: list[dict]) -> dict | None:
+    """What the price moving costs the best bets (Cooper, 2026-12-08, "all":
+    "track 'bet down to' for staked bets"): every graded team or prop best
+    bet that carries a bet-down-to price, its units at the card's price
+    against the same result at the bet-down-to price (the worst price the
+    card would still take), each at the record's stake for its price.
+    None when no best bet carries one."""
+    at_card = at_floor = 0.0
+    bets = 0
+    for r in rows:
+        if r.get("group") not in ("team", "props") or r.get("result") not in ("win", "loss", "push"):
+            continue
+        price, floor = r.get("price"), r.get("betDownTo")
+        if not isinstance(floor, (int, float)) or isinstance(floor, bool):
+            continue
+        stake = (lambda p: prop_stake(p) if r.get("group") == "props" else RECORD_STAKE)
+        card = record_units(price, r["result"], stake=stake(price))
+        worst = record_units(floor, r["result"], stake=stake(floor))
+        if card is None or worst is None:
+            continue
+        bets += 1
+        at_card += card[0]
+        at_floor += worst[0]
+    if not bets:
+        return None
+    return {"bets": bets, "unitsAtCard": round(at_card, 2), "unitsAtDownTo": round(at_floor, 2),
+            "cost": round(at_card - at_floor, 2)}
 
 
 def tracker_rows(results: dict) -> list[dict]:
@@ -3250,7 +3312,7 @@ def tracker(rows: list[dict], *, nights: int, generated_at: str | None = None) -
         return f"{'Due List · ' if r['group'] == 'due' else 'Hot List · ' if r['group'] == 'hot' else ''}{r.get('propType')}"
 
     def player_key(r):
-        if r["group"] in ("team", "parlay", "parlay3"):
+        if r["group"] in ("team", "parlay", "parlay3", "parlay2"):
             return [None]
         return [str(r.get("playerId") or r.get("player"))]
 
@@ -3731,11 +3793,14 @@ def main(argv: list[str] | None = None) -> int:
     if ledger_due:
         tracked[:] = [r for r in tracked if r.get("group") != "due"] + ledger_due
     # The daily points parlay, one row a settled night (parlay_tracker_rows).
-    tracked[:] = [r for r in tracked if r.get("group") not in ("parlay", "parlay3")] + parlay_tracker_rows(processed)
+    tracked[:] = [r for r in tracked if r.get("group") not in ("parlay", "parlay3", "parlay2")] + parlay_tracker_rows(processed)
     tracked_page = tracker(tracked, nights=season["nights"])
     closing = closing_line_record(Path(args.lab) / "data" / "outputs" / "clv_by_market.json")
     if closing:
         tracked_page["closingLine"] = closing
+    moved = price_moved_record(tracked)
+    if moved:
+        tracked_page["priceMoved"] = moved
     (out / "tracker.json").write_text(json.dumps(tracked_page, indent=1, ensure_ascii=False), encoding="utf-8")
     # Every season record's units and what it risked, at the stake in force,
     # in the run log (so a change of stake can be read off a run).

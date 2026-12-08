@@ -398,7 +398,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--history-dir", type=Path, default=Path("dist/data/history"))
     parser.add_argument("--ledger", type=Path, nargs="*", default=[])
     parser.add_argument("--skip-props", action="store_true")
+    parser.add_argument("--window-from", default=None,
+                        help="score only wagers frozen from this day (YYYY-MM-DD); "
+                             "for re-scoring a layer that came back on, e.g. the lineup layer from 2026-12-07")
     args = parser.parse_args(argv)
+    global WINDOW_FROM
+    if args.window_from:
+        from datetime import date as _date
+        WINDOW_FROM = _date.fromisoformat(str(args.window_from)).isoformat()
     from nhl_betting_lab.providers.team_names import load_team_name_map
 
     ledger = load_ledger(args.ledger, args.processed_dir)
@@ -416,6 +423,13 @@ def main(argv: list[str] | None = None) -> int:
     if not team.empty:
         for layer in (*TEAM_LAYERS, *PARTIAL_LAYERS):
             results[layer] = score(team, "model_probability", layer)
+        # The goalie layer split by market (2026-12-08, "all"): it came off the
+        # team prices on its moneyline-and-totals result; this asks whether
+        # it still helps the totals alone.
+        for market in ("moneyline", "total_goals"):
+            part = team[team["market"] == market]
+            if not part.empty:
+                results[f"goalies|{market}"] = score(part, "model_probability", "goalies")
     if not args.skip_props:
         props, notes["props"] = props_counterfactuals(wagers, ledger, args.processed_dir, args.output_dir, team_names)
         if not props.empty:

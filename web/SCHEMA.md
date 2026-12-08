@@ -503,4 +503,5 @@ games[].missing  {away, home} | absent — each side's {absent: [names], attackP
 
 tracker.json.closingLine  {wagers, games, beatRate, beatLow, beatHigh, meanClv, clvLow, clvHigh} | absent —
                  the card's best-bet bar against the closing line, from clv_by_market.json's `best_bar` (counts and
-                 rates only). Group "parlay3" rows: each night's three highest-chance legs of the points parlay.
+                 rates only). Group "parlay3" rows: each night's three highest-chance legs of the points parlay;
+                 group "parlay2" the two highest (the suggested play).

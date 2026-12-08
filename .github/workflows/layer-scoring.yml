@@ -19,6 +19,11 @@ on:
   schedule:
     - cron: "30 0 * * 1"
   workflow_dispatch:
+    inputs:
+      window_from:
+        description: "Score only wagers frozen from this day (YYYY-MM-DD); empty for the full window"
+        required: false
+        default: ""
   pull_request:
     paths:
       - "scripts/run_layer_scoring.py"
@@ -77,10 +82,11 @@ jobs:
       - name: Score every layer
         env:
           PYTHONPATH: src
+          WINDOW_FROM: ${{ inputs.window_from || '' }}
         run: |
           set -u
           status=0
-          python scripts/run_layer_scoring.py --history-dir dist/data/history || status=$?
+          python scripts/run_layer_scoring.py --history-dir dist/data/history ${WINDOW_FROM:+--window-from "$WINDOW_FROM"} || status=$?
           if [ -s data/outputs/layer_scoring.md ]; then
             cat data/outputs/layer_scoring.md >> "$GITHUB_STEP_SUMMARY"
           fi
