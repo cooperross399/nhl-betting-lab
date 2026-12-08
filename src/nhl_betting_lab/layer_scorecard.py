@@ -40,6 +40,8 @@ LAYER_LABELS = {
     "self_learning": "Self-learning, by side (#383, #427)",
     "form@0.5": "Last-five team form at half strength (row = the full layer against half)",
     "form@0.25": "Last-five team form at a quarter (row = the full layer against a quarter)",
+    "goalies|moneyline": "Tonight's starting goalies, moneyline only",
+    "goalies|total_goals": "Tonight's starting goalies, game totals only",
 }
 
 

@@ -416,6 +416,13 @@ def main(argv: list[str] | None = None) -> int:
     if not team.empty:
         for layer in (*TEAM_LAYERS, *PARTIAL_LAYERS):
             results[layer] = score(team, "model_probability", layer)
+        # The goalie layer split by market (2026-12-08, "all"): it came off the
+        # team prices on its moneyline-and-totals result; this asks whether
+        # it still helps the totals alone.
+        for market in ("moneyline", "total_goals"):
+            part = team[team["market"] == market]
+            if not part.empty:
+                results[f"goalies|{market}"] = score(part, "model_probability", "goalies")
     if not args.skip_props:
         props, notes["props"] = props_counterfactuals(wagers, ledger, args.processed_dir, args.output_dir, team_names)
         if not props.empty:

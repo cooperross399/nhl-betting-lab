@@ -90,6 +90,12 @@ NIGHTS_SHOWN = 10
 #: The short version tracked beside the full parlay (Cooper, 2026-12-08:
 #: "all 6", item 1): each night's legs with the highest learned chance.
 SHORT_LEGS = 3
+#: The suggested play (Cooper, 2026-12-08, "all"): each night's two legs with
+#: the highest learned chance. Replayed walk-forward on the forward ledger,
+#: 2026-10-14 to 12-06, 52 nights at 1u: 2 legs -7.4u (17 won; -5.8u / -1.5u
+#: by half) against 3 legs -12.9u and the full parlay -42.7u. Still losing,
+#: as every leg pays the book's margin: no demonstrated edge.
+TWO_LEGS = 2
 #: Where the legs are recorded, one file a day (first card of the day stands).
 RECORD_DIRNAME = "points_parlay"
 SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "points_parlay" / "seed.csv"
@@ -391,6 +397,13 @@ def parlay_record(graded: pd.DataFrame) -> dict[str, Any]:
                        "lost": sum(n["result"] == "lost" for n in short),
                        "units": round(sum(n["units"] for n in short), 4),
                        "staked": round(sum(float(n["stake"]) for n in short), 4)}
+    two = [n for n in parlay_nights(short_legs(graded, TWO_LEGS)) if n["result"] in ("won", "lost")
+           and n["units"] is not None]
+    record["two"] = {"legs": TWO_LEGS,
+                     "won": sum(n["result"] == "won" for n in two),
+                     "lost": sum(n["result"] == "lost" for n in two),
+                     "units": round(sum(n["units"] for n in two), 4),
+                     "staked": round(sum(float(n["stake"]) for n in two), 4)}
     return record
 
 
@@ -844,6 +857,18 @@ def render_section(
             "independent; books often cap a parlay's payout below the full price.",
             "",
         ]
+        two = short_parlay(parlay.legs, TWO_LEGS)
+        if two:
+            t_price, t_chance, t_stake = combined(two)  # type: ignore[misc]
+            lines += [
+                f"**Suggested play, {len(two)} legs** (the two highest chances above; "
+                "fewer legs pay the book's margin fewer times): "
+                + ", ".join(f"{leg['player']}{_line_text(leg)} {_price_text(float(leg['american_odds']))}"
+                            for leg in two)
+                + f". Combined {_price_text(t_price)}; chance {t_chance * 100:.1f}%. "
+                f"Tracked at {t_stake:g}u.",
+                "",
+            ]
         short = short_parlay(parlay.legs)
         if short:
             s_price, s_chance, s_stake = combined(short)  # type: ignore[misc]
@@ -908,6 +933,11 @@ def render_learning(learning: ParlayLearning | None) -> list[str]:
             out.append(f"Short version ({short['legs']} legs, the highest chances each night, "
                        f"graded back to the first night): {short['won']}-{short['lost']}, "
                        f"{float(short['units']):+.2f}u on {float(short['staked']):.2f}u risked.")
+        two = rec.get("two") or {}
+        if two.get("won", 0) + two.get("lost", 0):
+            out.append(f"Suggested play ({two['legs']} legs, graded back to the first night): "
+                       f"{two['won']}-{two['lost']}, "
+                       f"{float(two['units']):+.2f}u on {float(two['staked']):.2f}u risked.")
     nights = [n for n in rec.get("nights") or [] if n.get("result") != "pending"]
     if nights:
         out += ["", "| Night | Legs | Legs hit | Price | Tracked at | Result |",

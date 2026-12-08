@@ -127,9 +127,11 @@ def test_the_total_side_is_the_better_return_not_the_projection() -> None:
     # Projected 6.6 against 6.5 calls the over on the old rule; the model's
     # chance of the over is 48%, and the under at -105 is the better return.
     total = {"current": 6.5, "proj": 6.6, "overProb": 0.48, "overPrice": -115, "underPrice": -105}
-    # Since 2026-11-25 every game gets a call: the under here, though it is
-    # short of the card's 6% bar.
-    assert site.total_side(total) == "under"
+    # Graded every game from 2026-11-25 (min_edge=None, the history rule):
+    # the under here. From 2026-12-09 the board calls a total only at a 4%
+    # edge, which this under (+2%) does not reach.
+    assert site.total_side(total, min_edge=None) == "under"
+    assert site.total_side(total) == site.NO_TOTAL_CALL
     assert site.total_side({**total, "overProb": 0.56}) == "over"
     assert site.total_side({**total, "underPrice": None}) is None
 
@@ -187,8 +189,8 @@ def test_the_site_and_the_card_share_the_under_rule() -> None:
     assert site.TOTAL_UNDER_MIN_EDGE == card.TOTAL_UNDER_MIN_EDGE
     total = {"current": 6.5, "proj": 6.0, "overProb": 0.40, "overPrice": -115, "underPrice": -105}
     assert site.total_side(total) == "under"
-    # The board calls the under on any line now; the card's listing rule is
-    # the card's.
+    # The board calls the under on any line at a 4% edge; the card's listing
+    # rule is the card's.
     assert site.total_side({**total, "current": 6.0}) == "under"
 
 
