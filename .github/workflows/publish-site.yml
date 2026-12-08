@@ -359,6 +359,22 @@ jobs:
           python scripts/build_datasets.py
           python scripts/build_early_lists.py
 
+      - name: Capture tonight's team lines for the game pages
+        # Cooper, 2026-12-08: every game page shows each club's forward lines,
+        # D pairs and power-play units, kept current until puck drop. Daily
+        # Faceoff's team pages, free (no credit, no account), read on every
+        # build into data/processed/line_combinations, which the board reads
+        # (web/build_site_json.py::read_lineups). Site Odds Watch rebuilds the
+        # site every half hour through the afternoon and evening, so the
+        # lines follow. Soft: on any failure the pages show the lines the
+        # restored state carries, or none.
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/capture_line_combinations.py || echo "::warning::Tonight's lines could not all be read from Daily Faceoff; the game pages show what was captured."
+
       - name: Restore cached play-by-play
         # The NHL play-by-play the team ratings are built from. Shadow Stats
         # and this workflow save it; a cold cache is about four thousand

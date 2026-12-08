@@ -89,5 +89,5 @@ def test_the_watch_refreshes_lines_from_noon() -> None:
 
 def test_the_game_page_shows_live_lines_and_rereads_the_board() -> None:
     page = (PROJECT_ROOT / "web" / "Game.dc.html").read_text(encoding="utf-8")
-    assert "Live lines" in page and "{{ liveNote }}" in page
+    assert "Live odds" in page and "{{ liveNote }}" in page
     assert "g.liveLines" in page and "120000" in page

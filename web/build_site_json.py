@@ -377,6 +377,106 @@ def earliest_capture(processed: Path, day: date) -> list[dict]:
     return [r for moment, r in stamped if moment == first[key(r)]]
 
 
+#: Where `scripts/capture_line_combinations.py` writes tonight's Daily Faceoff
+#: lines (`nhl_betting_lab.lineups.LINES_DIRNAME`), one file per league day.
+LINE_COMBINATIONS = "line_combinations"
+#: Players Cooper reports not playing (`data/points_parlay/out.csv`).
+REPORTED_OUT = Path("data") / "points_parlay" / "out.csv"
+#: Left to right within a line, so a line reads LW - C - RW and a pair LD - RD.
+_SLOT = {"lw": 0, "c": 1, "rw": 2, "ld": 0, "rd": 1}
+
+
+def _name_key(name: object) -> str:
+    import unicodedata
+    folded = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z]", "", folded.casefold())
+
+
+def reported_out_names(lab: Path, day: date) -> set[str]:
+    """Name keys of the players Cooper reports out on `day`; empty without the file."""
+    path = Path(lab) / REPORTED_OUT
+    if not path.is_file():
+        return set()
+    try:
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return set()
+    return {_name_key(r.get("player")) for r in rows
+            if str(r.get("date") or "").strip() == day.isoformat() and str(r.get("player") or "").strip()}
+
+
+def read_lineups(processed: Path, day: date, reported_out: set[str] | frozenset[str] = frozenset()) -> dict[str, dict]:
+    """`{board abbreviation: lineup}` from tonight's newest Daily Faceoff capture.
+
+    Each lineup is `{updatedAt, forwards: [[names] x4], defence: [[names] x3],
+    powerPlay: [[names] x2], out: [{name, status}]}`, every line left to right.
+    A player Cooper reports out is taken off the lines and listed as out.
+    `{}` when there is no capture for the day or it cannot be read; a club
+    whose page listed no forward line is left off.
+    """
+    path = Path(processed) / LINE_COMBINATIONS / f"{day.isoformat()}.csv"
+    if not path.is_file():
+        return {}
+    try:
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return {}
+    by_name: dict[str, str] = {_team_key("Utah Hockey Club"): "UTA"}
+    for abbr, (full, short, *_rest) in TEAMS.items():
+        by_name[_team_key(full)] = abbr
+        by_name.setdefault(_team_key(short), abbr)
+    clubs: dict[str, list[tuple[int, dict]]] = {}
+    for i, r in enumerate(rows):
+        abbr = str(r.get("team_abbreviation") or "").strip().upper()
+        if abbr not in TEAMS:
+            abbr = by_name.get(_team_key(r.get("team_name")), "")
+        if abbr and str(r.get("retrieved_at") or "").strip():
+            clubs.setdefault(abbr, []).append((i, r))
+    out: dict[str, dict] = {}
+    for abbr, items in clubs.items():
+        newest = max(str(r.get("retrieved_at")).strip() for _i, r in items)
+        items = [(i, r) for i, r in items if str(r.get("retrieved_at")).strip() == newest]
+        groups: dict[str, list[tuple[int, int, str]]] = {}
+        hurt: dict[str, str] = {}
+        for i, r in items:
+            name = str(r.get("player") or "").strip()
+            if not name:
+                continue
+            status = str(r.get("injury_status") or "").strip()
+            gtd = str(r.get("game_time_decision") or "").strip().casefold() in {"true", "1", "yes"}
+            if _name_key(name) in reported_out:
+                hurt.setdefault(name, "Out")
+                continue
+            if status:
+                hurt.setdefault(name, status.upper() if len(status) <= 4 else status.title())
+                continue
+            if gtd:
+                hurt.setdefault(name, "Game-time decision")
+            slot = _SLOT.get(str(r.get("position_identifier") or "").strip().casefold(), 9)
+            groups.setdefault(str(r.get("group_identifier") or "").strip().casefold(), []).append((slot, i, name))
+
+        def line(group: str) -> list[str]:
+            seen: list[str] = []
+            for _slot, _i, name in sorted(groups.get(group, [])):
+                if name not in seen:
+                    seen.append(name)
+            return seen
+
+        forwards = [line(f"f{n}") for n in range(1, 5)]
+        if not any(forwards):
+            continue
+        out[abbr] = {
+            "updatedAt": newest,
+            "forwards": [f for f in forwards if f],
+            "defence": [d for d in (line(f"d{n}") for n in range(1, 4)) if d],
+            "powerPlay": [p for p in (line(f"pp{n}") for n in range(1, 3)) if p],
+            "out": [{"name": n, "status": s} for n, s in hurt.items()],
+        }
+    return out
+
+
 def live_lines(featured: list[dict], home: str, away: str) -> dict | None:
     """The game's live lines for its preview page (Cooper, 2026-12-07: "live
     up-to-date lines on each game preview").
@@ -1049,6 +1149,9 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
     # Tonight's starters as Daily Faceoff lists them, re-read on every build so
     # an afternoon confirmation replaces the morning's projection.
     starters = read_starting_goalies(lab / "data" / "processed", day)
+    # Tonight's lines, D pairs and power-play units (Cooper, 2026-12-08), re-read
+    # on every build so the game pages follow Daily Faceoff until puck drop.
+    lineups = read_lineups(lab / "data" / "processed", day, reported_out_names(lab, day)) if not preseason else {}
     lab_model, thin = None, False
     team_table = read_team_table(lab / "data" / "processed")
     home_key = away_key = ""
@@ -1105,6 +1208,8 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
             row["drought"] = drought_for_game(drought_listed, h, a, begun)
             if hot_listed is not None:
                 row["hot"] = hot_for_game(hot_listed, h, a, begun)
+            if h in lineups or a in lineups:
+                row["lineup"] = {"away": lineups.get(a), "home": lineups.get(h)}
         if not preseason and lab_model and row["gameType"] == REGULAR_SEASON_GAME_TYPE:
             home_key = lab_model["resolve"](f"{home.get('placeName', {}).get('default', '')} {home.get('commonName', {}).get('default', '')}".strip()) or h
             away_key = lab_model["resolve"](f"{away.get('placeName', {}).get('default', '')} {away.get('commonName', {}).get('default', '')}".strip()) or a
@@ -2431,7 +2536,32 @@ def parlay_tracker_rows(processed: Path | None) -> list[dict]:
                             "label": f"Points parlay, {n['legs_won']} of {settled} legs hit",
                             "legs": n["legs"], "legsWon": n["legs_won"], "legsLost": n["legs_lost"],
                             "players": [p.get("player") for p in n.get("players") or []],
+                            "legRows": parlay_leg_rows(n),
                             "price": price, "result": result, "staked": 0.0, "units": 0.0}))
+    return out
+
+
+def parlay_leg_rows(night: dict) -> list[dict]:
+    """Each settled leg of one parlay night (Cooper, 2026-12-08: "which
+    players are treating us the best in these parlays and vice versa"): the
+    player, whether his leg hit, and what the leg alone would have returned
+    at its own price on the 1u ladder. A void or pending leg is left out.
+    Nothing is bet; the Record page sums these by player."""
+    to_result = {"won": "win", "lost": "loss", "push": "push"}
+    out: list[dict] = []
+    for leg in night.get("players") or []:
+        result = to_result.get(str(leg.get("outcome") or ""))
+        name = str(leg.get("player") or "").strip()
+        price = _real(leg.get("american_odds"))
+        if result is None or not name:
+            continue
+        row = {"group": "parlay", "player": name, "result": result, "staked": 0.0, "units": 0.0}
+        if price:
+            row = restake({**row, "price": price})
+        line = _real(leg.get("line"))
+        if line is not None and line != 0.5:
+            row["line"] = line
+        out.append(row)
     return out
 
 
