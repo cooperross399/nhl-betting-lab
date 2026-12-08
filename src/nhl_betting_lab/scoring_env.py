@@ -12,7 +12,7 @@ over the games the models were fitted on:
 * **reference**: every regular-season game before tonight (the window the
   props model's rates and the team model's league total are fitted on);
 * **target**: reference x (1 + w x (recent / reference - 1)), with
-  w = games / (games + `ENV_SHRINKAGE_GAMES`), so three weeks of games keep
+  w = games / (games + `ENV_SHRINKAGE_GAMES`), so two weeks of games keep
   only part of their move.
 
 A prop's expected count is multiplied by target / (the model's own league
@@ -41,10 +41,13 @@ from collections.abc import Mapping
 
 import pandas as pd
 
-#: Days of league games the recent rate reads.
-ENV_DAYS = 21
-#: Regular-season games at which the recent move counts half.
-ENV_SHRINKAGE_GAMES = 150
+#: Days of league games the recent rate reads. 21 until 2026-12-08, when
+#: Cooper approved reacting faster in both directions ("all 5"); see the
+#: CLAUDE.md entry of that day for the replay on the season's totals.
+ENV_DAYS = 14
+#: Regular-season games at which the recent move counts half (150 until
+#: 2026-12-08).
+ENV_SHRINKAGE_GAMES = 75
 #: The multiplier on an expected count is read inside this range.
 ENV_RANGE = (0.90, 1.12)
 #: Fewer recent games than this and nothing moves (opening week).

@@ -84,6 +84,10 @@ PRICE_LOW, PRICE_HIGH = -160.0, 600.0
 CUT_ROI_POINTS = 0.02
 TOO_FEW = 30
 TEAM_LAYERS = ("home_ice", "form", "rest", "lineup", "goalies", "referees", "posthockey")
+#: Lighter settings of a layer, scored as "keep this share of its step"
+#: (Cooper, 2026-12-08, "all 5": retest team form at a lighter setting).
+#: `form@0.5` is the card with half of last-five team form's step.
+PARTIAL_LAYERS = {"form@0.5": ("form", 0.5), "form@0.25": ("form", 0.25)}
 
 
 def implied(american: float) -> float:
@@ -215,7 +219,7 @@ def team_counterfactuals(wagers: pd.DataFrame, history: Path, team_names: dict) 
         return team.iloc[0:0], note
     team["home_abbr"] = team["home_team"].map(lambda n: resolve_team(n, team_names))
     team["away_abbr"] = team["away_team"].map(lambda n: resolve_team(n, team_names))
-    for layer in TEAM_LAYERS:
+    for layer in (*TEAM_LAYERS, *PARTIAL_LAYERS):
         team[layer] = np.nan
     keep = []
     for path in sorted(history.glob("20??-??-??.json")):
@@ -248,17 +252,19 @@ def team_counterfactuals(wagers: pd.DataFrame, history: Path, team_names: dict) 
                 row = team.loc[idx]
                 prob = float(row["model_probability"])
                 side = str(row["selection"])
-                for layer in TEAM_LAYERS:
-                    i = by_key.get(layer)
+                variants = [(layer, layer, 1.0) for layer in TEAM_LAYERS]
+                variants += [(name, base, 1.0 - keep) for name, (base, keep) in PARTIAL_LAYERS.items()]
+                for layer, base, share in variants:
+                    i = by_key.get(base)
                     if i is None or i == 0:
                         team.at[idx, layer] = prob
                         continue
                     if row["market"] == "moneyline":
-                        delta = float(steps[i].get("delta") or 0.0)
+                        delta = share * float(steps[i].get("delta") or 0.0)
                         moved = prob - delta if side == "home" else prob + delta
                     else:
                         line = float(row["line"])
-                        mu_without = mu_full - (goals[i] - goals[i - 1])
+                        mu_without = mu_full - share * (goals[i] - goals[i - 1])
                         shift = poisson_over(mu_full, line) - poisson_over(mu_without, line)
                         moved = prob - shift if side == "over" else prob + shift
                     team.at[idx, layer] = min(max(moved, 0.001), 0.999)
@@ -408,7 +414,7 @@ def main(argv: list[str] | None = None) -> int:
 
     team, notes["team"] = team_counterfactuals(wagers, args.history_dir, team_names)
     if not team.empty:
-        for layer in TEAM_LAYERS:
+        for layer in (*TEAM_LAYERS, *PARTIAL_LAYERS):
             results[layer] = score(team, "model_probability", layer)
     if not args.skip_props:
         props, notes["props"] = props_counterfactuals(wagers, ledger, args.processed_dir, args.output_dir, team_names)

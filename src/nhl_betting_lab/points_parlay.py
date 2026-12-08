@@ -114,6 +114,15 @@ ONE_POINT_UNPARLAYABLE = (
 #: for the scorers whose 1+ point is this likely. A rule picked on Cooper's
 #: word (2026-12-03), not measured.
 ONE_POINT_SHORTEST = -175.0
+#: Among a game's plain legs (no Due or Hot List reason, which still comes
+#: first, as Cooper asked), one priced at this or shorter is preferred; a
+#: game with none keeps its best leg as before, so every game still has a
+#: leg. Cooper approved retesting the parlay (2026-12-08, "all
+#: 5"): replayed walk-forward on the forward ledger, 2026-10-14 to 12-06,
+#: legs no longer than -130 lost less in both halves of the season (full
+#: parlay -34.2u against -47.6u at 1u a night; 3 legs -11.9u against
+#: -17.9u). Still losing: no demonstrated edge.
+ONE_POINT_LONGEST = -130.0
 #: The legs as Cooper actually bet them, where they differ from the card's
 #: (date, player, line); price and model chance are read off the ledger.
 AS_BET_PATH = SEED_PATH.with_name("as_bet.csv")
@@ -708,9 +717,10 @@ def build_points_parlay(
         else:
             leg["chance"] = round(plain_chance, 4)
         current = chosen.get(game)
-        rank = (bool(leg.get("why")), leg["chance"], price)
+        rank = (bool(leg.get("why")), price <= ONE_POINT_LONGEST, leg["chance"], price)
         if current is None or rank > (
-            bool(current.get("why")), current["chance"], current["american_odds"]
+            bool(current.get("why")), float(current["american_odds"]) <= ONE_POINT_LONGEST,
+            current["chance"], current["american_odds"]
         ):
             chosen[game] = leg
 
@@ -800,6 +810,7 @@ def render_section(
         "in past parlays. No player whose points line is usually 1.5 takes a leg ("
         + ", ".join(ONE_POINT_UNPARLAYABLE)
         + f", or anyone whose 1+ point is {_price_text(ONE_POINT_SHORTEST)} or shorter), "
+        f"and a game takes a leg priced {_price_text(ONE_POINT_LONGEST)} or shorter when it has one, "
         "nor anyone Daily Faceoff lists as injured, out or a game-time decision, "
         "or missing from his club's posted lines.",
         "",
