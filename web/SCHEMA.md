@@ -306,6 +306,11 @@ games[].hot      [] | absent — Cooper's Hot List (2026-11-19; nhl_betting_lab.
                  notional size the site records it at, prop_stake | null), modelChance, modelEdge (the card's own chance
                  of the over and its gap to the price | null). Graded the next morning like the Due List into
                  results.json hotList and tracker.json rows of group "hot". Unstaked: never a pick, never given units.
+games[].lineup   {away, home} | absent — tonight's team lines (Cooper, 2026-12-08), from the newest Daily Faceoff capture
+                 (data/processed/line_combinations/<day>.csv; Publish Site captures it on every build). Each side is null or
+                 {updatedAt (when this lab read the page), forwards: [[LW, C, RW] x up to 4], defence: [[LD, RD] x up to 3],
+                 powerPlay: [[names] x up to 2], out: [{name, status}]}. A player Cooper reports out (data/points_parlay/out.csv)
+                 is off the lines and listed as out. Read by Game.dc.html's "Lines tonight". No price.
                  The Board draws it inside the Due List view and panel through web/smooth_pages.py, rows labelled "Hot".
 droughtNote      one sentence shown above each game's list: the Due List rule (both bars, either lists him) and the
                  backtest headline, read from data/outputs/drought_rule_backtest.json

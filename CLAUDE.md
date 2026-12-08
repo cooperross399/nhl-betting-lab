@@ -4799,6 +4799,29 @@ Re-derive rather than trust if the data has moved.
   staking rule are unchanged. `tests/test_game_pages_show_live_lines.py`,
   `tests/test_tonights_lineups_reach_the_card.py`.
 
+- **2026-12-08: every game page shows each club's lines, and the Record
+  page ranks the points parlay's players (Cooper: "see i meant like team
+  lines like for playing like Line 1 thru Line 4, the D pairs, and
+  powerplay pairings", then "make sure that in the record page we can see
+  which players [are] treating us the best in these parlays and vice
+  versa").** Site only. `build_site_json.read_lineups` reads tonight's
+  newest Daily Faceoff capture (`data/processed/line_combinations/<day>.csv`)
+  into each club's forward lines (LW-C-RW), D pairs, power-play units and
+  who is out or a game-time decision; a player in `data/points_parlay/out.csv`
+  that day is off the lines and listed as out. The board carries it as
+  `games[].lineup` and `Game.dc.html` shows it under "Lines tonight" with
+  how long ago it was read. Publish Site now runs
+  `capture_line_combinations.py` on every build (free, soft, 4 minutes), so
+  Site Odds Watch's half-hourly rebuilds keep the lines current until puck
+  drop. The 2026-12-07 betting-odds section is renamed "Live odds". Each
+  parlay tracker row carries `legRows` (every settled leg: player, result,
+  the leg alone at its own price on the 1u ladder), and the Record page
+  shows "Carrying our parlays" / "Sinking our parlays" (players with 2+
+  legs) and a searchable "Points parlay legs by player" table. Nothing is
+  bet; the card, snapshot, ledger, model, edge bars and stakes are
+  unchanged. `tests/test_game_pages_show_team_lines.py`,
+  `tests/test_record_shows_parlay_players.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

@@ -520,7 +520,14 @@ class Component extends DCLogic {
     const byPlayer = groupBy(rows.filter((r) => r.playerId || r.player), (r) => String(r.playerId || r.player), (k, r) => (r.team ? `${r.player} (${r.team})` : r.player));
     const byMarket = groupBy(rows, (r) => (r.group === "team" ? `team:${r.market}` : `${r.market}:${r.side || ""}`), (k, r) => (r.group === "team" ? r.market : `${r.propType || r.market} ${r.side || ""}`.trim()));
     const half = (list, good) => { const q = list.filter((x) => x.bets >= 10 && (good ? x.units > 0 : x.units < 0)).sort((a, b) => (good ? b.units - a.units : a.units - b.units)).slice(0, 3); return { title: good ? "Treating us right" : "Treating us wrong", color: good ? "var(--win)" : "var(--alert)", none: q.length === 0, noneText: list.some((x) => x.bets >= 10) ? `Nobody in the ${good ? "black" : "red"} yet` : "Nobody has 10 bets yet", rows: q.map((x) => ({ name: x.label, record: rec(x), bets: `${x.bets} bets`, units: u2(x.units), color: colorOf(x.units) })) }; };
-    const panels = [["Teams", byTeam], ["Players", byPlayer], ["Markets", byMarket]].map(([title, list]) => ({ title, halves: [half(list, true), half(list, false)] }));
+    // Points parlay legs by player (Cooper, 2026-12-08: "which players are treating us the best in these parlays and vice versa").
+    // Every settled leg of every graded night (legRows), the record his legs went, and what each leg alone would have returned at its price.
+    const parlayLegs = all.filter((r) => r.group === "parlay").flatMap((r) => (Array.isArray(r.legRows) ? r.legRows : []).filter((x) => x && x.player && ["win", "loss", "push"].includes(x.result)));
+    const byParlayPlayer = groupBy(parlayLegs, (x) => x.player, (k) => k);
+    const legHalf = (good) => { const q = byParlayPlayer.filter((x) => x.bets >= 2 && (good ? x.w > x.l : x.l > x.w)).sort((a, b) => (good ? (b.w - b.l) - (a.w - a.l) || b.units - a.units : (b.l - b.w) - (a.l - a.w) || a.units - b.units)).slice(0, 5);
+      return { title: good ? "Carrying our parlays" : "Sinking our parlays", color: good ? "var(--win)" : "var(--alert)", none: q.length === 0, noneText: byParlayPlayer.some((x) => x.bets >= 2) ? `Nobody ${good ? "ahead" : "behind"} yet` : "Nobody has 2 legs yet", rows: q.map((x) => ({ name: x.label, record: `${x.w}–${x.l} legs`, bets: x.w + x.l ? `${Math.round((100 * x.w) / (x.w + x.l))}% hit` : "", units: u2(x.units), color: colorOf(x.units) })) }; };
+    const panels = [["Teams", byTeam], ["Players", byPlayer], ["Markets", byMarket]].map(([title, list]) => ({ title, halves: [half(list, true), half(list, false)] }))
+      .concat(byParlayPlayer.length ? [{ title: "Points parlay players", halves: [legHalf(true), legHalf(false)] }] : []);
 
     // Cumulative chart, every group regardless of filter (the filter picks the emphasised line).
     const W = 640, H = 240, L = 44, R = 632, TOP = 14, BOT = 216;
@@ -561,6 +568,7 @@ class Component extends DCLogic {
       mkTable("by-kind", "By type of bet", byKind, { noun: "kinds", extra: "Overs and unders are separate rows." }),
       mkTable("by-team", "By team", byTeam, { logos: true, noun: "teams", extra: "A game total counts under both teams." }),
       ...(byPlayer.length ? [mkTable("by-player", "By player", byPlayer, { search: true, noun: "players" })] : []),
+      ...(byParlayPlayer.length ? [mkTable("by-parlay-player", "Points parlay legs by player", byParlayPlayer, { search: true, noun: "players", extra: "Every settled leg of the daily points parlay. W–L is legs hit and missed; units are what each leg alone would have returned at its price (1u ladder, not bet)." })] : []),
       mkTable("by-month", "By month", byMonth, { noun: "months" }),
       // The Due List by group, live (Cooper, 2026-11-10): its category and the band it was listed in that night.
       ...(byDueGroup.length ? [mkTable("by-due-group", "Due List by group", byDueGroup, { noun: "groups", extra: "Grouped by category and last season's total. A group that lost in testing is tagged on the board." })] : []),
