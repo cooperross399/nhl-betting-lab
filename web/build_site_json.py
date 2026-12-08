@@ -435,46 +435,96 @@ def read_lineups(processed: Path, day: date, reported_out: set[str] | frozenset[
         if abbr and str(r.get("retrieved_at") or "").strip():
             clubs.setdefault(abbr, []).append((i, r))
     out: dict[str, dict] = {}
-    for abbr, items in clubs.items():
-        newest = max(str(r.get("retrieved_at")).strip() for _i, r in items)
-        items = [(i, r) for i, r in items if str(r.get("retrieved_at")).strip() == newest]
-        groups: dict[str, list[tuple[int, int, str]]] = {}
-        hurt: dict[str, str] = {}
-        for i, r in items:
-            name = str(r.get("player") or "").strip()
-            if not name:
-                continue
-            status = str(r.get("injury_status") or "").strip()
-            gtd = str(r.get("game_time_decision") or "").strip().casefold() in {"true", "1", "yes"}
-            if _name_key(name) in reported_out:
-                hurt.setdefault(name, "Out")
-                continue
-            if status:
-                hurt.setdefault(name, status.upper() if len(status) <= 4 else status.title())
-                continue
-            if gtd:
-                hurt.setdefault(name, "Game-time decision")
-            slot = _SLOT.get(str(r.get("position_identifier") or "").strip().casefold(), 9)
-            groups.setdefault(str(r.get("group_identifier") or "").strip().casefold(), []).append((slot, i, name))
-
-        def line(group: str) -> list[str]:
-            seen: list[str] = []
-            for _slot, _i, name in sorted(groups.get(group, [])):
-                if name not in seen:
-                    seen.append(name)
-            return seen
-
-        forwards = [line(f"f{n}") for n in range(1, 5)]
-        if not any(forwards):
+    for abbr, all_items in clubs.items():
+        stamps = sorted({str(r.get("retrieved_at")).strip() for _i, r in all_items})
+        lineup = _lineup_at(all_items, stamps[-1], reported_out)
+        if lineup is None:
             continue
-        out[abbr] = {
-            "updatedAt": newest,
-            "forwards": [f for f in forwards if f],
-            "defence": [d for d in (line(f"d{n}") for n in range(1, 4)) if d],
-            "powerPlay": [p for p in (line(f"pp{n}") for n in range(1, 3)) if p],
-            "out": [{"name": n, "status": s} for n, s in hurt.items()],
-        }
+        # What changed since the day's first read (Cooper, 2026-12-08, item 5).
+        first = _lineup_at(all_items, stamps[0], reported_out) if len(stamps) > 1 else None
+        lineup["changes"] = lineup_changes(first, lineup) if first else []
+        out[abbr] = lineup
     return out
+
+
+def _slots(lineup: dict) -> dict[str, str]:
+    """{player: slot} for one lineup, even strength first (L1-L4, D1-D3)."""
+    slots: dict[str, str] = {}
+    for prefix, key in (("L", "forwards"), ("D", "defence")):
+        for n, names in enumerate(lineup.get(key) or [], start=1):
+            for name in names:
+                slots.setdefault(name, f"{prefix}{n}")
+    return slots
+
+
+def lineup_changes(first: dict, now: dict, limit: int = 6) -> list[str]:
+    """Plain lines saying how a club's lines moved since the day's first read:
+    a skater moving between lines or pairs, one newly out, one back in, and
+    who joined or left the top power-play unit."""
+    before, after = _slots(first), _slots(now)
+    out_before = {o["name"] for o in first.get("out") or []}
+    out_now = {o["name"]: o.get("status") or "Out" for o in now.get("out") or []}
+    notes: list[str] = []
+    for name, slot in after.items():
+        was = before.get(name)
+        if was and was != slot:
+            notes.append(f"{name} {was} to {slot}")
+        elif not was and name in out_before:
+            notes.append(f"{name} back in at {slot}")
+    for name, status in out_now.items():
+        if name not in out_before and status != "Game-time decision":
+            notes.append(f"{name} now out")
+    pp1_before = set((first.get("powerPlay") or [[]])[0] if first.get("powerPlay") else [])
+    pp1_now = set((now.get("powerPlay") or [[]])[0] if now.get("powerPlay") else [])
+    for name in sorted(pp1_now - pp1_before):
+        if pp1_before:
+            notes.append(f"{name} up to PP1")
+    for name in sorted(pp1_before - pp1_now):
+        if pp1_now and name not in out_now:
+            notes.append(f"{name} off PP1")
+    return notes[:limit]
+
+
+def _lineup_at(items: list, stamp: str, reported_out) -> dict | None:
+    """One club's lineup as read at `stamp`, or None when it lists no forward line."""
+    newest = stamp
+    items = [(i, r) for i, r in items if str(r.get("retrieved_at")).strip() == newest]
+    groups: dict[str, list[tuple[int, int, str]]] = {}
+    hurt: dict[str, str] = {}
+    for i, r in items:
+        name = str(r.get("player") or "").strip()
+        if not name:
+            continue
+        status = str(r.get("injury_status") or "").strip()
+        gtd = str(r.get("game_time_decision") or "").strip().casefold() in {"true", "1", "yes"}
+        if _name_key(name) in reported_out:
+            hurt.setdefault(name, "Out")
+            continue
+        if status:
+            hurt.setdefault(name, status.upper() if len(status) <= 4 else status.title())
+            continue
+        if gtd:
+            hurt.setdefault(name, "Game-time decision")
+        slot = _SLOT.get(str(r.get("position_identifier") or "").strip().casefold(), 9)
+        groups.setdefault(str(r.get("group_identifier") or "").strip().casefold(), []).append((slot, i, name))
+
+    def line(group: str) -> list[str]:
+        seen: list[str] = []
+        for _slot, _i, name in sorted(groups.get(group, [])):
+            if name not in seen:
+                seen.append(name)
+        return seen
+
+    forwards = [line(f"f{n}") for n in range(1, 5)]
+    if not any(forwards):
+        return None
+    return {
+        "updatedAt": newest,
+        "forwards": [f for f in forwards if f],
+        "defence": [d for d in (line(f"d{n}") for n in range(1, 4)) if d],
+        "powerPlay": [p for p in (line(f"pp{n}") for n in range(1, 3)) if p],
+        "out": [{"name": n, "status": s} for n, s in hurt.items()],
+    }
 
 
 def live_lines(featured: list[dict], home: str, away: str) -> dict | None:
@@ -711,6 +761,79 @@ def read_team_table(processed: Path) -> dict:
         return json.loads((processed / SHADOW_RATINGS).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def _board_abbr(code: object) -> str:
+    """A club code or name (the card's, Daily Faceoff's) as the board's abbreviation, or ""."""
+    text = str(code or "").strip()
+    if text.upper() in TEAMS:
+        return text.upper()
+    key = _team_key(text)
+    if key == _team_key("Utah Hockey Club"):
+        return "UTA"
+    for abbr, (full, short, *_rest) in TEAMS.items():
+        if key in (_team_key(full), _team_key(short)):
+            return abbr
+    return ""
+
+
+def card_lineup_impact(card: dict, away: str, home: str) -> dict | None:
+    """What tonight's missing players do to each club (Cooper, 2026-12-08,
+    item 4), from the card's `team_lineups`: who is missing and how much the
+    card moved the club's scoring (attack) and goals allowed (defence), as
+    percent changes. None when neither club has an entry."""
+    by_abbr: dict[str, dict] = {}
+    for entry in card.get("team_lineups") or []:
+        abbr = _board_abbr(entry.get("club"))
+        if abbr:
+            by_abbr[abbr] = entry
+    out: dict[str, dict] = {}
+    for side, abbr in (("away", away), ("home", home)):
+        entry = by_abbr.get(abbr)
+        if not entry:
+            continue
+        attack, defence = _real(entry.get("attack")), _real(entry.get("defence"))
+        names = [str(n) for n in entry.get("absent") or [] if str(n).strip()]
+        if not names and attack in (None, 1.0) and defence in (None, 1.0):
+            continue
+        out[side] = {"absent": names,
+                     "attackPct": None if attack is None else round((attack - 1.0) * 100, 1),
+                     "defencePct": None if defence is None else round((defence - 1.0) * 100, 1)}
+    return out or None
+
+
+def flag_changes(games: list[dict], frozen_path: Path, now: datetime) -> int:
+    """Mark each game still to face off whose lines or starting goalie changed
+    since the morning (Cooper, 2026-12-08, item 5): `changes`, plain lines
+    naming the club. Lines are compared with the day's first Daily Faceoff
+    read (`lineup.<side>.changes`); goalies with the goalie the day's frozen
+    board listed. Returns how many games were flagged."""
+    frozen: dict[str, dict] = {}
+    if frozen_path.is_file():
+        try:
+            frozen = {str(g.get("id")): g for g in (json.loads(frozen_path.read_text(encoding="utf-8")).get("games") or [])
+                      if isinstance(g, dict)}
+        except (OSError, ValueError, AttributeError):
+            frozen = {}
+    flagged = 0
+    for row in games:
+        start = _moment(row.get("startUtc"))
+        if start is not None and start <= now:
+            continue
+        notes: list[str] = []
+        old = frozen.get(str(row.get("id"))) or {}
+        for side in ("away", "home"):
+            abbr = (row.get(side) or {}).get("abbr") or ""
+            was = ((old.get(side) or {}).get("goalie") or {}).get("name")
+            now_goalie = ((row.get(side) or {}).get("goalie") or {}).get("name")
+            if was and now_goalie and _name_key(was) != _name_key(now_goalie):
+                notes.append(f"{abbr}: {now_goalie} now starting in net, not {was}")
+            lineup = (row.get("lineup") or {}).get(side) or {}
+            notes += [f"{abbr}: {c}" for c in lineup.get("changes") or []]
+        if notes:
+            row["changes"] = notes
+            flagged += 1
+    return flagged
 
 
 def card_factors(card: dict, provider: tuple[str, str] | None) -> list[dict] | None:
@@ -1313,6 +1436,9 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
             steps = card_factors(card, row.get("_provider"))
             if steps:
                 row["factors"] = steps
+            missing = card_lineup_impact(card, a, h)
+            if missing:
+                row["missing"] = missing
             compare = team_comparison(team_table, h, a, home_key, away_key)
             if compare:
                 row["ratings"] = compare
@@ -1320,6 +1446,7 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
         out_games.append(row)
 
     keep_started_projections(out_games, history_dir / f"{day.isoformat()}.json", datetime.now(timezone.utc))
+    flag_changes(out_games, history_dir / f"{day.isoformat()}.json", datetime.now(timezone.utc))
     record = load_record(lab / "data" / "outputs" / "forward_evidence.json")
     # Published so the page can name the gate that ACTUALLY stopped a pick.
     # With nothing allowlisted the card never reaches the edge bar, so saying
@@ -2501,6 +2628,30 @@ def meets_due_bars(market: object, last_season: object, drought: object, price: 
     return odds is None or (odds >= lo and (hi is None or odds <= hi))
 
 
+def closing_line_record(path: Path) -> dict | None:
+    """The card's best-bet bar against the closing line (Cooper, 2026-12-08,
+    item 6), from the CLV step's aggregate `clv_by_market.json`: wagers,
+    games, how often the price beat the close and the mean gain. Counts and
+    rates only, never a price, line or book. None without the file."""
+    try:
+        best = (json.loads(path.read_text(encoding="utf-8")) or {}).get("best_bar") or {}
+    except (OSError, ValueError, AttributeError):
+        return None
+    wagers, rate = best.get("wagers"), _real(best.get("beat_rate"))
+    if not wagers or rate is None:
+        return None
+    out = {"wagers": int(wagers), "games": int(best.get("games") or 0), "beatRate": round(rate, 4)}
+    for key, name in (("beat_low", "beatLow"), ("beat_high", "beatHigh")):
+        value = _real(best.get(key))
+        if value is not None:
+            out[name] = round(value, 4)
+    for key, name in (("mean_clv", "meanClv"), ("low", "clvLow"), ("high", "clvHigh")):
+        value = _real(best.get(key))
+        if value is not None:
+            out[name] = round(value, 4)
+    return out
+
+
 def parlay_tracker_rows(processed: Path | None) -> list[dict]:
     """The daily points parlay's settled nights (Cooper, 2026-12-07: "start
     keeping track of the points parlay profit/record"), one tracker row a
@@ -2521,10 +2672,25 @@ def parlay_tracker_rows(processed: Path | None) -> list[dict]:
                   if ledger_path.is_file() else pd.DataFrame())
         graded = points_parlay.grade_legs(points_parlay.load_legs(Path(processed)), ledger)
         nights = points_parlay.parlay_nights(graded)
+        short = points_parlay.parlay_nights(points_parlay.short_legs(graded))
     except (OSError, ValueError, KeyError, pd.errors.ParserError):
         return []
     to_result = {"won": "win", "lost": "loss"}
     out: list[dict] = []
+    # The short version (Cooper, 2026-12-08, item 1): each night's three
+    # highest-chance legs, its own group, no legRows (a leg is ranked once).
+    for n in short:
+        result = to_result.get(n.get("result"))
+        price = _real(n.get("american_odds"))
+        if result is None or not price:
+            continue
+        settled = n["legs_won"] + n["legs_lost"]
+        out.append(restake({"date": n["date"], "group": "parlay3", "market": "points_parlay_3",
+                            "propType": "3-leg points parlay",
+                            "label": f"3-leg points parlay, {n['legs_won']} of {settled} legs hit",
+                            "legs": n["legs"], "legsWon": n["legs_won"], "legsLost": n["legs_lost"],
+                            "players": [p.get("player") for p in n.get("players") or []],
+                            "price": price, "result": result, "staked": 0.0, "units": 0.0}))
     for n in nights:
         result = to_result.get(n.get("result"))
         price = _real(n.get("american_odds"))
@@ -2898,7 +3064,7 @@ TEAM_PICK_DEFAULT_UNITS = 1.0
 #: The tracker's groups: the card's team best bets, its prop best bets, and
 #: the Due List at its notional DUE_LIST_STAKE. Leans are never tracked.
 TRACKER_GROUPS = {"team": "Team picks", "props": "Player props", "due": "Due List", "hot": "Hot List",
-                  "parlay": "Points parlay"}
+                  "parlay": "Points parlay", "parlay3": "3-leg points parlay"}
 
 #: Price bands, by the American price taken.
 PRICE_BANDS = ((-10_000, -151, "−150 and shorter"), (-150, -111, "−149 to −111"), (-110, 110, "−110 to +110"),
@@ -2916,7 +3082,7 @@ TRACKED_STAKE_RULE = ("1u, to win 1u on a minus price; props +200 to +500 0.6u, 
 def restake(row: dict) -> dict:
     """One tracker row restated at RECORD_STAKE (to win it on a minus price),
     from its own price and result: a row kept at the card's stake reads the same."""
-    stake = prop_stake(row.get("price")) if row.get("group") in ("due", "hot", "props", "leans", "parlay") else RECORD_STAKE
+    stake = prop_stake(row.get("price")) if row.get("group") in ("due", "hot", "props", "leans", "parlay", "parlay3") else RECORD_STAKE
     got = record_units(row.get("price"), row.get("result"), stake=stake)
     if got is None:
         return row
@@ -3084,7 +3250,7 @@ def tracker(rows: list[dict], *, nights: int, generated_at: str | None = None) -
         return f"{'Due List · ' if r['group'] == 'due' else 'Hot List · ' if r['group'] == 'hot' else ''}{r.get('propType')}"
 
     def player_key(r):
-        if r["group"] in ("team", "parlay"):
+        if r["group"] in ("team", "parlay", "parlay3"):
             return [None]
         return [str(r.get("playerId") or r.get("player"))]
 
@@ -3565,8 +3731,11 @@ def main(argv: list[str] | None = None) -> int:
     if ledger_due:
         tracked[:] = [r for r in tracked if r.get("group") != "due"] + ledger_due
     # The daily points parlay, one row a settled night (parlay_tracker_rows).
-    tracked[:] = [r for r in tracked if r.get("group") != "parlay"] + parlay_tracker_rows(processed)
+    tracked[:] = [r for r in tracked if r.get("group") not in ("parlay", "parlay3")] + parlay_tracker_rows(processed)
     tracked_page = tracker(tracked, nights=season["nights"])
+    closing = closing_line_record(Path(args.lab) / "data" / "outputs" / "clv_by_market.json")
+    if closing:
+        tracked_page["closingLine"] = closing
     (out / "tracker.json").write_text(json.dumps(tracked_page, indent=1, ensure_ascii=False), encoding="utf-8")
     # Every season record's units and what it risked, at the stake in force,
     # in the run log (so a change of stake can be read off a run).

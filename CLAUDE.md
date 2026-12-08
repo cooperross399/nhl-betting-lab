@@ -4822,6 +4822,66 @@ Re-derive rather than trust if the data has moved.
   unchanged. `tests/test_game_pages_show_team_lines.py`,
   `tests/test_record_shows_parlay_players.py`.
 
+- **2026-12-08: six improvements to the model and the site (Cooper: "all
+  6", on a list of six proposals).**
+  1. **A 3-leg points parlay is tracked beside the full one.** The full
+     parlay was 0-10 (-3.80u) through 2026-12-06, legs 57% against 62%
+     expected. `points_parlay.short_legs` / `short_parlay` take each night's
+     three highest learned-chance legs (`SHORT_LEGS`); the card prints the
+     short version under the parlay and its record in the learning block,
+     and the site tracks it as group `parlay3` ("3-leg parlay" on Record),
+     graded back to 2026-11-27 from the recorded legs. A list, not a bet.
+  2. **The starting-goalie layer is off the team prices, NOT a defect fix**
+     (`team_ratings.TEAM_GOALIE_LAYER_ON = False`). Layer Scoring run
+     48080447467 (settled live picks 2026-10-22 to 12-06): taking it out
+     improved population B by 35.3u over the 336 wagers it changed (halves
+     +2.9u / -38.2u) and the staked bets by 6.4u; the 2026-11-09 run read
+     -29.6u (+2.9 / -32.6). The pre-registered rule keeps a layer that does
+     not lose in both halves; Cooper's "all 6" approved a proposal that said
+     a layer that keeps losing comes off, and this one lost in the later half
+     both times. Every interval spans zero: no demonstrated edge either way.
+     The starter still picks the strong defences (the game-total under
+     check) and still decides the saves stake. The same run read the lineup
+     layer at -20.6u over 88 (its verdict "cut"), but those are the
+     2026-10-26 to 11-08 wagers again: the layer was off from 11-09 to 12-07,
+     so it has no new evidence, and it stays on at Cooper's 12-07 word.
+     Last-five team form lost -26.5u over 513 (halves +10.6 / -37.1) and is
+     kept by the rule.
+  3. **Totals: checked, nothing changed.** On the forward ledger's main line
+     (the over price nearest even), the model's over chance tracks the
+     market in every stretch (10-01 to 10-27 0.498 vs 0.504, 190 games;
+     10-28 to 11-10 0.493 vs 0.502, 94; 11-11 to 11-24 0.507 vs 0.504, 93;
+     11-25 to 12-07 0.494 vs 0.505, 100), so the projections are not running
+     low; scoring has cooled (6.19 goals a game since 11-25 against a 6.41
+     line) and overs went 41%. The model's better-return side at the best
+     price, 1u: -28.4u over 485 for the season, -11.6u over 332 from 10-22,
+     -18.1u over 100 since 11-25 (overs -15.9u over 69). Edge floors lose
+     less but none holds in both halves from 10-22 (2%+: +2.3u / -6.8u; 6%+:
+     +4.9u / -5.5u). The site keeps grading every game (Cooper, 2026-11-25);
+     the card's under rule is unchanged.
+  4. **Game pages say who is missing and what it does.** The card writes
+     `team_lineups` (club, the attack and defence multipliers applied, recent
+     regulars not on tonight's lines) to `gameday_card.json`; the site
+     publishes `games[].missing` (`card_lineup_impact`, percent changes) and
+     Game.dc.html shows "Who's missing, and what it does" with the lineup
+     step's net move in the win chance.
+  5. **Changed lines and goalies are flagged.** `read_lineups` compares each
+     club's newest Daily Faceoff read with the day's first
+     (`lineup_changes`: line or pair moves, newly out, back in, PP1 changes);
+     `flag_changes` adds a starting goalie different from the day's frozen
+     board's, for games still to face off, as `games[].changes`. The game page
+     shows "Changed since this morning"; the board's row reads "Lines
+     changed" (a `smooth_pages` patch; Board stays pinned).
+  6. **The Record page carries the closing-line record.** `clv_by_market.json`
+     gains `best_bar` (the card's best-bet bar overall: wagers, games, beat
+     rate and mean CLV with their intervals), and the site publishes it as
+     `tracker.json`'s `closingLine`, one plain line under the headline.
+     Counts and rates only, never a price, line or book.
+  The snapshot is frozen before `build_card`, so the forward ledger and the
+  2027-04-25 test see team opinions without the starter from the next card
+  (`TEAM_RATINGS_FROM` is not moved). The edge bars, the market list and the
+  staking rule are unchanged. `tests/test_all_six_improvements.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

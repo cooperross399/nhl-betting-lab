@@ -494,3 +494,13 @@ pending, unmatched, graded, staked, units, returnPct, winPct}` with
 adds them as their own group, card and filter; they are never in its
 headline or "Everything", which are the bets. A run that cannot read
 card-feed writes `{status: "unavailable", note, rows: []}`.
+
+games[].lineup.<side>.changes  [string] — how the club's lines moved since the day's first Daily Faceoff read (2026-12-08)
+games[].changes  [string] | absent — a game still to face off whose lines or starting goalie changed since the morning
+                 ("TBL: Point L2 to L1", "TBL: X now starting in net, not Y"); the board's row reads "Lines changed"
+games[].missing  {away, home} | absent — each side's {absent: [names], attackPct, defencePct} from the card's
+                 `team_lineups`: recent regulars not on tonight's lines and the percent change the card applied
+
+tracker.json.closingLine  {wagers, games, beatRate, beatLow, beatHigh, meanClv, clvLow, clvHigh} | absent —
+                 the card's best-bet bar against the closing line, from clv_by_market.json's `best_bar` (counts and
+                 rates only). Group "parlay3" rows: each night's three highest-chance legs of the points parlay.

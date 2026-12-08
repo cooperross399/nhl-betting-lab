@@ -88,7 +88,23 @@ def market_table(report: Mapping[str, Any], *, generated: str) -> dict[str, Any]
         }
     for row in markets.values():
         row["verdict"], row["multiplier"] = classify(row)
+    # The card's best-bet bar overall, for the site's Record page (Cooper,
+    # 2026-12-08: "all 6", item 6). Aggregate only: counts and rates.
+    best = ((report.get("overall") or {}).get("best_bar") or {})
+    best_bar = None
+    if best.get("bets"):
+        best_bar = {
+            "wagers": int(best.get("bets", 0)),
+            "games": int(best.get("games", 0)),
+            "beat_rate": _finite(best.get("beat_rate")),
+            "beat_low": _finite(best.get("beat_low")),
+            "beat_high": _finite(best.get("beat_high")),
+            "mean_clv": _finite(best.get("mean_clv_pct")),
+            "low": _finite(best.get("clv_low")),
+            "high": _finite(best.get("clv_high")),
+        }
     return {
+        "best_bar": best_bar,
         "generated_at": generated,
         "population": "bets: opinions clearing the measurement bar, one per wager at the best price",
         "interval": "95%, clustered by game, not corrected across markets",

@@ -130,6 +130,19 @@ def _age_on(born: str, day: str) -> float | None:
     return (d[0] - b[0]) + ((d[1] - b[1]) * 30.5 + (d[2] - b[2])) / 365.25
 
 
+#: Whether tonight's listed starter replaces a club's goaltending in the TEAM
+#: markets' prices. Off from 2026-12-08 (Cooper: "all 6", on a proposal that
+#: said a layer that keeps losing comes off): NOT a defect fix. Layer Scoring
+#: run 48080447467 (settled live picks, 2026-10-22 to 2026-12-06) had it cost
+#: population B -35.3u over the 336 wagers it changed (halves +2.9u / -38.2u)
+#: and the staked bets -6.4u; the 2026-11-09 run had -29.6u (+2.9 / -32.6).
+#: Every interval spans zero: no demonstrated edge either way. The starter is
+#: still applied where the card reads defences (the game-total under's
+#: strong-defence check) and still decides the saves stake; only the team
+#: prices stop moving on it. Flip to True to restore it.
+TEAM_GOALIE_LAYER_ON = False
+
+
 def apply_starters(
     model: TeamModel,
     processed: Path,

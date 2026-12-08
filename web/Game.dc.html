@@ -313,6 +313,23 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
       <section aria-labelledby="lu-h" style="padding:28px 0 26px;border-bottom:1px solid var(--ink);">
         <h2 id="lu-h" style="margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.01em;">Lines tonight</h2>
         <p style="margin:8px 0 0;font-size:13px;color:var(--mute);">{{ lineupNote }}</p>
+        <sc-if value="{{ hasChanges }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:12px;padding:10px 12px;border-left:4px solid var(--alert);background:var(--paper-2, transparent);max-width:760px;">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--alert);font-weight:600;">Changed since this morning</div>
+            <sc-for list="{{ changeRows }}" as="c" hint-placeholder-count="2">
+              <div style="font-size:14px;line-height:1.4;margin-top:4px;">{{ c.text }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasMissing }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:12px;max-width:760px;">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;">Who's missing, and what it does</div>
+            <sc-for list="{{ missingRows }}" as="m" hint-placeholder-count="2">
+              <div style="font-size:14px;line-height:1.4;margin-top:4px;border-left:4px solid {{ m.color }};padding-left:8px;">{{ m.text }}</div>
+            </sc-for>
+            <div style="font-size:13px;color:var(--mute);margin-top:6px;">{{ missingNet }}</div>
+          </div>
+        </sc-if>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;margin-top:14px;">
           <sc-for list="{{ lineupSides }}" as="t" hint-placeholder-count="2">
             <div style="border-left:6px solid {{ t.color }};padding:2px 0 2px 12px;">
@@ -708,6 +725,19 @@ class Component extends DCLogic {
     };
     const lineupSides = [lineupSide(a, "away", aColor), lineupSide(h, "home", hColor)].filter(Boolean);
     const begunLines = Date.parse(g.startUtc) <= Date.now() || !!g.final;
+    // Changed since this morning (Cooper, 2026-12-08): lines or the starting goalie moved after the first read.
+    const changeRows = (!arc && !begunLines && Array.isArray(g.changes) ? g.changes : []).map((t) => ({ text: t }));
+    // Who's missing (Cooper, 2026-12-08): recent regulars not on tonight's lines, and what the model did about it.
+    const MI = (!arc && g.missing) || {};
+    const pctWord = (v, more, less) => (num(v) && Math.abs(v) >= 0.5 ? `${Math.abs(v).toFixed(0)}% ${v > 0 ? more : less}` : null);
+    const missingRows = [["away", a, aColor], ["home", h, hColor]].map(([side, s, color]) => {
+      const m = MI[side]; if (!m) return null;
+      const who = (m.absent || []).length ? `${s.abbr} is without ${m.absent.slice(0, 6).join(", ")}${m.absent.length > 6 ? ` and ${m.absent.length - 6} more` : ""}.` : `${s.abbr} has its usual players.`;
+      const eff = [pctWord(m.attackPct, "more goals", "fewer goals"), pctWord(m.defencePct, "more goals allowed", "fewer goals allowed")].filter(Boolean);
+      return { color, text: `${who} ${eff.length ? `The model expects ${eff.join(" and ")} than usual tonight.` : "The model sees no real change from that."}` };
+    }).filter(Boolean);
+    const luStep = (Array.isArray(g.factors) ? g.factors : []).find((f) => f.key === "lineup");
+    const missingNet = luStep && num(luStep.delta) ? (Math.abs(luStep.delta) < 0.003 ? "All told, the lineups leave the win chance where it was." : `All told, the lineups move the win chance ${Math.abs(luStep.delta * 100).toFixed(1)} points toward ${luStep.delta > 0 ? h.abbr : a.abbr}.`) : "";
     const lineupNote = begunLines ? "The lines as Daily Faceoff last listed them before puck drop." : "From Daily Faceoff, refreshed through the day until puck drop. Lines can change at warmups.";
 
     // Live lines (Cooper, 2026-12-07): the best price and book for each side right now, refreshed through the day.
@@ -727,7 +757,8 @@ class Component extends DCLogic {
 
     return { ...base, builtLine, ready: true, missing: false,
       hasLive: liveRows.length > 0, liveRows, liveNote,
-      hasLineup: lineupSides.length > 0, lineupSides, lineupNote,
+      hasLineup: lineupSides.length > 0 || missingRows.length > 0, lineupSides, lineupNote,
+      hasChanges: changeRows.length > 0, changeRows, hasMissing: missingRows.length > 0, missingRows, missingNet,
       kicker: `${F.fmtDayLong(g.startUtc)} · ${g.gameType === 1 ? "Exhibition" : g.gameType === 3 ? "Playoffs" : "Regular season"}`,
       sides, time: F.fmtTime(g.startUtc), tz: F.tzName(), venueLine: [g.venue, g.city].filter(Boolean).join(" · ") || "Venue TBA", tvLine: g.tv ? `TV ${g.tv}` : "",
       unpriced: !priced, priced, hasWin, headline, scoreLine, why, hasWhy: why.length > 0, winTop: priced ? "0" : "18px", awayWin: pct1(aw), homeWin: pct1(hw), awayPct: `${(aw * 100).toFixed(1)}%`, awayColor: aColor, homeColor: hColor, awayAbbr: a.abbr, homeAbbr: h.abbr,
