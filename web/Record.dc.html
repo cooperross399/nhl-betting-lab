@@ -156,6 +156,9 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
       <sc-if value="{{ hasClv }}" hint-placeholder-val="{{ true }}">
         <p style="margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--mute);max-width:760px;text-wrap:pretty;">{{ clvLine }}</p>
       </sc-if>
+      <sc-if value="{{ hasMoved }}" hint-placeholder-val="{{ true }}">
+        <p style="margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mute);max-width:760px;text-wrap:pretty;">{{ movedLine }}</p>
+      </sc-if>
       <p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--ink-2);max-width:760px;text-wrap:pretty;">A <strong>unit</strong> (u) is one standard bet. +5u means the picks are up five standard bets; −5u means down five. Win–loss–push counts every graded pick; a push is a tie that refunds the bet.</p>
     </section>
 
@@ -599,7 +602,9 @@ class Component extends DCLogic {
 
     // Closing-line record (Cooper, 2026-12-08, item 6): how often the card's best bets got a better price than the closing line.
     const CL = d.closingLine, clvLine = CL && typeof CL.beatRate === "number" && CL.wagers ? `Our best bets got a better price than the final price before puck drop ${Math.round(CL.beatRate * 100)}% of the time (${CL.wagers.toLocaleString()} bets over ${CL.games.toLocaleString()} games${typeof CL.meanClv === "number" ? `, ${CL.meanClv >= 0 ? "+" : ""}${(CL.meanClv * 100).toFixed(1)}% ${CL.meanClv >= 0 ? "better" : "worse"} on average` : ""}). Beating the closing price is the best early sign that picks find value, but it is not a profit by itself.` : "";
-    return { ...base, ready: true, empty: false, hasClv: !!clvLine, clvLine, kicker: `NHL · ${d.nights || dates.length} nights graded · ${F.fmtDateOnly(first)} to ${F.fmtDateOnly(last)}`, headline, cards, filters, filterLine, filterEmpty, filterEmptyNote, hasRows: rows.length > 0, panels, chart, honest, tables, log };
+    // What a moved price costs (Cooper, 2026-12-08, "all"): the best bets at the card's price against the same results at each one's bet-down-to price.
+    const PM = d.priceMoved, movedLine = PM && PM.bets ? `If every best bet had moved to its "bet down to" price before you placed it, the ${PM.bets.toLocaleString()} bets would read ${u2(PM.unitsAtDownTo)} instead of ${u2(PM.unitsAtCard)}: the most a moving price could have cost, ${Math.abs(PM.cost).toFixed(2)}u. Taking the card's price or better keeps that.` : "";
+    return { ...base, ready: true, empty: false, hasClv: !!clvLine, clvLine, hasMoved: !!movedLine, movedLine, kicker: `NHL · ${d.nights || dates.length} nights graded · ${F.fmtDateOnly(first)} to ${F.fmtDateOnly(last)}`, headline, cards, filters, filterLine, filterEmpty, filterEmptyNote, hasRows: rows.length > 0, panels, chart, honest, tables, log };
   }
 }
 </script>

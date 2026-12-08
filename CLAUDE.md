@@ -4934,6 +4934,50 @@ Re-derive rather than trust if the data has moved.
   (`TEAM_RATINGS_FROM` is not moved). The edge bars, market list and staking
   rule are unchanged. `tests/test_five_more_improvements.py`.
 
+- **2026-12-08, evening: five more (Cooper: "how else can we improve",
+  then "all", then "just keep coming up with ideas and keep improving").**
+  Replayed on card-feed's forward ledger through settled 2026-12-06, one
+  wager at the best frozen price, 1u; every interval spans zero: **no
+  demonstrated edge** in any of it.
+  1. **A suggested 2-leg points parlay** (`points_parlay.TWO_LEGS`): each
+     night's two legs with the highest learned chance, printed on the card
+     above the 3-leg version and tracked on Record as group `parlay2`
+     ("2-leg parlay"), graded back to 2026-11-27. Walk-forward, 2026-10-14
+     to 12-06, 52 nights at 1u: 2 legs -7.4u (17 won; -5.8u / -1.5u by
+     half), 3 legs -12.9u, the full parlay -42.7u. Every version still loses
+     (legs hit 59.6% against 61.7% implied). The full parlay is still listed.
+     A list, not a bet.
+  2. **The site calls a game total only at a 4% edge**, from boards of
+     2026-12-09 (`build_site_json.TOTAL_CALL_MIN_EDGE`, `TOTAL_CALL_FROM`):
+     the better side's expected return at the best price must reach 4%,
+     else the board shows no call and that game is not graded. Main lines
+     2026-10-22 to 12-06: every game -12.6u over 332 (+0.7u / -13.3u, split
+     at 11-15); at 4% -0.8u over 164 (+0.4u / -1.2u). Earlier nights keep
+     Cooper's 2026-11-25 every-game grading (`graded_total_side(total,
+     day)`), so no past record moves. Site only; the card's total rules are
+     unchanged.
+  3. **The goalie layer is scored per market** (`run_layer_scoring.py`
+     adds `goalies|moneyline` and `goalies|total_goals`), to ask whether
+     tonight's starter helps the totals alone (it came off the team prices
+     earlier today on the two together). It does not: Layer Scoring run
+     48096686651 (team markets frozen 2026-10-22 to 12-06) reads the goalie
+     layer costing game totals 43.0u in population B over the 296 wagers it
+     changed (halves +4.0 / -47.1) and 5.4u on the staked bets, while on the
+     moneyline it added 7.7u over 40 (69 bets, too few). It stays off the
+     team prices; nothing moved.
+  4. **What a moved price costs, on Record** (`price_moved_record`,
+     `tracker.json`'s `priceMoved`): every graded best bet carrying a "bet
+     down to" price, its units at the card's price against the same result
+     at that floor, the most a moving price could have cost. Counts and units
+     only, no book or line.
+  5. **The lineup layer is re-checked on 2026-12-21** (a scheduled task in
+     the WEEKLY UPGRADES thread). Layer Scoring takes `--window-from` (and a
+     `window_from` dispatch input), so it can score only wagers frozen since
+     the layer came back on 2026-12-07.
+  The model, the card's selections and stakes, the snapshot, the forward
+  ledger and the registered test are unchanged.
+  `tests/test_next_five_improvements.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

@@ -3124,6 +3124,35 @@ def restake(row: dict) -> dict:
     return out
 
 
+def price_moved_record(rows: list[dict]) -> dict | None:
+    """What the price moving costs the best bets (Cooper, 2026-12-08, "all":
+    "track 'bet down to' for staked bets"): every graded team or prop best
+    bet that carries a bet-down-to price, its units at the card's price
+    against the same result at the bet-down-to price (the worst price the
+    card would still take), each at the record's stake for its price.
+    None when no best bet carries one."""
+    at_card = at_floor = 0.0
+    bets = 0
+    for r in rows:
+        if r.get("group") not in ("team", "props") or r.get("result") not in ("win", "loss", "push"):
+            continue
+        price, floor = r.get("price"), r.get("betDownTo")
+        if not isinstance(floor, (int, float)) or isinstance(floor, bool):
+            continue
+        stake = (lambda p: prop_stake(p) if r.get("group") == "props" else RECORD_STAKE)
+        card = record_units(price, r["result"], stake=stake(price))
+        worst = record_units(floor, r["result"], stake=stake(floor))
+        if card is None or worst is None:
+            continue
+        bets += 1
+        at_card += card[0]
+        at_floor += worst[0]
+    if not bets:
+        return None
+    return {"bets": bets, "unitsAtCard": round(at_card, 2), "unitsAtDownTo": round(at_floor, 2),
+            "cost": round(at_card - at_floor, 2)}
+
+
 def tracker_rows(results: dict) -> list[dict]:
     """Every staked result one settled night holds, one flat row each: the
     team best bets (games[].pick, kind bet), the prop best bets
@@ -3769,6 +3798,9 @@ def main(argv: list[str] | None = None) -> int:
     closing = closing_line_record(Path(args.lab) / "data" / "outputs" / "clv_by_market.json")
     if closing:
         tracked_page["closingLine"] = closing
+    moved = price_moved_record(tracked)
+    if moved:
+        tracked_page["priceMoved"] = moved
     (out / "tracker.json").write_text(json.dumps(tracked_page, indent=1, ensure_ascii=False), encoding="utf-8")
     # Every season record's units and what it risked, at the stake in force,
     # in the run log (so a change of stake can be read off a run).

@@ -398,7 +398,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--history-dir", type=Path, default=Path("dist/data/history"))
     parser.add_argument("--ledger", type=Path, nargs="*", default=[])
     parser.add_argument("--skip-props", action="store_true")
+    parser.add_argument("--window-from", default=None,
+                        help="score only wagers frozen from this day (YYYY-MM-DD); "
+                             "for re-scoring a layer that came back on, e.g. the lineup layer from 2026-12-07")
     args = parser.parse_args(argv)
+    global WINDOW_FROM
+    if args.window_from:
+        from datetime import date as _date
+        WINDOW_FROM = _date.fromisoformat(str(args.window_from)).isoformat()
     from nhl_betting_lab.providers.team_names import load_team_name_map
 
     ledger = load_ledger(args.ledger, args.processed_dir)
