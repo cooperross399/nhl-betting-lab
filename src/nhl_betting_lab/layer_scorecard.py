@@ -38,6 +38,8 @@ LAYER_LABELS = {
     "team_form_props": "Last-five team form, props (#345)",
     "position_matchup": "Matchup by position, props (#346)",
     "self_learning": "Self-learning, by side (#383, #427)",
+    "form@0.5": "Last-five team form at half strength (row = the full layer against half)",
+    "form@0.25": "Last-five team form at a quarter (row = the full layer against a quarter)",
 }
 
 

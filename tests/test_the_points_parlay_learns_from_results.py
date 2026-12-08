@@ -67,7 +67,7 @@ def test_where_the_price_has_been_right_the_calibration_leans_on_it():
 
 def _prices():
     rows = []
-    for player, price in (("Star", 150), ("Grinder", -170)):
+    for player, price in (("Star", -135), ("Grinder", -170)):
         rows.append({"home_team": "Edmonton Oilers", "away_team": "Seattle Kraken", "player": player,
                      "american_odds": price, "book": "Book", "market": "points", "selection": "over",
                      "line": 0.5, "commence_time": "2026-12-02T02:00:00Z", "date": DAY})

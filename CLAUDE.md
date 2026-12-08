@@ -4882,6 +4882,58 @@ Re-derive rather than trust if the data has moved.
   (`TEAM_RATINGS_FROM` is not moved). The edge bars, the market list and the
   staking rule are unchanged. `tests/test_all_six_improvements.py`.
 
+- **2026-12-08, later: five more (Cooper: "all 5").** Measured on card-feed's
+  forward ledger through settled 2026-12-06, one wager at the best frozen
+  price, 1u; every interval spans zero: **no demonstrated edge** in any of it.
+  1. **Last-five team form is off the team markets, NOT a defect fix**
+     (`team_ratings.TEAM_FORM_LAYER_ON = False`; `apply_xg_ratings` divides
+     the ratings file's `form` back out, so the card, the site board and The
+     Lineup's projections all read the ratings without it, and the breakdown's
+     form step reads zero). Layer Scoring gained `PARTIAL_LAYERS` (form at
+     half and a quarter); on the PR's run 48089744832 (team markets frozen
+     2026-10-22 to 12-06, with the goalie layer still on) population B read
+     -6.7u over 615 with full form, +5.3u over 535 at half, -5.7u over 555 at
+     a quarter and +19.7u over 594 without; taking it out gains 26.5u over the
+     513 wagers it changes (halves +10.6 / -37.1) and 4.9u on the staked bets.
+     The pre-registered rule keeps it (it helped the first half); Cooper's
+     "all 5" approved a proposal that said a layer that keeps losing comes off.
+     Props keep their own last-five form (+21.0u on the staked bets).
+  2. **The scoring environment reads two weeks, NOT a defect fix**
+     (`scoring_env.ENV_DAYS` 21 to 14, `ENV_SHRINKAGE_GAMES` 150 to 75).
+     Weekly league scoring this season: 6.47, 5.96, 6.94, 5.94, 6.31 goals a
+     game from 11-02. Replayed on game totals from 10-22 (each frozen chance
+     inverted to a Poisson mean and scaled by the faster reading over the old
+     one, every rung): at the 6% bar +17.5u over 202 against +6.2u over 200,
+     better in both halves (split 11-20); at the 3.5% bar +16.1u over 646
+     against +12.1u over 581, worse in the second half. Earlier seasons said a
+     three-week move carries little into the next two weeks (2026-11-10
+     entry), so this chases more noise as well as more signal.
+  3. **The points parlay prefers legs priced -130 or shorter**
+     (`points_parlay.ONE_POINT_LONGEST`): among a game's plain legs one at
+     -130 or shorter wins; a Due or Hot List reason still comes first, and a
+     game with no such leg keeps its best one, so every game still has a leg.
+     Walk-forward on the ledger, 2026-10-14 to 12-06, top learned chance per
+     game: full parlay -34.2u against -47.6u at 1u a night (halves -17.7 /
+     -16.5 against -22.6 / -25.0), 3 legs -11.9u against -17.9u. Every version
+     lost: legs hit 57.8% against 60.2% implied, and a 2-leg parlay lost least
+     (-7.4u over 52 nights). Opposing goalies could not be tested from saved
+     data.
+  4. **Self-learning on the staked bets: checked, unchanged.** Walk-forward
+     from 10-22 at the 10% prop / 9% team bar: learned -13.2u over 213,
+     raw +12.5u over 710, but raw lost the first half (-4.2u) and blends in
+     between were not monotone (75%: -17.5u, 50%: -28.5u, 25%: -20.0u), while
+     population B reads +5.5u learned against -62.6u raw. No setting holds in
+     both halves, so nothing moved.
+  5. **"Tonight at a glance" on the board** (site only, a `smooth_pages`
+     patch; Board stays pinned): one line per game still to face off, best
+     bets first: the game's best bet or lean with its price, the side the
+     stats favour with its win chance, and "lines changed" or up to two
+     players out per club, each linking to its game page.
+  The snapshot is frozen from the same priced frame, so team opinions the
+  forward ledger records from the next card carry no team form
+  (`TEAM_RATINGS_FROM` is not moved). The edge bars, market list and staking
+  rule are unchanged. `tests/test_five_more_improvements.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

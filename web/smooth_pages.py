@@ -175,6 +175,40 @@ PROJ_HELPERS = (
 )
 
 
+
+# Tonight's best spots (Cooper, 2026-12-08, "all 5"): one line a game still
+# to face off, at the top of the board: the side the stats favour, the
+# game's best bet or lean, and whether its lines changed or a regular is
+# out. Read off the board's own winProb, pick, changes and missing.
+SPOTS_JS = (
+    "spots: ((gs) => { if (!nhl || !Array.isArray(gs)) return { show: false, rows: [] }; "
+    "const t0 = Date.now(); "
+    "const rows = gs.filter((g) => g && g.home && g.away && !(Date.parse(g.startUtc) <= t0)).map((g) => { "
+    "const hp = typeof g.home.winProb === \"number\" ? g.home.winProb : null; "
+    "const fav = hp == null ? \"\" : `${hp >= 0.5 ? g.home.abbr : g.away.abbr} ${Math.round(Math.max(hp, 1 - hp) * 100)}% to win`; "
+    "const pk = g.pick && g.pick.label ? `${g.pick.kind === \"bet\" ? \"Best bet\" : \"Lean\"}: ${g.pick.label}${typeof g.pick.price === \"number\" ? ` (${g.pick.price > 0 ? \"+\" : \"\"}${g.pick.price})` : \"\"}` : \"No play\"; "
+    "const out = g.missing ? [\"away\", \"home\"].flatMap((k) => ((g.missing[k] || {}).absent || []).slice(0, 2).map((n) => `${n} out`)) : []; "
+    "const notes = [...(Array.isArray(g.changes) && g.changes.length ? [\"lines changed\"] : []), ...out].join(\" · \"); "
+    "return { game: `${g.away.abbr} @ ${g.home.abbr}`, fav, pick: pk, notes, hasNotes: !!notes, isBet: !!(g.pick && g.pick.kind === \"bet\"), "
+    "href: `Game.dc.html?id=${encodeURIComponent(g.id)}` }; }); "
+    "rows.sort((x, y) => (y.isBet - x.isBet) || ((y.pick !== \"No play\") - (x.pick !== \"No play\"))); "
+    "return { show: rows.length > 0, rows }; })(data.games), "
+)
+SPOTS_HTML = (
+    "<!-- mh-offnight -->\n"
+    "          <sc-if value=\"{{ spots.show }}\" hint-placeholder-val=\"{{ false }}\">\n"
+    "            <div style=\"margin-top:18px;padding:14px 16px;border:1px solid var(--rule);display:flex;flex-direction:column;gap:2px;\">\n"
+    "              <div style=\"font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;padding-bottom:6px;\">Tonight at a glance</div>\n"
+    "              <sc-for list=\"{{ spots.rows }}\" as=\"x\" hint-placeholder-count=\"3\">\n"
+    "                <a href=\"{{ x.href }}\" style=\"display:grid;grid-template-columns:92px minmax(0,1fr);gap:2px 10px;padding:6px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none;min-height:44px;align-items:center;\">\n"
+    "                  <span style=\"font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;\">{{ x.game }}</span>\n"
+    "                  <span style=\"display:flex;flex-direction:column;gap:1px;font-size:14px;line-height:1.35;\"><span>{{ x.pick }}</span><span style=\"font-size:12px;color:var(--ink-2);\">{{ x.fav }}</span><sc-if value=\"{{ x.hasNotes }}\" hint-placeholder-val=\"{{ false }}\"><span style=\"font-size:12px;color:var(--mute);\">{{ x.notes }}</span></sc-if></span>\n"
+    "                </a>\n"
+    "              </sc-for>\n"
+    "            </div>\n"
+    "          </sc-if>"
+)
+
 PATCHES: dict[str, list[tuple[str, str]]] = {
     # The graphic's props card said every prop best bet was 0.1u, a stake
     # the card stopped using long ago; since 2026-11-21 (a 1u base) the card's
@@ -212,6 +246,8 @@ PATCHES: dict[str, list[tuple[str, str]]] = {
         ),
     ],
     "Board.dc.html": [
+        ("<!-- mh-offnight -->", SPOTS_HTML),
+        ("offNight: { show: __games === 0,", SPOTS_JS + "offNight: { show: __games === 0,"),
         (
             'tab: "tonight", propView: "model",',
             'tab: /^#(props|drought)$/.test(location.hash) ? "props" : "tonight", '

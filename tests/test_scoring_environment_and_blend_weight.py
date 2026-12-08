@@ -18,7 +18,7 @@ from nhl_betting_lab.models.player_props import PlayerPropsModel
 from nhl_betting_lab.models.team_model import TeamModel, TeamRates
 
 
-def _table(days: int, early_goals: float, late_goals: float, *, late_days: int = 21, per_day: int = 6):
+def _table(days: int, early_goals: float, late_goals: float, *, late_days: int = scoring_env.ENV_DAYS, per_day: int = 6):
     """A per-game league table: `early_goals` a game, then `late_goals` for
     the last `late_days` days before 2026-11-10."""
     rows = []
@@ -39,7 +39,7 @@ def test_a_three_week_rise_moves_the_target_by_a_shrunk_share():
     table = _table(300, 6.0, 7.2)
     env = scoring_env.reading(table, "2026-11-10")
     assert env.active
-    assert env.recent_games == 21 * 6
+    assert env.recent_games == scoring_env.ENV_DAYS * 6
     weight = env.recent_games / (env.recent_games + scoring_env.ENV_SHRINKAGE_GAMES)
     ref = env.reference["total_goals"]
     assert env.recent["total_goals"] == pytest.approx(7.2)
@@ -59,7 +59,7 @@ def test_the_reading_never_sees_tonight_or_later():
 
 
 def test_too_few_recent_games_moves_nothing():
-    table = _table(300, 6.0, 9.0, per_day=1)  # 21 recent games < 40
+    table = _table(300, 6.0, 9.0, per_day=1)  # ENV_DAYS recent games < 40
     env = scoring_env.reading(table, "2026-11-10")
     assert not env.active
     assert scoring_env.props_multipliers(env) == {}

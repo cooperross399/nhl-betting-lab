@@ -160,9 +160,14 @@ def test_the_board_reads_the_ratings_and_falls_back_to_goals(tmp_path, capsys) -
     path.write_text(json.dumps(ratings), encoding="utf-8")
     rated = TeamModel().fit(games)
     assert builder.rate_on_xg(rated, games, tmp_path) == "xg"
+    # Last-five form is multiplied into the file's ratings and, while the
+    # layer is off (2026-12-08), divided back out on reading.
+    from nhl_betting_lab.models.team_ratings import TEAM_FORM_LAYER_ON
+
     for team, rate in ratings["teams"].items():
-        assert rated.teams[team].attack == pytest.approx(rate["attack"])
-        assert rated.teams[team].defence == pytest.approx(rate["defence"])
+        f = {} if TEAM_FORM_LAYER_ON else ratings.get("form", {}).get(team, {})
+        assert rated.teams[team].attack == pytest.approx(rate["attack"] / f.get("attack", 1.0))
+        assert rated.teams[team].defence == pytest.approx(rate["defence"] / f.get("defence", 1.0))
     # AAA's goals are average; its chances are not, so the xG board likes it more.
     assert rated.moneyline_probabilities("AAA", "DDD")["home"] > goals_win
 

@@ -75,13 +75,20 @@ def apply_xg_ratings(model: TeamModel, games: pd.DataFrame, processed: Path) -> 
         home_ice = {str(t): float(v) for t, v in (ratings.get("home_ice") or {}).items()}
     except (AttributeError, TypeError, ValueError) as exc:
         return "goals", f"{RATINGS_FILE} carries an unreadable home_ice ({exc})"
+    form = ratings.get("form") if isinstance(ratings.get("form"), dict) else {}
     for team, rate in teams.items():
         current = model.teams.get(team)
+        attack, defence = float(rate["attack"]), float(rate["defence"])
+        if not TEAM_FORM_LAYER_ON:
+            # The builder multiplied last-five form in; divide it back out.
+            f = form.get(team) or {}
+            attack /= float(f.get("attack", 1.0) or 1.0)
+            defence /= float(f.get("defence", 1.0) or 1.0)
         model.teams[team] = TeamRates(
             team=team,
             games=current.games if current else 0,
-            attack=float(rate["attack"]),
-            defence=float(rate["defence"]),
+            attack=attack,
+            defence=defence,
         )
     model.home_ice = home_ice
     variant = str(ratings.get("variant", ""))
@@ -91,9 +98,10 @@ def apply_xg_ratings(model: TeamModel, games: pd.DataFrame, processed: Path) -> 
         else "expected goals plus goaltending and finishing"
     )
     home = f", each team's own home ice ({len(home_ice)} teams)" if home_ice else ""
-    form = ratings.get("form")
-    if isinstance(form, dict) and form:
+    if form and TEAM_FORM_LAYER_ON:
         home += f", last-{ratings.get('form_games', 5)} form ({len(form)} teams)"
+    elif form:
+        home += ", last-five form off (2026-12-08)"
     return "xg", f"{stat}{home}, {len(teams)} teams, through {through}"
 
 
@@ -141,6 +149,17 @@ def _age_on(born: str, day: str) -> float | None:
 #: strong-defence check) and still decides the saves stake; only the team
 #: prices stop moving on it. Flip to True to restore it.
 TEAM_GOALIE_LAYER_ON = False
+
+#: Last-five team form on the team markets: off from 2026-12-08 (Cooper,
+#: "all 5": a layer that keeps losing comes off). Layer Scoring on the PR's
+#: run 48089744832, settled live picks 2026-10-22 to 12-06, population B:
+#: full form -6.7u over 615, half strength +5.3u over 535, a quarter -5.7u
+#: over 555, none +19.7u over 594; taking it out gains 26.5u over the 513
+#: wagers it changed (halves +10.6 / -37.1) and 4.9u on the staked bets.
+#: Every interval spans zero: no demonstrated edge either way. The ratings
+#: file still carries `form`; `apply_xg_ratings` divides it back out. Props
+#: keep their own last-five form (+21.0u on the staked bets in that run).
+TEAM_FORM_LAYER_ON = False
 
 
 def apply_starters(
