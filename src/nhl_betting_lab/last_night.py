@@ -226,7 +226,9 @@ def list_recap(
         return None
     listed["american_odds"] = pd.to_numeric(listed["american_odds"], errors="coerce")
     if current_bars:
-        keep = [meets_current_bars(r.market, r.last_season, r.drought, r.american_odds) for r in listed.itertuples()]
+        keep = [meets_current_bars(r.market, r.last_season, r.drought, r.american_odds,
+                                   rule=getattr(r, "rule", None) if isinstance(getattr(r, "rule", None), str) else None)
+                for r in listed.itertuples()]
         listed = listed[keep]
         if listed.empty:
             return None

@@ -440,6 +440,27 @@ PATCHES: dict[str, list[tuple[str, str]]] = {
             " return `${x.priceGone ? \"Price gone, now \" : \"Now \"}${F.fmtOdds(x.priceNow)}`; };\n"
             "    const deco = (r) => ({ ...r, stake: r.kind === \"lean\" ? \"\" : [r.stake, nowNote(r)].filter(Boolean).join(\" · \"),",
         ),
+        # Breakout players on the Due List (Cooper, 2026-12-09; SCHEMA.md
+        # rule "breakout", pace, basePace, toiUp, shotsUp). Their bar is the
+        # breakout's own drought bar (tierBar), and the history names his pace.
+        (
+            'const bar = x.rule === "tier" ? tier : x.rule === "surprise" ?',
+            'const bar = x.rule === "tier" || x.rule === "breakout" ? tier : x.rule === "surprise" ?',
+        ),
+        (
+            'const ruleName = { tier: "set by last season\'s total", surprise: "set by his own scoring rate", both: "by both measures" }[x.rule] || "";',
+            'const ruleName = { tier: "set by last season\'s total", surprise: "set by his own scoring rate", both: "by both measures", breakout: "a breakout\'s own bar" }[x.rule] || "";\n'
+            '      const isBreakout = x.rule === "breakout", bPace = num(x.pace), bBase = num(x.basePace), bToi = num(x.toiUp), bShots = num(x.shotsUp);',
+        ),
+        (
+            'bar != null ? { label: "Games needed", value: String(bar), sub: ruleName } : null,',
+            'bar != null ? { label: "Games needed", value: String(bar), sub: ruleName } : null,\n'
+            '        isBreakout && bPace != null ? { label: "Breakout", value: `on pace for ${bPace}`, sub: [bBase != null ? `usual ${bBase}` : "", bToi != null && bToi > 0 ? `+${Math.round(bToi / 6) / 10} min a game` : "", bShots != null ? `shots x${bShots.toFixed(2)}` : ""].filter(Boolean).join(" · ") } : null,',
+        ),
+        (
+            'history: `${x.lastSeason ?? "—"} ${u[1]} last season · ${x.drought} straight',
+            'history: `${isBreakout && bPace != null ? `Breakout: on pace for ${bPace} ${u[1]}, ${x.lastSeason ?? "—"} last season` : `${x.lastSeason ?? "—"} ${u[1]} last season`} · ${x.drought} straight',
+        ),
     ],
     "Results.dc.html": [
         # The strip's sub line is in the shared Results page itself since

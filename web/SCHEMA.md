@@ -276,7 +276,11 @@ games[].drought  [] on every regular-season game — Cooper's Due List (2026-10-
                               games; null when the logs cannot say
                  oppGoalieVsExpected float | null — his goals allowed against expected goals from the ratings file,
                               regressed, minus 1: +0.06 is 6% more goals than the shots were worth. Information only.
-                 rule         "tier" | "surprise" | "both" | null — which bars his drought has reached
+                 rule         "tier" | "surprise" | "both" | "breakout" | null — which bars his drought has reached;
+                              "breakout" (2026-12-09) is a player under the list's bar last season scoring at its pace now
+                 pace, basePace, toiUp int | null — breakout rows only: his pace this season (per 82 games), his usual pace
+                              over the two seasons before, and his ice time up in seconds a game
+                 shotsUp      float | null — breakout rows only: his shots on goal a game this season over his usual
                  band         string | null — the tier band label: "100+", "85-99", "70-84", "40+", ..., "60+", "45-59", "30-44"
                  stake        number | null — what the season record tracks this entry at, by its price
                               (build_site_json.prop_stake: 1u, +200 to +500 0.6u, +501 to +1500 0.4u, longer 0.2u, since 2026-11-21);

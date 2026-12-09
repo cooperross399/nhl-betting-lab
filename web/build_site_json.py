@@ -1645,7 +1645,10 @@ DROUGHT_RATE_FIELDS = (("hit_rate", "hitRate"), ("rarity", "rarity"),
                        # gap to the price (information, never a stake).
                        ("drought_sog", "droughtShots"), ("usual_sog", "usualShots"),
                        ("model_probability", "modelChance"), ("model_edge", "modelEdge"))
-DROUGHT_RULES = frozenset({"tier", "surprise", "both"})
+DROUGHT_RULES = frozenset({"tier", "surprise", "both", "breakout"})
+#: 2026-12-09: a breakout row's pace this season, his usual pace over the two
+#: seasons before, ice time up (seconds a game) and shots on goal up (ratio).
+DROUGHT_BREAKOUT_FIELDS = (("pace", "pace"), ("base_pace", "basePace"), ("toi_up", "toiUp"))
 #: 2026-10-31 (round two): his posted line and power-play unit tonight and the
 #: latest earlier capture's, Daily Faceoff's injury or game-time note, and the
 #: goalie he faces (src/nhl_betting_lab/due_context.py). Text or null.
@@ -1802,8 +1805,8 @@ def drought_window(lab: Path) -> str | None:
 def drought_note(lab: Path, listed: bool) -> str:
     """One sentence above each game's list: the rule and the backtest headline, read from its file."""
     try:
-        from nhl_betting_lab.drought_rule import BIG_GAMES_HEADLINE, backtest_headline
-        headline = f"{backtest_headline(lab / 'data' / 'outputs')} {BIG_GAMES_HEADLINE}"
+        from nhl_betting_lab.drought_rule import BIG_GAMES_HEADLINE, BREAKOUT_HEADLINE, backtest_headline
+        headline = f"{backtest_headline(lab / 'data' / 'outputs')} {BREAKOUT_HEADLINE} {BIG_GAMES_HEADLINE}"
     except ImportError:
         headline = "Backtest headline unavailable: the lab's package could not be imported."
     note = f"{DROUGHT_RULE_SENTENCE} {headline}"
@@ -1848,6 +1851,8 @@ def drought_for_game(listed: dict | None, home: str, away: str, started: bool) -
             **{site: _whole(r.get(card)) for card, site in DROUGHT_BAR_FIELDS},
             **{site: _real(r.get(card)) for card, site in DROUGHT_RATE_FIELDS},
             "rule": rule if isinstance(rule, str) and rule in DROUGHT_RULES else None,
+            **({**{site: _whole(r.get(card)) for card, site in DROUGHT_BREAKOUT_FIELDS},
+                "shotsUp": _real(r.get("shots_up"))} if rule == "breakout" else {}),
             "band": band if isinstance(band, str) and band else None,
             "cellRecord": cell_record(r.get("cell_record")),
             # What the season record tracks it at, and a band that lost in
@@ -2733,15 +2738,32 @@ DUE_CURRENT_BARS: dict[str, tuple[int, int, int, int | None]] = {
 #: those bars"). A night kept under another rule is settled again once.
 DUE_GRADING = 1
 
+#: A breakout entry's own drought bar and price window (`drought_rule.BREAKOUT`,
+#: 2026-12-09; pinned equal by tests/test_due_list_breakouts.py). (drought
+#: bar, shortest price, longest price or None.)
+DUE_BREAKOUT_BARS: dict[str, tuple[int, int, int | None]] = {
+    "points": (0, 100, 200), "goals": (4, -130, None), "assists": (1, 120, 200)}
 
-def meets_due_bars(market: object, last_season: object, drought: object, price: object) -> bool:
+
+def meets_due_bars(market: object, last_season: object, drought: object, price: object,
+                   rule: object = None) -> bool:
     """Whether a recorded Due List entry meets today's bars (DUE_CURRENT_BARS).
 
     Every category other than 1+ point and 1+ assist always counts. A 1+
     point or 1+ assist entry counts only with last season's total at the
     base qualifier or more, a drought at the bar or longer, and a price
     inside its window; one with no price is kept, as the list keeps one.
+    A breakout entry (`rule` "breakout") is judged by DUE_BREAKOUT_BARS.
     """
+    if rule == "breakout" and str(market or "") in DUE_BREAKOUT_BARS:
+        bar, lo, hi = DUE_BREAKOUT_BARS[str(market)]
+        try:
+            if float(drought) < bar:
+                return False
+        except (TypeError, ValueError):
+            pass
+        odds = _price(price)
+        return odds is None or (odds >= lo and (hi is None or odds <= hi))
     bars = DUE_CURRENT_BARS.get(str(market or ""))
     if bars is None:
         return True
@@ -2896,7 +2918,7 @@ def due_ledger_tracker_rows(rows: list[dict]) -> list[dict]:
         market = str(r.get("market") or "")
         if result is None or price is None:
             continue
-        if not meets_due_bars(market, r.get("last_season"), r.get("drought"), r.get("american_odds")):
+        if not meets_due_bars(market, r.get("last_season"), r.get("drought"), r.get("american_odds"), r.get("rule")):
             continue
         day = str(r.get("date") or "")[:10]
         pid = str(r.get("player_id") or "").split(".")[0] or None
@@ -2950,7 +2972,8 @@ def due_ledger_season(rows: list[dict], sources: dict) -> dict | None:
     nights: set[str] = set()
     to_result = {"won": "win", "lost": "loss", "push": "push"}
     for r in rows:
-        if not meets_due_bars(r.get("market"), r.get("last_season"), r.get("drought"), r.get("american_odds")):
+        if not meets_due_bars(r.get("market"), r.get("last_season"), r.get("drought"), r.get("american_odds"),
+                              r.get("rule")):
             continue
         outcome = str(r.get("outcome") or "")
         day = str(r.get("date") or "")[:10]
@@ -3094,7 +3117,7 @@ def grade_due_list(board: dict, finals: dict, processed: Path | None,
             if not isinstance(entry, dict):
                 continue
             if field == "drought" and not meets_due_bars(entry.get("market"), entry.get("lastSeason"),
-                                                         entry.get("drought"), entry.get("price")):
+                                                         entry.get("drought"), entry.get("price"), entry.get("rule")):
                 continue
             key = _due_list_key(entry)
             if key in seen:
