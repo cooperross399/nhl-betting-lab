@@ -1,0 +1,71 @@
+name: Due Breakout Study
+
+# Should the Due List take breakout players? (Cooper, 2026-12-09.) Replays a
+# rule fixed in scripts/run_due_breakout_research.py on this season's forward
+# ledger (card-feed's day files) and the cached box scores. It fetches no
+# odds, spends no credit, places no bet, pushes nothing, uploads nothing and
+# records no verdict the card reads; the result is aggregate (wagers, units,
+# intervals) and goes to the run summary and the log only.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/run_due_breakout_research.py"
+      - ".github/workflows/due-breakout-study.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: due-breakout-study
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Due Breakout Study
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+
+      - name: Restore the boxscores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          python scripts/restore_state.py --artifact gameday-state --dest data \
+            --workflow gameday-refresh.yml --no-merge --refuse-unreachable --attempts 3 || {
+            echo "::error::GitHub could not be reached to restore gameday-state."
+            exit 1
+          }
+          PYTHONPATH=src python scripts/build_datasets.py || true
+
+      - name: Replay the rule
+        env:
+          PYTHONPATH: src
+        run: |
+          set -u
+          cf="$RUNNER_TEMP/card-feed"
+          mkdir -p "$cf"
+          git fetch --depth 1 origin card-feed
+          git --work-tree="$cf" checkout FETCH_HEAD -- forward_evidence
+          git reset -q
+          python scripts/run_due_breakout_research.py --ledger-dir "$cf/forward_evidence"
+          cat data/outputs/due_breakout_research.md >> "$GITHUB_STEP_SUMMARY"
