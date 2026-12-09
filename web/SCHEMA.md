@@ -325,6 +325,8 @@ props            {status, note, marketNotes, rows[]} | absent (absent renders "P
   rows[]         gameId, player, playerId, team, opp, position, market, line, side ("over"|"under"), price, betDownTo, book,
                  projection, modelProb, fairPrice, edgePct, kind ("bet"|"lean"|"pass"), tier ("A"|"B"|null), units (number|null),
                  allowlisted (bool), starterConfirmed (true|false|null — null: not a goalie market),
+                 priceNow (int|null — the best price the latest staged prop fetch offers on this row now), priceGone (bool —
+                 priceNow is worse than betDownTo; the board reads "Price gone, now X" until puck drop; 2026-12-09),
                  espnId (optional — ESPN athlete id; the live tracker matches on it before falling back to name + team)
                  A row with starterConfirmed false is never written as kind "bet".
                  Written by build_site_json.py::build_props (2026-10-09) from gameday_card.json's best bets only
