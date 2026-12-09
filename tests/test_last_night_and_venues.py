@@ -97,3 +97,56 @@ def test_the_weekly_review_splits_team_picks_by_home_and_away():
     assert venues["home"]["flag"] == "loses in both halves"
     assert venues["away"]["flag"] == "wins in both halves"
     assert round(venues["away"]["units"], 1) == round(0.9 * 48, 1)
+
+
+def _legs():
+    rows = []
+    for player, chance, price in (("Alpha One", 0.80, -250), ("Bravo Two", 0.75, -200),
+                                  ("Charlie Three", 0.70, -180), ("Delta Four", 0.60, -130)):
+        rows.append({"date": "2026-12-07", "commence_time": "", "home_team": "Ottawa Senators",
+                     "away_team": "Anaheim Ducks", "player": player, "why": "likeliest scorer",
+                     "model_probability": chance, "chance": chance, "american_odds": price,
+                     "book": "X", "line": 0.5})
+    return pd.DataFrame(rows)
+
+
+def _point_rows(outcomes):
+    return pd.DataFrame([
+        {"snapshot_date": "2026-12-07", "home_team": "Ottawa Senators", "away_team": "Anaheim Ducks",
+         "market": "points", "player": player, "selection": "over", "line": 0.5,
+         "american_odds": -150, "model_probability": 0.6, "outcome": outcome}
+        for player, outcome in outcomes.items()
+    ])
+
+
+def test_last_night_recaps_the_points_parlay_and_its_short_versions():
+    ledger = _point_rows({"Alpha One": "won", "Bravo Two": "won",
+                          "Charlie Three": "won", "Delta Four": "lost"})
+    recap = last_night.parlay_recap(_legs(), today="2026-12-08", ledger=ledger)
+    assert recap["day"] == "2026-12-07"
+    assert recap["full"]["result"] == "lost" and recap["full"]["legs_won"] == 3
+    assert recap["short"][2]["result"] == "won" and recap["short"][3]["result"] == "won"
+    text = "\n".join(last_night.render({"day": None, "parlay": recap}))
+    assert "## Last night" in text
+    assert "**Points parlay on 2026-12-07** (4 legs)" in text and ": lost, " in text
+    assert "3 of 4 legs hit" in text
+    assert "Missed: Delta Four." in text
+    assert "The 2-leg version" in text and "The 3-leg version" in text
+
+
+def test_an_unsettled_parlay_is_never_guessed():
+    recap = last_night.parlay_recap(_legs(), today="2026-12-08", ledger=_point_rows({}))
+    assert recap["full"]["result"] == "pending"
+    text = "\n".join(last_night.render_parlay(recap))
+    assert "not settled yet" in text and "no leg settled" in text
+
+
+def test_the_parlay_recap_rides_under_the_best_bets():
+    ledger = pd.concat([LEDGER, _point_rows({"Alpha One": "won", "Bravo Two": "won",
+                                             "Charlie Three": "won", "Delta Four": "won"})])
+    payload = last_night.build(CARDS, today="2026-12-08", ledger=ledger)
+    payload["parlay"] = last_night.parlay_recap(_legs(), today="2026-12-08", ledger=ledger)
+    text = "\n".join(last_night.render(payload))
+    assert text.index("Season best bets") < text.index("Points parlay on 2026-12-07")
+    assert ": won, +" in text and "4 of 4 legs hit" in text
+    assert last_night.parlay_recap(_legs(), today="2026-12-07", ledger=ledger) is None

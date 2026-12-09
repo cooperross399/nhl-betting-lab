@@ -11,6 +11,12 @@ hold yet (last night settles after the card is built), from the box-score
 logs by the ledger's own rules (`pick_timing.score`). A pick whose game is
 not final reads "not settled yet", never a guess.
 
+The points parlay is recapped too (Cooper, 2026-12-09, "keep going"): the
+last recorded night before today, its legs graded the same way (the ledger's
+points row, else the box-score logs), the full parlay's result at its
+combined price and the tracked 1u-ladder stake, and the 2-leg and 3-leg
+versions the card suggests beside it.
+
 It is a report: nothing here moves a price, selection, stake, snapshot or
 ledger row.
 """
@@ -137,10 +143,87 @@ def build(
     return {"day": last_day, "picks": picks, "season": season}
 
 
+def parlay_recap(
+    legs: pd.DataFrame,
+    *,
+    today: str,
+    ledger: pd.DataFrame | None,
+    logs: pd.DataFrame | None = None,
+    games: pd.DataFrame | None = None,
+    team_names: Mapping[str, str] | None = None,
+) -> dict[str, Any] | None:
+    """The last recorded points parlay before `today`, graded: the night as
+    `points_parlay.parlay_nights` reads it, and its short versions."""
+    from nhl_betting_lab import points_parlay
+
+    if legs is None or legs.empty or "date" not in legs:
+        return None
+    days = sorted(d for d in set(legs["date"].astype(str)) if d < today)
+    if not days:
+        return None
+    day = days[-1]
+    night = legs[legs["date"].astype(str) == day].copy()
+    graded = points_parlay.grade_legs(night, ledger if ledger is not None else pd.DataFrame())
+    if logs is not None and games is not None:
+        cache: dict[str, Any] = {}
+        for index, leg in graded.iterrows():
+            if leg["outcome"] != "pending":
+                continue
+            price = pd.to_numeric(leg.get("american_odds"), errors="coerce")
+            item = {"day": day, "home": leg.get("home_team"), "away": leg.get("away_team"),
+                    "market": "points", "player": leg.get("player"), "line": float(leg["line"]),
+                    "selection": "over", "price": -110.0 if pd.isna(price) else float(price)}
+            try:
+                outcome = pick_timing._settle_from_logs(item, logs, games, team_names or {}, cache)
+            except (KeyError, ValueError, TypeError, AttributeError):
+                outcome = ""
+            if outcome:
+                graded.at[index, "outcome"] = outcome
+    nights = points_parlay.parlay_nights(graded)
+    if not nights:
+        return None
+    out = {"day": day, "full": nights[0], "short": {}}
+    for n in (points_parlay.TWO_LEGS, points_parlay.SHORT_LEGS):
+        short = points_parlay.parlay_nights(points_parlay.short_legs(graded, n))
+        if short:
+            out["short"][n] = short[0]
+    return out
+
+
+def _parlay_line(label: str, night: Mapping[str, Any]) -> str:
+    settled = night["legs_won"] + night["legs_lost"]
+    hits = f"{night['legs_won']} of {settled} legs hit" if settled else "no leg settled"
+    result = night["result"]
+    if result == "pending":
+        result = "not settled yet"
+    units = night.get("units")
+    money = "" if units is None or result not in ("won", "lost") else f", {_fmt_units(units)}"
+    price = night.get("american_odds")
+    at = "" if price is None else f" at {_fmt_price(price)}"
+    return f"{label}{at}: {result}{money} ({hits})."
+
+
+def render_parlay(recap: Mapping[str, Any] | None) -> list[str]:
+    """Plain lines for the parlay recap, or none."""
+    if not recap:
+        return []
+    full = recap["full"]
+    lines = [_parlay_line(f"**Points parlay on {recap['day']}** ({full['legs']} legs)", full)]
+    missed = [p["player"] for p in full.get("players", []) if p.get("outcome") == "lost"]
+    if missed:
+        lines.append("Missed: " + ", ".join(missed) + ".")
+    for n, night in sorted(recap.get("short", {}).items()):
+        lines.append(_parlay_line(f"The {n}-leg version", night))
+    return lines
+
+
 def render(payload: Mapping[str, Any] | None) -> list[str]:
     """Markdown lines for the card, or none when there is nothing to show."""
-    if not payload or not payload.get("day"):
+    if not payload or not (payload.get("day") or payload.get("parlay")):
         return []
+    if not payload.get("day"):
+        body = [x for line in render_parlay(payload["parlay"]) for x in (line, "")]
+        return [f"## {SECTION_TITLE}", "", *body]
     picks = payload["picks"]
     settled = [p for p in picks if p["result"] in ("won", "lost", "push")]
     won = sum(p["result"] == "won" for p in settled)
@@ -170,6 +253,8 @@ def render(payload: Mapping[str, Any] | None) -> list[str]:
     if season and season.get("bets"):
         s_record = f"{season['won']}-{season['lost']}" + (f"-{season['push']}" if season["push"] else "")
         lines.extend(["", f"Season best bets: {s_record}, {_fmt_units(season['units'])} at the card's stakes."])
+    for line in render_parlay(payload.get("parlay")):
+        lines.extend(["", line])
     lines.append("")
     out: list[str] = []
     for line in lines:
