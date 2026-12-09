@@ -1,9 +1,9 @@
-**Selections changed** since the previous card — 3 best bet(s), 6.5 unit(s) staked.
+Selections are unchanged since the previous card; this comment was posted on request, and the run was clean.
 
 # NHL gameday card
 
-- Generated: 2026-12-09T13:56:37+00:00
-- 3 best bet(s), 15 lean(s), 1492 pass(es) across 3 game(s); 6.5 unit(s) staked.
+- Generated: 2026-12-09T14:56:29+00:00
+- 3 best bet(s), 15 lean(s), 1498 pass(es) across 3 game(s); 8.5 unit(s) staked.
 - Included markets: **assists, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -37,33 +37,29 @@ Hit: Ivan Barbashev (points, +145), Drake Batherson (goals, +200), Mark Scheifel
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book | Units |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|------:|
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away +1.5 | 72.9% | +16.4% | -130 | -160 | BetAnything | 3 |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `moneyline` | away | 49.0% | +14.6% | +190 | +150 | BetOnline.ag | 2 |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `regulation_3_way` | away | 37.5% | +11.6% | +285 | +251 | Bally Bet | 1.5 |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away +1.5 | 72.7% | +16.2% | -130 | -160 | BetAnything | 4 |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `moneyline` | away | 48.6% | +14.1% | +190 | +153 | BetOnline.ag | 3 |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `regulation_3_way` | away | 37.5% | +11.5% | +285 | +252 | Bally Bet | 1.5 |
 
 ## Leans
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Artemi Panarin over 1.5 | 46.3% | +10.6% | +180 | +131 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Mats Zuccarello over 0.5 | 46.2% | +9.8% | +175 | +149 | BetOnline.ag |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Artemi Panarin over 0.5 | 64.6% | +9.0% | -125 | -141 | BetMGM |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `moneyline` | away | 46.0% | +8.7% | +168 | +151 | Courtside |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `shots_on_goal` | Luca Cagnoni under 1.5 | 61.8% | +8.3% | -115 | -126 | BetOnline.ag |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Artemi Panarin over 1.5 | 27.4% | +8.1% | +420 | +369 | Bovada |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `puck_line` | away +1.5 | 68.6% | +7.8% | -155 | -160 | theScore Bet |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Kevin Fiala over 0.5 | 62.2% | +7.7% | -120 | -145 | Fanatics |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Mats Zuccarello over 0.5 | 58.0% | +7.3% | -103 | -122 | BetOnline.ag |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away -1.5 | 24.6% | +6.8% | +460 | +374 | Bally Bet |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 2.5 | 56.1% | +6.1% | +100 | -111 | Bovada |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Adrian Kempe over 0.5 | 52.5% | +6.0% | +115 | +115 | Bally Bet |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 3.5 | 34.0% | +5.4% | +250 | +229 | FanDuel |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 3 | 44.5% | +5.3% | +155 | +144 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Trevor Moore over 0.5 | 42.3% | +4.5% | +165 | +155 | Fanatics |
-
-Stake withheld on `points`: `points` is the one market this lab has measured as a loss that survives correction, and it does so in both windows the backtest prices. In the card window, 9.6 hours before face-off: -4.2% over 6,140 wagers, 95% interval -6.7% to -1.7%, -7.6% to -0.7% after correcting for the 8 figures measured on the same data (7 markets and the overall figure), and -256.8 units realised. In the late window, 4.1 hours before face-off: -4.4% over 6,194 wagers, 95% interval -6.9% to -2.0%, and it holds within that window's 2025-26 season alone (-5.4% over 3,468). On the late window the evidence bundle's verdict is that "a loss that survives the correction still argues against enabling this market, not for it". The opinion is still recorded and still settles into the forward ledger; only the stake is withheld.
-
-- Artemi Panarin over 1.5 (`points`)
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Artemi Panarin over 1.5 | 48.3% | +9.9% | +160 | +121 | theScore Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Artemi Panarin over 0.5 | 65.2% | +9.7% | -125 | -145 | BetMGM |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Mats Zuccarello over 0.5 | 46.4% | +9.4% | +170 | +148 | Hard Rock Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `shots_on_goal` | Luca Cagnoni under 1.5 | 61.8% | +8.3% | -115 | -131 | BetOnline.ag |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `moneyline` | away | 45.4% | +8.1% | +168 | +154 | Courtside |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Kevin Fiala over 0.5 | 62.6% | +7.6% | -122 | -147 | BetOnline.ag |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `puck_line` | away +1.5 | 68.0% | +7.3% | -155 | -160 | theScore Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Mats Zuccarello over 0.5 | 58.4% | +7.2% | -105 | -124 | Hard Rock Bet |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away -1.5 | 24.9% | +7.0% | +460 | +368 | Bally Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Artemi Panarin over 1.5 | 30.1% | +6.9% | +330 | +315 | Bovada |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 2.5 | 56.8% | +6.8% | +100 | -114 | Bovada |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 3.5 | 34.6% | +6.0% | +250 | +222 | FanDuel |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 3 | 45.2% | +6.0% | +155 | +140 | BetMGM |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `team_total` | away_over 2.5 | 56.0% | +4.1% | -108 | -110 | BetOnline.ag |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Trevor Moore over 0.5 | 43.1% | +3.9% | +155 | +150 | BetMGM |
 
 Leans are recorded and not staked.
 
@@ -73,33 +69,33 @@ Leans are recorded and not staked.
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away +2.5 | 84.5% | +13.9% | -240 | Caesars |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Artemi Panarin over 0.5 | 47.8% | +10.0% | +165 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Kevin Fiala over 0.5 | 36.7% | +10.0% | +275 | FanDuel |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `puck_line` | away +2.5 | 81.2% | +7.5% | -280 | Caesars |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 2 | 72.4% | +6.9% | -190 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Luca Cagnoni under 0.5 | 71.6% | +6.7% | -185 | Courtside |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `regulation_3_way` | away | 35.7% | +6.7% | +245 | Bally Bet |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Artemi Panarin over 0.5 | 79.9% | +6.6% | -275 | theScore Bet |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Kevin Fiala over 1.5 | 25.5% | +6.4% | +425 | BetOnline.ag |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Artemi Panarin over 2.5 | 22.2% | +6.2% | +525 | Fanatics |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Luca Cagnoni under 0.5 | 77.0% | +6.0% | -245 | Courtside |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Adrian Kempe over 0.5 | 43.0% | +6.0% | +170 | Courtside |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Kevin Fiala over 0.5 | 45.0% | +5.8% | +155 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Mats Zuccarello over 1.5 | 21.1% | +5.8% | +550 | theScore Bet |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Adrian Kempe over 1.5 | 35.5% | +5.6% | +235 | Courtside |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Adrian Kempe over 0.5 | 70.9% | +5.4% | -190 | BetMGM |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away +2.5 | 84.4% | +13.8% | -240 | Caesars |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Artemi Panarin over 0.5 | 47.9% | +10.2% | +165 | BetMGM |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Kevin Fiala over 0.5 | 36.8% | +10.1% | +275 | Fanatics |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 2 | 73.0% | +7.5% | -190 | BetMGM |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `puck_line` | away +2.5 | 80.8% | +7.2% | -280 | Caesars |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Kevin Fiala over 1.5 | 25.7% | +6.7% | +425 | BetOnline.ag |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Luca Cagnoni under 0.5 | 71.5% | +6.6% | -185 | Courtside |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `regulation_3_way` | away | 35.4% | +6.4% | +245 | Bally Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Artemi Panarin over 0.5 | 81.3% | +6.3% | -300 | theScore Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Adrian Kempe over 0.5 | 52.5% | +6.0% | +115 | Bally Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Luca Cagnoni under 0.5 | 76.8% | +5.8% | -245 | Courtside |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Kevin Fiala over 0.5 | 44.9% | +5.7% | +155 | BetMGM |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Adrian Kempe over 0.5 | 71.1% | +5.6% | -190 | BetMGM |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Adrian Kempe over 0.5 | 43.3% | +5.6% | +165 | BetMGM |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Artemi Panarin over 2.5 | 24.0% | +5.5% | +440 | Fanatics |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Mats Zuccarello over 1.5 | 22.1% | +5.5% | +500 | Fanatics |
 | San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Artemi Panarin over 1.5 | 14.1% | +5.0% | +1000 | BetMGM |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | home_under 3.5 | 55.9% | +4.7% | -105 | Hard Rock Bet |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Mats Zuccarello over 0.5 | 25.0% | +4.6% | +390 | BetMGM |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `goals` | Riley Tufte over 0.5 | 16.3% | +4.5% | +750 | FanDuel |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `shots_on_goal` | Wyatt Johnston under 2.5 | 48.9% | +4.5% | +125 | Courtside |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 1.5 | 78.5% | +4.4% | -285 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `assists` | Mats Zuccarello over 1.5 | 13.5% | +4.4% | +1000 | Courtside |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `puck_line` | away +3.5 | 91.9% | +4.2% | -715 | Bally Bet |
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | home_under 4 | 69.7% | +4.2% | -190 | BetMGM |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | away_over 1.5 | 78.9% | +4.9% | -285 | BetMGM |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `shots_on_goal` | Wyatt Johnston under 2.5 | 48.4% | +4.9% | +130 | Bovada |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Mats Zuccarello over 0.5 | 25.1% | +4.7% | +390 | BetMGM |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | `shots_on_goal` | Kirill Marchenko under 2.5 | 68.3% | +4.7% | -175 | Bovada |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `goals` | Riley Tufte over 0.5 | 16.4% | +4.6% | +750 | FanDuel |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `points` | Adrian Kempe over 1.5 | 36.8% | +4.6% | +210 | Bally Bet |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | `team_total` | home_under 3.5 | 55.7% | +4.5% | -105 | theScore Bet |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | `goals` | Andre Lee over 0.5 | 15.5% | +4.4% | +800 | FanDuel |
 
-_1467 further passes not listed._
+_1473 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -109,9 +105,9 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | **New Jersey Devils** | 51.1% | -105 | -213 | Courtside | price is 16.9 pts short |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | **Dallas Stars** | 53.9% | -117 | -176 | Circa Sports | price is 9.9 pts short |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | **Los Angeles Kings** | 62.7% | -168 | -200 | Hard Rock Bet | price is 4.0 pts short |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | **New Jersey Devils** | 51.6% | -107 | -213 | Courtside | price is 16.5 pts short |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | **Dallas Stars** | 54.6% | -120 | -180 | BetOnline.ag | price is 9.7 pts short |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | **Los Angeles Kings** | 63.6% | -175 | -205 | Caesars | price is 3.6 pts short |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -127,7 +123,7 @@ No sportsbook the lab can reach has posted hits since October 27. PrizePicks sti
 | Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | Alex DeBrincat | 0.5 | 46.3% | 53.7% | Under |
 | Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | Andrew Copp | 0.5 | 47.9% | 52.1% | Under |
 | Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | Keegan Kolesar | 2.5 | 48.8% | 51.2% | Under |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | Colin Blackwell | 2.5 | 20.7% | 79.3% | Under |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | Colin Blackwell | 2 | 27.8% | 72.2% | Under |
 | Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | Arttu Hyry | 1.5 | 68.5% | 31.5% | Over |
 | Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | John Tavares | 0.5 | 66.0% | 34.0% | Over |
 | Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | Brandon Duhaime | 2.5 | 37.6% | 62.4% | Under |
@@ -154,10 +150,10 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 
 | Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached | Bars (tier / surprise) | Rarity | Line tonight | Goalie faced | Shots in drought | Model | Band record | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|
-| William Nylander | TOR | DAL | Dec 9, 7:30 PM ET | goals | over 0.5 | 30 | 13 | 8 (tier) | tier 8 / surprise - | 1 in 766 for him | F2, PP1 | Jake Oettinger, -7% goals vs expected | shots down: 1.7 a game vs 2.5 usual | model 30% (+3.6 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +280 | BetMGM | 0.6u |  |
-| Alex DeBrincat | DET | NJD | Dec 9, 7:00 PM ET | goals | over 0.5 | 41 | 4 | 4 (tier) | tier 4 / surprise - | 1 in 9 for him | F2, PP1 | Connor Hellebuyck, -6% goals vs expected | shots steady: 2.8 a game vs 3.4 usual | model 29% (-1.6 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +230 | BetMGM | 0.6u |  |
+| William Nylander | TOR | DAL | Dec 9, 7:30 PM ET | goals | over 0.5 | 30 | 13 | 8 (tier) | tier 8 / surprise - | 1 in 766 for him | F2, PP1 | Jake Oettinger, -7% goals vs expected | shots down: 1.7 a game vs 2.5 usual | model 30% (+3.7 pts) | band 25-39 @8: +5.9% over 646 (95% -6.0% to +20.2%) | +280 | BetMGM | 0.6u |  |
+| Alex DeBrincat | DET | NJD | Dec 9, 7:00 PM ET | goals | over 0.5 | 41 | 4 | 4 (tier) | tier 4 / surprise - | 1 in 9 for him | F2, PP1 | Connor Hellebuyck, -6% goals vs expected | shots steady: 2.8 a game vs 3.4 usual | model 29% (-1.5 pts) | band 40+ @4: -7.7% over 326 (95% -21.0% to +6.4%) | +230 | BetMGM | 0.6u |  |
 | Macklin Celebrini | SJS | LAK | Dec 9, 9:30 PM ET | hat trick | over 2.5 | 45 | 94 | 50 (tier) | tier 50 / surprise - | 1 in 10 for him | F1, PP1 | Darcy Kuemper, -2% goals vs expected | - | model 1% (-1.1 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5000 | DraftKings | 0.2u | lost in testing (band interval below zero) |
-| Alex DeBrincat | DET | NJD | Dec 9, 7:00 PM ET | hat trick | over 2.5 | 41 | 269 | 50 (tier) | tier 50 / surprise - | 1 in 1 for him | F2, PP1 | Connor Hellebuyck, -6% goals vs expected | - | model 1% (-0.6 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +8000 | BetMGM | 0.2u | lost in testing (band interval below zero) |
+| Alex DeBrincat | DET | NJD | Dec 9, 7:00 PM ET | hat trick | over 2.5 | 41 | 269 | 50 (tier) | tier 50 / surprise - | 1 in 1 for him | F2, PP1 | Connor Hellebuyck, -6% goals vs expected | - | model 1% (-0.5 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +9000 | Courtside | 0.2u | lost in testing (band interval below zero) |
 | Sergei Bobrovsky | TOR | DAL | Dec 9, 7:30 PM ET | shutout | no goal against | 4 | 20 | 12 (tier) | tier 12 / surprise - | 1 in 5 for him | - | - | - | - | no record | not posted | - | - |  |
 
 A list, not bets: no units, no stakes, and none of it is in the best bets above. "Tracked at" is the notional size the site's Due List record counts it at (1u, less at +200 and longer); "lost in testing" marks a band whose backtest interval sits below zero.
@@ -170,7 +166,7 @@ Hot List: 80+ points last season and 8+ points in his last 5; 60+ assists and 6+
 
 | Player | Team | Opponent | Category | Line | Last season | Form | Model | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|--:|--:|:--|:--|--:|:--|--:|:--|
-| Macklin Celebrini | SJS | LAK | 1+ assist | over 0.5 | 70 | 6 assists in his last 5 | 49% | -105 | BetMGM | 1u |  |
+| Macklin Celebrini | SJS | LAK | 1+ assist | over 0.5 | 70 | 6 assists in his last 5, 2-game assist streak | 49% | -105 | BetMGM | 1u |  |
 
 A list, not bets: no units, no stakes, and none of it is in the best bets above. "Tracked at" is the notional size the site's Hot List record counts it at.
 
@@ -182,22 +178,23 @@ One player from every game, points over 0.5 (a goal or an assist): in each game 
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Chance | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|
-| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | New Jersey Devils 51% | **Alex DeBrincat** | Due: no goal in 4 | 49.3% | 47.6% | -125 | BetMGM |
-| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | Dallas Stars 54% | **William Nylander** | Due: no goal in 13 | 58.2% | 47.2% | -110 | BetMGM |
-| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | Los Angeles Kings 63% | **Quinton Byfield** | likeliest scorer | 61.1% | 58.7% | -140 | BetMGM |
+| Detroit Red Wings @ New Jersey Devils | Dec 9, 7:10 PM ET | New Jersey Devils 52% | **Alex DeBrincat** | Due: no goal in 4 | 49.3% | 50.0% | -125 | BetMGM |
+| Toronto Maple Leafs @ Dallas Stars | Dec 9, 7:40 PM ET | Dallas Stars 55% | **William Nylander** | Due: no goal in 13 | 58.2% | 49.6% | -110 | BetMGM |
+| San Jose Sharks @ Los Angeles Kings | Dec 9, 9:40 PM ET | Los Angeles Kings 64% | **Quinton Byfield** | likeliest scorer | 61.1% | 60.6% | -140 | BetMGM |
 
-**3 legs. Combined +489; chance 13.17% (about 1 in 8). Tracked at 0.6u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**3 legs. Combined +489; chance 15.04% (about 1 in 7). Tracked at 0.6u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
-**Suggested play, 2 legs** (the two highest chances above; fewer legs pay the book's margin fewer times): Quinton Byfield -140, Alex DeBrincat -125. Combined +209; chance 27.9%. Tracked at 0.6u.
+**Suggested play, 2 legs** (the two highest chances above; fewer legs pay the book's margin fewer times): Quinton Byfield -140, Alex DeBrincat -125. Combined +209; chance 30.3%. Tracked at 0.6u.
 
 
-**Learning.** Chances recalibrated on 11,148 settled points-over-0.5 opinions (model weight 0.27, price weight 0.90): where the two disagree, the learned chance leans the way results have gone.
-Record so far: parlays 0-11, -4.58u on 4.58u risked at the 1u ladder, legs 44-32 (58% against 60% expected).
-Short version (3 legs, the highest chances each night, graded back to the first night): 2-7, -2.50u on 7.00u risked.
-Suggested play (2 legs, graded back to the first night): 5-5, +1.14u on 11.53u risked.
+**Learning.** Chances recalibrated on 11,375 settled points-over-0.5 opinions (model weight 0.27, price weight 0.89): where the two disagree, the learned chance leans the way results have gone.
+Record so far: parlays 0-12, -4.78u on 4.78u risked at the 1u ladder, legs 52-34 (60% against 60% expected).
+Short version (3 legs, the highest chances each night, graded back to the first night): 2-8, -3.10u on 7.60u risked.
+Suggested play (2 legs, graded back to the first night): 5-6, +0.14u on 12.53u risked.
 
 | Night | Legs | Legs hit | Price | Tracked at | Result |
 |:--|--:|--:|--:|--:|--:|
+| 2026-12-08 | 10 | 8 of 10 | +14,774 | 0.2u | lost -0.20u |
 | 2026-12-07 | 4 | 2 of 4 | +695 | 0.4u | lost -0.40u |
 | 2026-12-06 | 5 | 3 of 5 | +1,117 | 0.4u | lost -0.40u |
 | 2026-12-05 | 12 | 8 of 12 | +73,758 | 0.2u | lost -0.20u |
@@ -207,11 +204,10 @@ Suggested play (2 legs, graded back to the first night): 5-5, +1.14u on 11.53u r
 | 2026-12-01 | 9 | 7 of 9 | +23,805 | 0.2u | lost -0.20u |
 | 2026-11-30 | 6 | 2 of 6 | +1,177 | 0.4u | lost -0.40u |
 | 2026-11-29 | 2 | 1 of 2 | -118 | 1.1837u | lost -1.18u |
-| 2026-11-28 | 13 | 6 of 13 | +11,065 | 0.2u | lost -0.20u |
 
-- Due List: 10 of 22 hit against 13.6 the recalibrated chances expected; scaled x0.87.
-- Hot List: 3 of 5 hit against 2.8 the recalibrated chances expected; scaled x1.01.
-- Likeliest scorer: 31 of 49 hit against 32.1 the recalibrated chances expected; scaled x0.98.
+- Due List: 13 of 25 hit against 15.6 the recalibrated chances expected; scaled x0.92.
+- Hot List: 3 of 6 hit against 3.4 the recalibrated chances expected; scaled x0.98.
+- Likeliest scorer: 36 of 55 hit against 35.8 the recalibrated chances expected; scaled x1.00.
 
 A list, not a bet on the card: no units on the card, nothing frozen into the forward ledger. No measurement shows a long parlay of short prices makes money.
 
@@ -248,7 +244,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-08T22:49: `assists` x1.5 (beats the close, +0.89% over 1,403); `blocked_shots` x1 (too few to judge, +0.59% over 177); `goalie_saves` x1.5 (beats the close, +4.64% over 623); `goals` x1.5 (beats the close, +2.69% over 397); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.54% over 129); `points` x1.5 (beats the close, +2.36% over 2,543); `puck_line` x1.5 (beats the close, +0.86% over 472); `regulation_3_way` x1.5 (beats the close, +0.55% over 310); `shots_on_goal` x1.5 (beats the close, +3.29% over 4,002); `team_total` x1.5 (beats the close, +0.72% over 854); `total_goals` x1.5 (beats the close, +0.73% over 746). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-09T13:59: `assists` x1.5 (beats the close, +0.87% over 1,423); `blocked_shots` x1 (too few to judge, +0.59% over 178); `goalie_saves` x1.5 (beats the close, +4.76% over 644); `goals` x1.5 (beats the close, +2.73% over 403); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.56% over 133); `points` x1.5 (beats the close, +2.33% over 2,581); `puck_line` x1.5 (beats the close, +0.96% over 489); `regulation_3_way` x1.5 (beats the close, +0.57% over 319); `shots_on_goal` x1.5 (beats the close, +3.33% over 4,073); `team_total` x1.5 (beats the close, +0.76% over 871); `total_goals` x1.5 (beats the close, +0.76% over 774). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -259,6 +255,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/48315055997
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/48326808459
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
