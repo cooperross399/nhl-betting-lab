@@ -94,7 +94,9 @@ from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.forward_evidence import load_ledger as load_forward_ledger
 from nhl_betting_lab import pick_timing
 from nhl_betting_lab.last_night import build as build_last_night
+from nhl_betting_lab.last_night import parlay_recap as last_night_parlay
 from nhl_betting_lab.last_night import render as render_last_night
+from nhl_betting_lab.points_parlay import load_legs as load_parlay_legs
 from nhl_betting_lab.price_movement import apply_movement, movement, opening_snapshot
 from nhl_betting_lab.self_learning import (
     apply_trust,
@@ -1192,10 +1194,19 @@ def main(argv: list[str] | None = None) -> int:
     # (Cooper, 2026-12-08). Soft: no card history means no recap.
     try:
         cards = pick_timing.card_history(Path("."), args.card_feed) if args.card_feed else []
-        card.last_night = render_last_night(build_last_night(
-            cards, today=snapshot_day, ledger=load_forward_ledger(processed),
+        forward = load_forward_ledger(processed)
+        recap = build_last_night(
+            cards, today=snapshot_day, ledger=forward,
             logs=logs, games=games, team_names=team_names,
-        ))
+        )
+        try:
+            recap["parlay"] = last_night_parlay(
+                load_parlay_legs(processed), today=snapshot_day, ledger=forward,
+                logs=logs, games=games, team_names=team_names,
+            )
+        except Exception as exc:  # noqa: BLE001 - the parlay recap is a report
+            print(f"::warning::Last night's parlay recap could not be built: {exc}")
+        card.last_night = render_last_night(recap)
     except Exception as exc:  # noqa: BLE001 - a report must never stop the card
         print(f"::warning::Last night's recap could not be built: {exc}")
     if drought.removed_by_guard:

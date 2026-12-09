@@ -5010,6 +5010,24 @@ Re-derive rather than trust if the data has moved.
      changed.
   `tests/test_last_night_and_venues.py`.
 
+- **2026-12-09: last night's points parlay is on the card's "Last night"
+  recap (Cooper: "okay keep going").** Report only. Under the best bets and
+  the season line, `last_night.parlay_recap` grades the last recorded parlay
+  night before today (`points_parlay.load_legs`): each leg on the forward
+  ledger's points row, else the box-score logs by the ledger's rules
+  (`pick_timing._settle_from_logs`), never guessed. It prints the full
+  parlay's result at its combined price and the tracked 1u-ladder stake,
+  how many legs hit, who missed, and the 2-leg and 3-leg versions the card
+  suggests. Read off the seed and card-feed's ledger, 2026-12-01: the
+  9-leg parlay at +26665 lost (7 of 9; Robertson and Eichel missed), the
+  2-leg (-104) and 3-leg (+199) versions won. Also read and left alone: home
+  moneylines this season, model 53.9% against the de-vigged price's 53.2%
+  and 51.3% landed over 485 games (no demonstrated bias); assists overs on
+  the learned edge +21.8u over 103, winning in both halves (+21.1%
+  [-7.2%, +50.0%]): no demonstrated edge, so no bar moved. No price,
+  selection, stake, snapshot, ledger row, model or bar changed.
+  `tests/test_last_night_and_venues.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
