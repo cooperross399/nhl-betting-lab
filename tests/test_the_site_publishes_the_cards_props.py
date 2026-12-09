@@ -141,6 +141,7 @@ def test_tonights_props_are_on_the_board(tmp_path, monkeypatch):
         "position": "C", "market": "shots_on_goal", "line": 3.5, "side": "under", "price": 105, "book": "Bovada",
         "betDownTo": -105, "projection": None, "modelProb": 0.69, "fairPrice": -222, "edgePct": 20.2, "kind": "bet", "tier": "A",
         "units": 0.5, "allowlisted": False, "starterConfirmed": None,
+        "priceNow": None, "priceGone": False,
     }
     assert "Only best bets are listed; 3 other priced props (leans and passes) are not." in props["note"]
     assert props["marketNotes"]["hits"].startswith("Excluded tonight, not a pass")

@@ -171,7 +171,16 @@ BEST_BET_PROP_EDGE = 0.10
 #: backtest keep `MIN_PROP_EDGE`, so nothing measured moves. No measurement
 #: supports it: every points over 0.5 at the best price since 2026-10-19
 #: lost or broke even, the model's 6%+ overs at about -11%.
-LEAN_BAR_OVERRIDES: dict[tuple[str, str], float] = {("points", "over"): 0.03}
+LEAN_BAR_OVERRIDES: dict[tuple[str, str], float] = {
+    ("points", "over"): 0.03,
+    # Cooper, 2026-12-09 ("all 4": shots-on-goal unders as more leans). On
+    # the self-learned edge, 2026-10-06 to 12-07, one wager at the best frozen
+    # price, 1u: shots unders between 5% and 6% made +38.1u over 326 (227
+    # games; +11.7u, then +26.4u, split at 11-06; +12.7u over 62 since
+    # 11-23). The 3-5% band did not hold (4-5% lost in both halves). Listed,
+    # never staked below the best-bet bar.
+    ("shots_on_goal", "under"): 0.05,
+}
 
 
 #: Sides of a market never listed as a lean, with the measurement that says
@@ -515,6 +524,26 @@ LADDER_DEMOTION_PREFIX = "One stake per outcome:"
 #: four times the old 0.5 / 0.25 / 0.1.
 TIER_UNITS = {"A": 2.0, "B": 1.0, "C": 0.4}
 
+#: Away team best bets are staked half again (Cooper, 2026-12-09, "all 4":
+#: "lean harder on away teams"). Team best bets on the self-learned edge
+#: (9%+, -160 to +600, one wager at the best frozen price, 1u), 2026-10-06 to
+#: 12-07: away sides +21.6u over 24 in 15 games, +89.8% [+49.6%, +122.2%]
+#: game-clustered and uncorrected (+6.0u over 5, then +15.5u over 19, split
+#: at 11-06); home sides -9.1u over 27. Found by slicing after looking, so a
+#: lead and not a demonstrated edge. It multiplies the CLV multiplier; the
+#: product is held to AWAY_STAKE_CAP.
+AWAY_STAKE_MULTIPLIER = 1.5
+AWAY_STAKE_MARKETS = frozenset({"moneyline", "puck_line", "team_total"})
+AWAY_STAKE_CAP = 2.0
+
+
+def away_multiplier(market_key: str, selection: str) -> float:
+    """1.5 for an away side of a team market, else 1."""
+    side = str(selection or "").strip().lower()
+    if market_key in AWAY_STAKE_MARKETS and side.startswith("away"):
+        return AWAY_STAKE_MULTIPLIER
+    return 1.0
+
 #: Markets that cannot produce a selection without information this lab does
 #: not have, whatever the policy says. Stated as data so the card can name the
 #: reason rather than silently dropping the market.
@@ -736,6 +765,10 @@ class GamedayCard:
     #: Last night's best bets and their results, as markdown lines
     #: (`nhl_betting_lab.last_night`, 2026-12-08). A report only.
     last_night: list[str] = field(default_factory=list)
+    #: Late scratches (`nhl_betting_lab.late_scratches`, Cooper 2026-12-09):
+    #: a prop best bet an earlier card today listed whose player is now off
+    #: his club's posted lines or reported out. Markdown lines; a report only.
+    late_scratches: list[str] = field(default_factory=list)
     #: Stat sides (Cooper, 2026-10-10): each priced game's model-favoured
     #: moneyline side and its win chance (`nhl_betting_lab.stat_sides`). A
     #: LIST like the Due List: nothing here is a best bet, a lean, a pass, a
@@ -1089,6 +1122,10 @@ def build_candidates(
             continue
         if candidate.section == BEST_BETS_SECTION:
             multiplier, why = stake_multiplier(market_key, clv_table, selection)
+            away = away_multiplier(market_key, selection)
+            if away != 1.0:
+                multiplier = min(multiplier * away, AWAY_STAKE_CAP)
+                why = "; ".join(filter(None, [why, f"away side x{away:g} (2026-12-09)"]))
             candidate.suggested_units = round_stake(
                 TIER_UNITS.get(candidate.tier, 0.1) * multiplier
             )
@@ -1833,6 +1870,7 @@ def render_card(card: GamedayCard) -> str:
         f"- Unit size: ${BANKROLL_UNIT_DOLLARS:g}",
         "",
     ]
+    lines.extend(card.late_scratches)
     lines.extend(card.last_night)
 
     if not card.card_generated:

@@ -426,6 +426,19 @@ PATCHES: dict[str, list[tuple[str, str]]] = {
             "font-size:16px;font-weight:600;\">{{ g.box.score }}</div>\n"
             "                        <sc-if value=\"{{ g.box.proj }}\" hint-placeholder-val=\"{{ false }}\"><div style=\"font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.5;color:var(--ink-2);\">{{ g.box.proj }}</div></sc-if>",
         ),
+        (
+            # Cooper, 2026-12-09 ("all 4"): a prop best bet carries the best
+            # price the latest staged re-price offers now (props.rows[].priceNow)
+            # and reads "Price gone, now X" once it is past "bet down to",
+            # until puck drop.
+            "    const deco = (r) => ({ ...r, stake: r.kind === \"lean\" ? \"\" : r.stake,",
+            "    const propNow = Object.fromEntries(((data.props && data.props.rows) || []).filter((x) => x && typeof x.priceNow === \"number\")"
+            ".map((x) => [`${x.gameId}|${x.playerId || x.player}|${x.market}|${x.line}|${x.side}`, x]));\n"
+            "    const nowNote = (r) => { const x = propNow[r.key], e = M.byGame[r.gameId], g = raw[r.gameId];"
+            " if (!x || r.kind !== \"bet\" || (e && e.state !== \"pre\") || (g && Date.parse(g.startUtc) <= Date.now())) return \"\";"
+            " return `${x.priceGone ? \"Price gone, now \" : \"Now \"}${F.fmtOdds(x.priceNow)}`; };\n"
+            "    const deco = (r) => ({ ...r, stake: r.kind === \"lean\" ? \"\" : [r.stake, nowNote(r)].filter(Boolean).join(\" · \"),",
+        ),
     ],
     "Results.dc.html": [
         # The strip's sub line is in the shared Results page itself since
