@@ -4230,6 +4230,13 @@ Re-derive rather than trust if the data has moved.
   `drop_short_points`, applied in both builders, the count named in the
   list's notes); -150 itself, longer prices, rows with no price posted and
   every other category are listed as before. Unstaked lists only.
+  **2026-12-09, Cooper: "for the hot list, also show what point/goal/assist
+  streak they are on not just 'x amount in last x games'".** Every Hot List
+  row now names his current streak beside the last-five total, on the card
+  ("9 points in his last 5, 4-game point streak"; `hot_list.streak_text`,
+  `form_text`) and on the site's row, history line and Streak fact
+  (`smooth_pages.HOT_ROW`); a streak of 0 reads "no point last game". Display
+  only: who is listed is unchanged.
 
 - **2026-11-19, NOT a defect fix: the prop best-bet bar is 10%, not 12%
   (Cooper, after "why do we never get props on the card anymore": "10%").**
