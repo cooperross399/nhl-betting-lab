@@ -188,7 +188,7 @@ SPOTS_JS = (
     "const fav = hp == null ? \"\" : `${hp >= 0.5 ? g.home.abbr : g.away.abbr} ${Math.round(Math.max(hp, 1 - hp) * 100)}% to win`; "
     "const pk = g.pick && g.pick.label ? `${g.pick.kind === \"bet\" ? \"Best bet\" : \"Lean\"}: ${g.pick.label}${typeof g.pick.price === \"number\" ? ` (${g.pick.price > 0 ? \"+\" : \"\"}${g.pick.price})` : \"\"}` : \"No play\"; "
     "const out = g.missing ? [\"away\", \"home\"].flatMap((k) => ((g.missing[k] || {}).absent || []).slice(0, 2).map((n) => `${n} out`)) : []; "
-    "const notes = [...(Array.isArray(g.changes) && g.changes.length ? [\"lines changed\"] : []), ...out].join(\" · \"); "
+    "const notes = [...(g.pick && g.pick.priceGone ? [\"price gone\"] : []), ...(Array.isArray(g.changes) && g.changes.length ? [\"lines changed\"] : []), ...out].join(\" · \"); "
     "return { game: `${g.away.abbr} @ ${g.home.abbr}`, fav, pick: pk, notes, hasNotes: !!notes, isBet: !!(g.pick && g.pick.kind === \"bet\"), "
     "href: `Game.dc.html?id=${encodeURIComponent(g.id)}` }; }); "
     "rows.sort((x, y) => (y.isBet - x.isBet) || ((y.pick !== \"No play\") - (x.pick !== \"No play\"))); "
@@ -412,7 +412,10 @@ PATCHES: dict[str, list[tuple[str, str]]] = {
             # Cooper, 2026-12-08 (item 5): a game still to face off whose lines
             # or starting goalie changed since the morning reads "Lines changed".
             "statSide: statSide(r, (!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now)"
-            " + (Array.isArray(r.changes) && r.changes.length && !((!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now) ? \" · Lines changed\" : \"\"),",
+            " + (Array.isArray(r.changes) && r.changes.length && !((!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now) ? \" · Lines changed\" : \"\")"
+            # Cooper, 2026-12-09: a best bet whose price has moved past
+            # "bet down to" reads "Price gone" until puck drop.
+            " + (r.pick && r.pick.priceGone && !((!!e && e.state !== \"pre\") || Date.parse(r.startUtc) <= now) ? \" · Price gone\" : \"\"),",
         ),
         (
             "${scored ? e[p2].score : \"–\"} ${r[p2].abbr}`, shots,",
