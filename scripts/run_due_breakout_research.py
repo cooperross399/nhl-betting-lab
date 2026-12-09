@@ -247,6 +247,95 @@ def live(w: pd.DataFrame, s: pd.DataFrame) -> tuple[list[str], dict]:
     return L, verdict
 
 
+# ---- 3. The search (Cooper, 2026-12-09: "no keep it alive man what. find a way
+# to make it profitable"). Every combination below on this season's ledger,
+# ranked by its WORSE half, each half needing SEARCH_MIN_HALF wagers. Picked
+# after seeing it, so its figures flatter it.
+SEARCH_RATIOS = (1.15, 1.3, 1.5)
+SEARCH_PACE = (0.8, 1.0)
+SEARCH_USAGE = {"none": (None, None), "ice +60s": (60.0, None), "ice +120s": (120.0, None),
+                "shots x1.1": (None, 1.1), "ice +60s and shots x1.1": (60.0, 1.1)}
+SEARCH_DROUGHT = ("pace bar", 0, 1, 2, 3, 4, 6)
+SEARCH_MIN_ODDS = (-130, -110, 100, 120)
+SEARCH_MAX_ODDS = (None, 200, 300)
+SEARCH_MIN_HALF = 15
+
+
+def row_features(w: pd.DataFrame, s: pd.DataFrame) -> pd.DataFrame:
+    x = s.loc[w.row]
+    gp = x.gp_cur.where(x.gp_cur > 0).to_numpy(dtype=float)
+    bgp = x.base_gp.where(x.base_gp > 0).to_numpy(dtype=float)
+    f = w.copy()
+    f["gp"], f["bgp"] = x.gp_cur.to_numpy(), x.base_gp.fillna(0).to_numpy()
+    f["toi_up"] = x.cur_toi_seconds.to_numpy() / gp - x.base_toi_seconds.to_numpy() / bgp
+    f["sog_x"] = (x.cur_shots_on_goal.to_numpy() / gp) / (x.base_shots_on_goal.to_numpy() / bgp)
+    for col in ("rate", "brate", "last", "drought", "pace_bar"):
+        f[col] = np.nan
+    for m in MARKETS:
+        k = (f.market == m).to_numpy()
+        xm = x[k]
+        rate = xm["cur_" + m].to_numpy() / gp[k]
+        f.loc[k, "rate"] = rate
+        f.loc[k, "brate"] = xm["base_" + m].to_numpy() / bgp[k]
+        f.loc[k, "last"] = xm["last_" + m].to_numpy()
+        f.loc[k, "drought"] = xm["drought_" + m].to_numpy()
+        f.loc[k, "pace_bar"] = [tier_bar(m, max(p, THRESHOLDS[m])) if p == p else np.nan for p in rate * 82]
+    f["floor"] = f.market.map(THRESHOLDS)
+    return f
+
+
+def search(w: pd.DataFrame, s: pd.DataFrame, cut: str) -> tuple[list[str], list[dict]]:
+    f = row_features(w, s)
+    first = (f.date < cut).to_numpy()
+    profit = f.profit.to_numpy()
+    cells = []
+    base = ((f.gp >= MIN_GP_CUR) & (f.bgp >= MIN_GP_BASE) & (f["last"] < f.floor)).to_numpy()
+    for m in MARKETS:
+        km = base & (f.market == m).to_numpy()
+        for pace in SEARCH_PACE:
+            kp = km & (f.rate * 82 >= pace * f.floor).to_numpy()
+            for ratio in SEARCH_RATIOS:
+                kr = kp & (f.rate >= ratio * f.brate).to_numpy()
+                for uname, (tu, sx) in SEARCH_USAGE.items():
+                    ku = kr.copy()
+                    if tu is not None:
+                        ku &= (f.toi_up >= tu).to_numpy()
+                    if sx is not None:
+                        ku &= (f.sog_x >= sx).to_numpy()
+                    for d in SEARCH_DROUGHT:
+                        kd = ku & ((f.drought >= f.pace_bar) if d == "pace bar" else (f.drought >= d)).to_numpy()
+                        for lo in SEARCH_MIN_ODDS:
+                            kl = kd & (f.odds >= lo).to_numpy()
+                            for hi in SEARCH_MAX_ODDS:
+                                k = kl & ((f.odds <= hi).to_numpy() if hi is not None else True)
+                                n1, n2 = int((k & first).sum()), int((k & ~first).sum())
+                                if n1 < SEARCH_MIN_HALF or n2 < SEARCH_MIN_HALF:
+                                    continue
+                                u1, u2 = float(profit[k & first].sum()), float(profit[k & ~first].sum())
+                                cells.append({"market": m, "pace": pace, "ratio": ratio, "usage": uname,
+                                              "drought": d, "min_odds": lo, "max_odds": hi, "n1": n1, "n2": n2,
+                                              "u1": u1, "u2": u2, "roi1": u1 / n1, "roi2": u2 / n2,
+                                              "worse": min(u1 / n1, u2 / n2)})
+    L = ["", f"## 3. The search, ranked by the worse half (each half {SEARCH_MIN_HALF}+ wagers, split at {cut})",
+         "", "Chosen after seeing the data, so the top rows flatter themselves.", ""]
+    best = []
+    for m in MARKETS:
+        cm = sorted((c for c in cells if c["market"] == m), key=lambda c: -c["worse"])
+        L += [f"### {m} ({len(cm)} settings with enough wagers)", "",
+              "| Pace | Ratio | Usage | Drought | Price | 1st half | 2nd half (since cut) |",
+              "|--:|--:|:--|:--|:--|--:|--:|"]
+        for c in cm[:8]:
+            top = "any" if c["max_odds"] is None else f"+{c['max_odds']}"
+            price = f"{c['min_odds']:+d} to {top}"
+            L.append(f"| {c['pace']} | {c['ratio']} | {c['usage']} | {c['drought']} | {price} "
+                     f"| {c['n1']}, {c['u1']:+.1f}u ({c['roi1'] * 100:+.1f}%) "
+                     f"| {c['n2']}, {c['u2']:+.1f}u ({c['roi2'] * 100:+.1f}%) |")
+        L.append("")
+        if cm:
+            best.append(cm[0])
+    return L, best
+
+
 def persistence(s: pd.DataFrame) -> list[str]:
     """How much of a breakout's jump he kept over the rest of that season, backed against luck."""
     L = ["", "## 2. Does the jump last? Every completed cached season, box scores only", "",
@@ -304,6 +393,9 @@ def main(argv: list[str] | None = None) -> int:
             w = attach_ledger(live_rows(ledger), s)
             part, verdict = live(w, s)
             L += part
+            found, best = search(w, s, CUT["date"])
+            L += found
+            print(f"BEST {best}")
         else:
             L += ["", "No forward ledger on disk."]
     except Exception:
