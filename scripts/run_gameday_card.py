@@ -93,6 +93,8 @@ from nhl_betting_lab.points_parlay import (
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.forward_evidence import load_ledger as load_forward_ledger
 from nhl_betting_lab import pick_timing
+from nhl_betting_lab.late_scratches import find as find_late_scratches
+from nhl_betting_lab.late_scratches import render as render_late_scratches
 from nhl_betting_lab.last_night import build as build_last_night
 from nhl_betting_lab.last_night import list_recap as last_night_list
 from nhl_betting_lab.last_night import parlay_recap as last_night_parlay
@@ -1222,6 +1224,26 @@ def main(argv: list[str] | None = None) -> int:
         card.last_night = render_last_night(recap)
     except Exception as exc:  # noqa: BLE001 - a report must never stop the card
         print(f"::warning::Last night's recap could not be built: {exc}")
+    # Late scratches (Cooper, 2026-12-09, "all 4"): a prop best bet an
+    # earlier card today listed whose player is now out. Soft: a report.
+    try:
+        history = pick_timing.card_history(Path("."), args.card_feed) if args.card_feed else []
+        tonight_keys = [
+            pick_timing.pick_key(snapshot_day, {
+                "home_team": c.home_team, "away_team": c.away_team, "market": c.market,
+                "player": c.player, "selection": c.selection, "line": c.line,
+            })
+            for c in card.best_bets
+        ]
+        scratched = find_late_scratches(
+            history, today=snapshot_day, lineups=lineups, team_names=team_names,
+            reported_out=reported_out_aliases(snapshot_day), still_listed=tonight_keys,
+        )
+        card.late_scratches = render_late_scratches(scratched)
+        if scratched:
+            print(f"Late scratches: {', '.join(r['player'] for r in scratched)}.")
+    except Exception as exc:  # noqa: BLE001 - a report must never stop the card
+        print(f"::warning::Late scratches could not be checked: {exc}")
     if drought.removed_by_guard:
         card.drought_notes.append(
             f"{drought.removed_by_guard} qualifier(s) are not listed: their game has started or "

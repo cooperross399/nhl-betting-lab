@@ -92,11 +92,22 @@ def streak_entering(values) -> int:
     return run
 
 
+def streak_text(row: Mapping[str, Any]) -> str:
+    """His current streak in the category: "6-game point streak", or "no point last game"."""
+    one = {"points": "point", "goals": "goal", "assists": "assist"}.get(str(row.get("market")), "")
+    streak = row.get("streak")
+    if streak is None or (isinstance(streak, float) and streak != streak):
+        return ""
+    return f"{int(streak)}-game {one} streak" if int(streak) > 0 else f"no {one} last game"
+
+
 def form_text(row: Mapping[str, Any]) -> str:
+    """The form that put him on the list, always with his current streak (Cooper, 2026-12-09)."""
     unit = {"points": "points", "goals": "goals", "assists": "assists"}.get(str(row.get("market")), "")
+    streak = streak_text(row)
     if row.get("rule") == "streak":
-        return f"{row.get('streak')} straight games with one"
-    return f"{row.get('last5')} {unit} in his last {FORM_GAMES}"
+        return streak
+    return ", ".join(t for t in (f"{row.get('last5')} {unit} in his last {FORM_GAMES}", streak) if t)
 
 
 def hot_qualifiers_entering(logs: pd.DataFrame, day: str) -> pd.DataFrame:
@@ -245,5 +256,6 @@ def render_section(rows: list[Mapping[str, Any]], notes: list[str], unresolved: 
 
 
 __all__ = ["HOT_RULES", "HOT_RECORDS", "HEADLINE", "SITE_LIST_FILENAME", "build_hot_list",
-           "hot_qualifiers_entering", "render_section", "save_site_list", "site_payload", "streak_entering"]
+           "hot_qualifiers_entering", "render_section", "save_site_list", "site_payload", "streak_entering",
+           "streak_text"]
 

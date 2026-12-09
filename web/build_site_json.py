@@ -652,6 +652,56 @@ def pick_price_now(featured: list[dict], home: str, away: str, pick: dict) -> in
     return int(top) if top is not None else None
 
 
+#: The staged per-event file: props and their alternate ladders, as the
+#: latest Gameday Refresh (morning card, 20:30 or 22:30 UTC re-price) fetched
+#: them. Spelled out for the reason FEATURED_PRICES_FILENAME gives.
+PROPS_PRICES_FILENAME = "player_props_staging.csv"
+
+
+def read_prop_prices(staging: Path) -> list[dict]:
+    """The staged prop rows, or none when the file is missing or unreadable."""
+    path = Path(staging) / PROPS_PRICES_FILENAME
+    if not path.is_file():
+        return []
+    try:
+        with path.open(newline="", encoding="utf-8") as fh:
+            return [r for r in csv.DictReader(fh) if r.get("player")]
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return []
+
+
+def prop_price_now(staged: list[dict], pick: dict, aliases=None) -> int | None:
+    """The best price the staged per-event prices offer now on a prop best
+    bet's own game, player, market, side and line (Cooper, 2026-12-09, "all
+    4": "price gone" for props). The props are fetched by the morning card
+    and re-fetched by the 20:30 and 22:30 UTC re-prices, so this is the
+    latest of those, never a capture store. None when no book quotes it."""
+    names = aliases or _aliases()
+    want_names = set(names(pick.get("player")))
+    sel = str(pick.get("selection", "")).lower()
+    try:
+        want = float(pick.get("line"))
+    except (TypeError, ValueError):
+        return None
+    top = None
+    for r in staged:
+        if r.get("home_team") != pick.get("home_team") or r.get("away_team") != pick.get("away_team"):
+            continue
+        if r.get("market") != pick.get("market") or str(r.get("selection", "")).lower() != sel:
+            continue
+        try:
+            if abs(float(r.get("line")) - want) > 1e-6:
+                continue
+            price = float(r["american_odds"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not want_names.intersection(names(r.get("player"))):
+            continue
+        if top is None or _price_rank(price) > _price_rank(top):
+            top = price
+    return int(top) if top is not None else None
+
+
 def price_gone(now: int | None, floor: int | None) -> bool:
     """True when the best price now is worse than the worst price the pick
     still clears its bar at."""
@@ -1562,7 +1612,8 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
         # when no card was restored. A board built on an earlier day's card is
         # shown but not frozen (web/site_history.py::built_on_stale_state).
         "cardGeneratedAt": card.get("generated_at") or None,
-        "props": build_props(day, card, matched, lab, allowlisted, preseason=preseason, priced_any=bool(matched)),
+        "props": build_props(day, card, matched, lab, allowlisted, preseason=preseason, priced_any=bool(matched),
+                             staged_props=todays_rows(read_prop_prices(lab / "data" / "staging"), day) if not preseason else []),
     }
     history_dir.mkdir(parents=True, exist_ok=True)
     frozen = history_dir / f"{day.isoformat()}.json"
@@ -1946,7 +1997,7 @@ def _int_price(value: object) -> int | None:
 
 
 def build_props(day: date, card: dict, matched: dict, lab: Path, allowlisted: list[str], *,
-                preseason: bool, priced_any: bool) -> dict:
+                preseason: bool, priced_any: bool, staged_props: list[dict] | None = None) -> dict:
     """board.json's `props`: tonight's player-prop best bets from the card
     (web/SCHEMA.md, props.rows[]). Leans and passes are counted, not listed.
 
@@ -1990,12 +2041,17 @@ def build_props(day: date, card: dict, matched: dict, lab: Path, allowlisted: li
             pid, team, position = _prop_player(directory, str(c["player"]), home, away, aliases)
             edge = _real(c.get("edge"))
             prob = _real(c.get("model_probability"))
+            down = _int_price(c.get("bet_down_to"))
+            now = prop_price_now(staged_props or [], c, aliases)
             rows.append({
                 "gameId": game_id, "player": str(c["player"]), "playerId": pid, "team": team,
                 "opp": (away if team == home else home) if team else None, "position": position,
                 "market": market, "line": _real(c.get("line")), "side": str(c.get("selection") or "").lower(),
                 "price": _int_price(c.get("american_odds")), "book": c.get("book") or None,
-                "betDownTo": _int_price(c.get("bet_down_to")),
+                "betDownTo": down,
+                # The best staged price now (prop_price_now) and whether it is
+                # past "bet down to" (Cooper, 2026-12-09).
+                "priceNow": now, "priceGone": price_gone(now, down),
                 "projection": None, "modelProb": round(prob, 4) if prob is not None else None,
                 "fairPrice": _int_price(c.get("fair_american")),
                 "edgePct": round(edge * 100, 1) if edge is not None else None,

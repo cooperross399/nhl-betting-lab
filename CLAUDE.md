@@ -4230,6 +4230,13 @@ Re-derive rather than trust if the data has moved.
   `drop_short_points`, applied in both builders, the count named in the
   list's notes); -150 itself, longer prices, rows with no price posted and
   every other category are listed as before. Unstaked lists only.
+  **2026-12-09, Cooper: "for the hot list, also show what point/goal/assist
+  streak they are on not just 'x amount in last x games'".** Every Hot List
+  row now names his current streak beside the last-five total, on the card
+  ("9 points in his last 5, 4-game point streak"; `hot_list.streak_text`,
+  `form_text`) and on the site's row, history line and Streak fact
+  (`smooth_pages.HOT_ROW`); a streak of 0 reads "no point last game". Display
+  only: who is listed is unchanged.
 
 - **2026-11-19, NOT a defect fix: the prop best-bet bar is 10%, not 12%
   (Cooper, after "why do we never get props on the card anymore": "10%").**
@@ -5071,6 +5078,43 @@ Re-derive rather than trust if the data has moved.
   model or bar moves.
   `tests/test_a_moved_price_reads_price_gone.py`,
   `tests/test_last_night_and_venues.py`.
+
+- **2026-12-09, NOT a defect fix: away best bets are staked half again,
+  shots-on-goal unders are listed from 5%, prop best bets read "price gone"
+  on the site, and the card names late scratches (Cooper: "all 4").**
+  Replayed on card-feed's forward ledger, 2026-10-06 to 12-07, on the
+  self-learned edge (one wager at the best frozen price, 1u, -160 to +600,
+  split at 11-06); a change ships only if it holds in both halves.
+  1. **Away team best bets x1.5** (`gameday_card.away_multiplier`,
+     `AWAY_STAKE_MARKETS` moneyline, puck line and team total): away sides
+     at 9%+ made +21.6u over 24 in 15 games, +89.8% [+49.6%, +122.2%]
+     game-clustered, uncorrected (+6.0u over 5, +15.5u over 19); home sides
+     -9.1u over 27. It multiplies the CLV multiplier, held to
+     `AWAY_STAKE_CAP` (2.0), and the row's stake reason names it. **Not
+     made:** a lower moneyline away lean bar (3.5-6%: +1.2u over 48, -3.0u
+     over 3 then +4.2u over 45).
+  2. **Shots-on-goal unders listed from 5%** (`LEAN_BAR_OVERRIDES`): 5-6%
+     made +38.1u over 326 in 227 games (+11.7u, +26.4u; +12.7u over 62
+     since 11-23), interval +0.3% to +23.0%; 3-5% did not hold (4-5% lost
+     in both halves, -23.0u over 426). Never staked below the best-bet bar.
+  3. **"Price gone" for prop best bets** (site only):
+     `build_site_json.prop_price_now` reads the best price the staged
+     per-event fetch (`player_props_staging.csv`: the morning card or the
+     20:30 / 22:30 UTC re-price) offers on each prop best bet's own player,
+     market, side and line, as `props.rows[].priceNow` / `priceGone`; the
+     board reads "Now X" or "Price gone, now X" under the stake until puck
+     drop (`smooth_pages` patch; Board stays pinned).
+  4. **Late scratches** (`nhl_betting_lab.late_scratches`): a later card
+     names, above everything, each prop best bet an earlier card today
+     listed (card-feed's card history) whose player is now reported out
+     (`data/points_parlay/out.csv`), listed injured, or off both clubs'
+     posted lines, and that this card no longer stakes. The 6:50 PM update
+     posts when its selections changed, which a scratched best bet does.
+  Every figure was chosen on the weeks it is scored on: no demonstrated
+  edge. The snapshot is frozen before `build_card`, so the forward ledger,
+  population B and the 2027-04-25 test are unchanged; the model, the edge
+  bars for best bets and the market list are unchanged.
+  `tests/test_four_more_ideas.py`.
 
 - **2026-12-09: breakout players were replayed for the Due List and are NOT
   added (Cooper: "is it possible for the due list to include guys who are
