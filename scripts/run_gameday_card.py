@@ -91,6 +91,10 @@ from nhl_betting_lab.points_parlay import (
     tonight_availability,
 )
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
+from nhl_betting_lab.forward_evidence import load_ledger as load_forward_ledger
+from nhl_betting_lab import pick_timing
+from nhl_betting_lab.last_night import build as build_last_night
+from nhl_betting_lab.last_night import render as render_last_night
 from nhl_betting_lab.price_movement import apply_movement, movement, opening_snapshot
 from nhl_betting_lab.self_learning import (
     apply_trust,
@@ -266,6 +270,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--staging-dir", default=str(STAGING_DIR))
     parser.add_argument("--processed-dir", default=str(PROCESSED_DIR))
     parser.add_argument("--output-dir", default=str(OUTPUTS_DIR))
+    parser.add_argument(
+        "--card-feed",
+        default="origin/card-feed",
+        help="The ref holding the card history, for the 'Last night' recap (soft: none skips it).",
+    )
     parser.add_argument(
         "--raw-dir",
         default="",
@@ -1179,6 +1188,16 @@ def main(argv: list[str] | None = None) -> int:
             card.layer_scorecard = render_layer_scorecard(load_layer_scorecard(outputs), snapshot_day)
         except (KeyError, ValueError, TypeError, OSError) as exc:
             print(f"::warning::The layer scorecard could not be rendered: {exc}")
+    # Last night's best bets and the season line, at the top of the card
+    # (Cooper, 2026-12-08). Soft: no card history means no recap.
+    try:
+        cards = pick_timing.card_history(Path("."), args.card_feed) if args.card_feed else []
+        card.last_night = render_last_night(build_last_night(
+            cards, today=snapshot_day, ledger=load_forward_ledger(processed),
+            logs=logs, games=games, team_names=team_names,
+        ))
+    except Exception as exc:  # noqa: BLE001 - a report must never stop the card
+        print(f"::warning::Last night's recap could not be built: {exc}")
     if drought.removed_by_guard:
         card.drought_notes.append(
             f"{drought.removed_by_guard} qualifier(s) are not listed: their game has started or "

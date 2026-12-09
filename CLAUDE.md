@@ -4978,6 +4978,38 @@ Re-derive rather than trust if the data has moved.
   ledger and the registered test are unchanged.
   `tests/test_next_five_improvements.py`.
 
+- **2026-12-08, later: a "Last night" recap on the card, a home and away
+  table in the 72-hour review, and two ideas tested and dropped (Cooper:
+  "just keep coming up with ideas and keep improving").** Report only: no
+  price, selection, stake, snapshot, ledger row, model or bar moves.
+  1. **"Last night" at the top of the card** (`nhl_betting_lab.last_night`,
+     `GamedayCard.last_night`): each best bet the previous card day listed
+     (the first card to list it, as `pick_timing` counts), in plain words
+     ("Anaheim Ducks to win"), with its price, the card's stake, its result
+     and units at that stake, then the season's best-bet line. Results come
+     from the forward ledger and, for a pick it does not hold yet (last night
+     settles after the card), from the box-score logs by the ledger's rules;
+     a game not final reads "not settled yet". "Render the card" fetches
+     card-feed first (soft: no history, no recap). Read off card-feed and the
+     ledger through 2026-12-07: no best bets on 12-06 or 12-07; season
+     181-174-4, +14.38u at the card's stakes.
+  2. **Home and away in the weekly review** (`weekly_review.venue_trends`):
+     team picks above the 3.5% bar on the self-learned edge, game totals and
+     the draw left out, by the side of the ice they back. Through 2026-12-07
+     (warm-up a week from 10-22): away **+95.1u over 306 wagers in 132 games,
+     +31.1% [+8.1%, +52.4%]**, winning in both halves (+30.2u / 68, +64.8u /
+     238); home -35.5u over 289, -12.3% [-37.8%, +15.2%] (+5.5u / 154,
+     -41.0u / 135). The away interval excludes zero but is uncorrected and
+     was found after looking, so it is a lead, not an edge; the card's
+     self-learning already fits each side apart. Home teams won 41.6% of
+     ledger moneylines from 11-08 to 11-22 and 47.2% since, against about
+     54% priced.
+  3. **Tested and dropped.** Points parlay legs by the game's main total
+     (5.5 to 7.0; legs priced 55%+, by three stretches from 10-22) and game
+     total overs by line: no slice held in all three stretches, so nothing
+     changed.
+  `tests/test_last_night_and_venues.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
