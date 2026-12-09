@@ -5028,6 +5028,50 @@ Re-derive rather than trust if the data has moved.
   selection, stake, snapshot, ledger row, model or bar changed.
   `tests/test_last_night_and_venues.py`.
 
+- **2026-12-09: "price gone" on the site, last night's Due and Hot Lists on
+  the card, and two lean changes tested and not made (Cooper: "all 4").**
+  Replayed on card-feed's forward ledger, 2026-10-06 to 12-07, on the
+  self-learned edge (one wager at the best frozen price, 1u, -160 to +600,
+  split at 11-06). A change was to ship only if the slice it removes lost in
+  both halves (or the slice it adds won in both).
+  1. **Home leans at a 6% edge: not made.** Moneyline home leans already
+     need 6%, and home team totals and regulation three-way are not leans,
+     so it would only touch puck-line home leans: 3.5-6% -8.5u over 19
+     (-8.7u, then +0.2u over 6). It does not lose in both halves, and the
+     moneyline's home side reads the other way (3.5-6% +5.4u over 26, 6%+
+     -5.5u over 24). Unchanged.
+  2. **Assists overs from a 3% lean bar: not made.** Overs between 3% and
+     6% read +30.2u over 527 (+5.7% [-7.0%, +19.0%]) but +39.6u then -9.4u
+     by half, and -21.0u over 71 since 11-23. Only the +200 to +600 slice won
+     in both halves (+45.2u over 226; +35.1u, +10.1u), found by slicing after
+     looking, and it lost -7.1u over 24 since 11-23. The bar stays at 6%;
+     assists overs from 6% read +21.8u over 103 (+21.1% [-7.2%, +50.0%]).
+     No demonstrated edge either way.
+  3. **"Price gone" on the site.** Each board pick carries `priceNow`, the
+     best price the staged featured (bulk) lines offer now on its own
+     market, side and line (`build_site_json.pick_price_now`; moneyline,
+     puck line and game total only), and `priceGone` when that is worse than
+     the card's "bet down to" (`price_gone`, as decimal odds). The game page
+     prints "now X" or "price gone, now X" beside the pick, and the board's
+     row and "Tonight at a glance" read "Price gone", until puck drop. The
+     site rebuilds every half hour before puck drop (Site Odds Watch), so it
+     follows the books through the day. Props have no live price on the
+     site and carry neither field.
+  4. **Last night's Due List and Hot List on the card's "Last night"
+     recap** (`last_night.list_recap`, `render_list`): the last list
+     recorded before today, each row graded by the Due List ledger's own
+     rules (`drought_forward.grade_row`, split out of `settle_lists`
+     unchanged), the hits named, and units at the tracked sizes; a game not
+     final reads "not settled yet". The Due List counts only rows today's
+     bars would list. The Hot List is now recorded each card day to
+     `data/processed/hot_list/<day>.csv` (first listing stands, carried in
+     gameday-state; `record_list(dirname=, ledger_filename=None)`), so its
+     recap starts with the first night recorded.
+  Report and site only: no price, selection, stake, snapshot, ledger row,
+  model or bar moves.
+  `tests/test_a_moved_price_reads_price_gone.py`,
+  `tests/test_last_night_and_venues.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

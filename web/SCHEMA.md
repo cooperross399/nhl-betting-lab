@@ -70,7 +70,7 @@ games[]
                  rule for game-total unders), and "none" where the model sides with any other under: the board
                  makes no totals call there and the game is not graded into the Totals record.
   regulation     {away, draw, home, prices:{away,draw,home}}
-  pick           {kind:"bet"|"lean", market, label, price, betDownTo, edgePct} | null   ← one market per game: the card's highest-edge best bet, or
+  pick           {kind:"bet"|"lean", market, label, price, betDownTo, edgePct, priceNow, priceGone} | null   ← one market per game: the card's highest-edge best bet, or
                  its highest-edge lean only when the game holds no best bet; null on a priced game means nothing cleared the edge bar,
                  on an unpriced game it means nothing was assessed. A pick without `kind` (frozen before it existed) reads as "bet"
 ```

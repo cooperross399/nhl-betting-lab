@@ -609,6 +609,57 @@ def best_price(rows: list[dict], home: str, away: str, market: str, selection: s
     return best
 
 
+def _price_rank(american: float) -> float:
+    """A price as decimal odds, so -110 ranks below +100 as a bettor sees it."""
+    return 1 + (american / 100 if american > 0 else 100 / -american)
+
+
+def pick_price_now(featured: list[dict], home: str, away: str, pick: dict) -> int | None:
+    """The best price the staged featured (bulk) lines offer now on a pick's
+    own market, side and line (Cooper, 2026-12-09, "all 4": flag a best bet
+    whose price has moved past "bet down to"). The site rebuilds every half
+    hour before puck drop with fresh bulk lines, so this is the price a
+    reader could take now. Moneyline, puck line and game total only, the
+    markets the bulk lines carry; None for anything else or when no book
+    quotes it."""
+    market, sel = pick.get("market"), str(pick.get("selection", "")).lower()
+    if market not in ("moneyline", "puck_line", "total_goals"):
+        return None
+    want = None
+    if market != "moneyline":
+        try:
+            want = float(pick.get("line"))
+        except (TypeError, ValueError):
+            return None
+    top = None
+    for r in featured:
+        if r.get("home_team") != home or r.get("away_team") != away:
+            continue
+        if r.get("market") != market or str(r.get("selection", "")).lower() != sel:
+            continue
+        if want is not None:
+            try:
+                if abs(float(r.get("line")) - want) > 1e-6:
+                    continue
+            except (TypeError, ValueError):
+                continue
+        try:
+            price = float(r["american_odds"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if top is None or _price_rank(price) > _price_rank(top):
+            top = price
+    return int(top) if top is not None else None
+
+
+def price_gone(now: int | None, floor: int | None) -> bool:
+    """True when the best price now is worse than the worst price the pick
+    still clears its bar at."""
+    if now is None or floor is None:
+        return False
+    return _price_rank(float(now)) < _price_rank(float(floor)) - 1e-9
+
+
 def headline_line(rows: list[dict], home: str, away: str, market: str) -> float | None:
     lines = []
     for r in rows:
@@ -1421,6 +1472,12 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
                         floor = _int_price(top.get("bet_down_to"))
                         if floor is not None:
                             row["pick"]["betDownTo"] = floor
+                        # Cooper, 2026-12-09: the price a reader can take now,
+                        # and whether it has moved past "bet down to".
+                        now_price = pick_price_now(featured, provider_home, provider_away, top)
+                        if now_price is not None:
+                            row["pick"]["priceNow"] = now_price
+                            row["pick"]["priceGone"] = price_gone(now_price, floor)
                         # The card's stake, for the results tracker
                         # (Tracker.dc.html). A lean carries none.
                         stake = _real(top.get("suggested_units")) if kind == "bet" else None

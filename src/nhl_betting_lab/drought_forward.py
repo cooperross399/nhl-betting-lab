@@ -77,8 +77,8 @@ LEDGER_COLUMNS = LIST_COLUMNS + ("settled_at", "outcome", "actual", "profit_unit
 _KEY = ["player_id", "market"]
 
 
-def list_dir(processed_dir: Path | None = None) -> Path:
-    return (Path(processed_dir) if processed_dir else PROCESSED_DIR) / LIST_DIRNAME
+def list_dir(processed_dir: Path | None = None, *, dirname: str = LIST_DIRNAME) -> Path:
+    return (Path(processed_dir) if processed_dir else PROCESSED_DIR) / dirname
 
 
 def _frame(rows) -> pd.DataFrame:
@@ -88,7 +88,8 @@ def _frame(rows) -> pd.DataFrame:
     return frame
 
 
-def record_list(rows, day: str, *, processed_dir: Path | None = None) -> str:
+def record_list(rows, day: str, *, processed_dir: Path | None = None, dirname: str = LIST_DIRNAME,
+                ledger_filename: str | None = LEDGER_FILENAME) -> str:
     """Freeze tonight's list in its own dated file, and say what happened.
 
     A row, once listed, stays as listed. A row listed with no price may take
@@ -98,10 +99,10 @@ def record_list(rows, day: str, *, processed_dir: Path | None = None) -> str:
     reopened. An empty list writes nothing: a day with no row has nothing to
     settle.
     """
-    directory = list_dir(processed_dir)
+    directory = list_dir(processed_dir, dirname=dirname)
     target = directory / f"{day}.csv"
-    ledger = Path(processed_dir or PROCESSED_DIR) / LEDGER_FILENAME
-    if ledger.is_file():
+    ledger = Path(processed_dir or PROCESSED_DIR) / ledger_filename if ledger_filename else None
+    if ledger is not None and ledger.is_file():
         settled = pd.read_csv(ledger, usecols=["date"])
         if day in set(settled["date"].astype(str)):
             return f"{day} is already settled; its list stands."
@@ -188,28 +189,7 @@ def settle_lists(
         index = _player_index(logs, day)
         for r, game in zip(listed.itertuples(), found):
             base = {c: getattr(r, c, None) for c in LIST_COLUMNS}
-            if game is None:
-                outcome, actual, profit = "unsettleable", None, 0.0
-            else:
-                # An unpriced row is not a wager: it is graded for the hit rate with a
-                # placeholder price that never reaches the profit column.
-                priced = not pd.isna(r.american_odds)
-                # 2+ goals and hat tricks settle as the goals over their line, 2+
-                # points as the points over 1.5; a shutout on the goalie's own
-                # start (`settle_shutout`).
-                market = (BIG_GAMES[r.market]["stat"] if r.market in BIG_GAMES and BIG_GAMES[r.market]["role"] == "skater"
-                          else r.market)
-                probe = type("Row", (), {"market": market, "player": r.player, "line": r.line,
-                                         "selection": r.selection,
-                                         "american_odds": r.american_odds if priced else 100.0})()
-                teams = {resolve_team(r.home_team, team_names) or str(r.home_team).upper(),
-                         resolve_team(r.away_team, team_names) or str(r.away_team).upper()}
-                if r.market == "shutout":
-                    outcome, actual, profit = settle_shutout(logs, day, r.player_id, probe.american_odds)
-                else:
-                    outcome, actual, profit = _settle_prop_row(probe, index, teams)
-                if not priced:
-                    profit = 0.0
+            outcome, actual, profit = grade_row(r, game, index, logs, day, team_names)
             if outcome == "void":
                 result.rows_void += 1
             elif outcome == "unsettleable":
@@ -227,6 +207,35 @@ def settle_lists(
         ledger_path.parent.mkdir(parents=True, exist_ok=True)
         _replace_whole(frame, ledger_path)
     return result
+
+
+def grade_row(r, game, index, logs: pd.DataFrame, day: str, team_names: Mapping[str, str]) -> tuple[str, float | None, float]:
+    """One listed row's (outcome, actual, profit at 1u) by the forward ledger's
+    rules. `game` is its final, or None (unsettleable); an unpriced row is
+    graded for the hit rate and its profit is 0."""
+    if game is None:
+        outcome, actual, profit = "unsettleable", None, 0.0
+    else:
+        # An unpriced row is not a wager: it is graded for the hit rate with a
+        # placeholder price that never reaches the profit column.
+        priced = not pd.isna(r.american_odds)
+        # 2+ goals and hat tricks settle as the goals over their line, 2+
+        # points as the points over 1.5; a shutout on the goalie's own
+        # start (`settle_shutout`).
+        market = (BIG_GAMES[r.market]["stat"] if r.market in BIG_GAMES and BIG_GAMES[r.market]["role"] == "skater"
+                  else r.market)
+        probe = type("Row", (), {"market": market, "player": r.player, "line": r.line,
+                                 "selection": r.selection,
+                                 "american_odds": r.american_odds if priced else 100.0})()
+        teams = {resolve_team(r.home_team, team_names) or str(r.home_team).upper(),
+                 resolve_team(r.away_team, team_names) or str(r.away_team).upper()}
+        if r.market == "shutout":
+            outcome, actual, profit = settle_shutout(logs, day, r.player_id, probe.american_odds)
+        else:
+            outcome, actual, profit = _settle_prop_row(probe, index, teams)
+        if not priced:
+            profit = 0.0
+    return outcome, actual, profit
 
 
 def settle_shutout(logs: pd.DataFrame, day: str, player_id, american_odds) -> tuple[str, float | None, float]:

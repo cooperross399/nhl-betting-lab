@@ -150,3 +150,44 @@ def test_the_parlay_recap_rides_under_the_best_bets():
     assert text.index("Season best bets") < text.index("Points parlay on 2026-12-07")
     assert ": won, +" in text and "4 of 4 legs hit" in text
     assert last_night.parlay_recap(_legs(), today="2026-12-07", ledger=ledger) is None
+
+
+# Cooper, 2026-12-09, "all 4": last night's Due List and Hot List on the card.
+def test_last_night_recaps_the_hot_list_from_its_recorded_file(tmp_path):
+    from test_the_drought_forward_record import GAMES, LOGS, NAMES, listed
+
+    from nhl_betting_lab import drought_forward
+
+    rows = [listed(1, "Assist Man", "assists", 170), listed(3, "Test Scorer", "goals", 210, home="WPG", away="MTL",
+                                                             team="WPG"),
+            listed(8, "Late Game", "goals", 150, home="TOR", away="BOS", team="TOR")]
+    note = drought_forward.record_list(rows, "2026-10-08", processed_dir=tmp_path, dirname="hot_list",
+                                       ledger_filename=None)
+    assert "3 row(s) recorded" in note and (tmp_path / "hot_list" / "2026-10-08.csv").is_file()
+    recap = last_night.list_recap(tmp_path / "hot_list", name="Hot List", today="2026-10-09", logs=LOGS,
+                                  games=GAMES, team_names=NAMES)
+    assert recap["day"] == "2026-10-08"
+    assert (recap["hits"], recap["settled"], recap["pending"]) == (1, 2, 1)
+    # Assist Man won at +170 (1u), Test Scorer lost at +210 (0.6u): +1.70 - 0.60.
+    assert abs(recap["units"] - 1.10) < 1e-9
+    text = "\n".join(last_night.render({"day": None, "lists": [recap]}))
+    assert "## Last night" in text
+    assert "**Hot List on 2026-10-08**: 1 of 2 hit, +1.10u at the tracked sizes (1 not settled yet)." in text
+    assert "Hit: Assist Man (1+ assist, +170)." in text
+    assert last_night.list_recap(tmp_path / "hot_list", name="Hot List", today="2026-10-08", logs=LOGS,
+                                 games=GAMES, team_names=NAMES) is None
+
+
+def test_a_list_with_nothing_settled_says_so_and_rides_under_the_best_bets(tmp_path):
+    from test_the_drought_forward_record import NAMES, listed
+
+    from nhl_betting_lab import drought_forward
+
+    drought_forward.record_list([listed(1, "Assist Man", "goals", 170)], "2026-12-07", processed_dir=tmp_path)
+    recap = last_night.list_recap(tmp_path / "drought_list", name="Due List", today="2026-12-08",
+                                  logs=pd.DataFrame(), games=pd.DataFrame(), team_names=NAMES)
+    assert recap["settled"] == 0 and recap["pending"] == 1
+    payload = last_night.build(CARDS, today="2026-12-08", ledger=LEDGER)
+    payload["lists"] = [recap]
+    text = "\n".join(last_night.render(payload))
+    assert text.index("Season best bets") < text.index("**Due List on 2026-12-07**: 1 listed, none settled yet.")

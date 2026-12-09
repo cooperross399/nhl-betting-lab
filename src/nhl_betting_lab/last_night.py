@@ -19,6 +19,14 @@ versions the card suggests beside it.
 
 It is a report: nothing here moves a price, selection, stake, snapshot or
 ledger row.
+
+The Due List and the Hot List are recapped too (Cooper, 2026-12-09, "all
+4"): the last list recorded before today (`data/processed/drought_list/` and
+`data/processed/hot_list/<day>.csv`), each row graded by the Due List
+ledger's own rules (`drought_forward.grade_row`), the hits named, and the
+units at the tracked sizes. A row whose game is not final reads "not settled
+yet". The Due List counts only rows today's bars would list, as its record
+does.
 """
 
 from __future__ import annotations
@@ -190,6 +198,91 @@ def parlay_recap(
     return out
 
 
+def list_recap(
+    directory,
+    *,
+    name: str,
+    today: str,
+    logs: pd.DataFrame | None,
+    games: pd.DataFrame | None,
+    team_names: Mapping[str, str] | None = None,
+    current_bars: bool = False,
+) -> dict[str, Any] | None:
+    """The last list recorded in `directory` before `today`, graded."""
+    from pathlib import Path
+
+    from nhl_betting_lab import drought_forward
+    from nhl_betting_lab.drought_rule import category_label, meets_current_bars
+    from nhl_betting_lab.forward_evidence import _player_index
+    from nhl_betting_lab.hot_list import CATEGORY_LABELS as HOT_LABELS
+
+    folder = Path(directory)
+    days = sorted(p.stem for p in folder.glob("*.csv") if p.stem < today) if folder.is_dir() else []
+    if not days:
+        return None
+    day = days[-1]
+    listed = pd.read_csv(folder / f"{day}.csv")
+    if listed.empty:
+        return None
+    listed["american_odds"] = pd.to_numeric(listed["american_odds"], errors="coerce")
+    if current_bars:
+        keep = [meets_current_bars(r.market, r.last_season, r.drought, r.american_odds) for r in listed.itertuples()]
+        listed = listed[keep]
+        if listed.empty:
+            return None
+    finals = {}
+    if games is not None and len(games):
+        finals = {(str(g.date)[:10], str(g.home_team).strip().upper(), str(g.away_team).strip().upper()): g
+                  for g in games.itertuples()}
+    logs = logs if logs is not None else pd.DataFrame()
+    index = _player_index(logs, day) if len(logs) else {}
+    rows = []
+    for r in listed.itertuples():
+        game = finals.get((day, str(r.home_team).strip().upper(), str(r.away_team).strip().upper()))
+        if game is None:
+            outcome, profit = "pending", 0.0
+        else:
+            try:
+                outcome, _actual, profit = drought_forward.grade_row(r, game, index, logs, day, team_names or {})
+            except (KeyError, ValueError, TypeError, AttributeError):
+                outcome, profit = "pending", 0.0
+        price = None if pd.isna(r.american_odds) else float(r.american_odds)
+        stake = drought_forward.tracked_stake(price=price) if price is not None else None
+        units = (float(profit) * stake if outcome in ("won", "lost", "push") and stake else None)
+        label = HOT_LABELS.get(str(r.market)) if name == "Hot List" else None
+        rows.append({"player": str(r.player), "category": label or category_label(r.market),
+                     "price": price, "outcome": outcome, "units": units})
+    settled = [x for x in rows if x["outcome"] in ("won", "lost", "push")]
+    return {
+        "name": name, "day": day, "rows": rows,
+        "hits": sum(x["outcome"] == "won" for x in settled), "settled": len(settled),
+        "pending": sum(x["outcome"] == "pending" for x in rows),
+        "units": sum(x["units"] or 0.0 for x in settled),
+        "priced": sum(x["units"] is not None for x in settled),
+    }
+
+
+def render_list(recap: Mapping[str, Any] | None) -> list[str]:
+    """Plain lines for a list's recap, or none."""
+    if not recap:
+        return []
+    head = f"**{recap['name']} on {recap['day']}**: "
+    if not recap["settled"]:
+        return [head + f"{len(recap['rows'])} listed, none settled yet."]
+    text = f"{recap['hits']} of {recap['settled']} hit"
+    if recap["priced"]:
+        text += f", {_fmt_units(recap['units'])} at the tracked sizes"
+    if recap["pending"]:
+        text += f" ({recap['pending']} not settled yet)"
+    lines = [head + text + "."]
+    hits = [x for x in recap["rows"] if x["outcome"] == "won"]
+    if hits:
+        lines.append("Hit: " + ", ".join(
+            f"{x['player']} ({x['category']}" + ("" if x["price"] is None else f", {_fmt_price(x['price'])}") + ")"
+            for x in hits) + ".")
+    return lines
+
+
 def _parlay_line(label: str, night: Mapping[str, Any]) -> str:
     settled = night["legs_won"] + night["legs_lost"]
     hits = f"{night['legs_won']} of {settled} legs hit" if settled else "no leg settled"
@@ -219,10 +312,13 @@ def render_parlay(recap: Mapping[str, Any] | None) -> list[str]:
 
 def render(payload: Mapping[str, Any] | None) -> list[str]:
     """Markdown lines for the card, or none when there is nothing to show."""
-    if not payload or not (payload.get("day") or payload.get("parlay")):
+    extras = render_parlay((payload or {}).get("parlay"))
+    for recap in (payload or {}).get("lists") or []:
+        extras.extend(render_list(recap))
+    if not payload or not (payload.get("day") or extras):
         return []
     if not payload.get("day"):
-        body = [x for line in render_parlay(payload["parlay"]) for x in (line, "")]
+        body = [x for line in extras for x in (line, "")]
         return [f"## {SECTION_TITLE}", "", *body]
     picks = payload["picks"]
     settled = [p for p in picks if p["result"] in ("won", "lost", "push")]
@@ -253,7 +349,7 @@ def render(payload: Mapping[str, Any] | None) -> list[str]:
     if season and season.get("bets"):
         s_record = f"{season['won']}-{season['lost']}" + (f"-{season['push']}" if season["push"] else "")
         lines.extend(["", f"Season best bets: {s_record}, {_fmt_units(season['units'])} at the card's stakes."])
-    for line in render_parlay(payload.get("parlay")):
+    for line in extras:
         lines.extend(["", line])
     lines.append("")
     out: list[str] = []

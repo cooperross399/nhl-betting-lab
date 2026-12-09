@@ -94,6 +94,7 @@ from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.forward_evidence import load_ledger as load_forward_ledger
 from nhl_betting_lab import pick_timing
 from nhl_betting_lab.last_night import build as build_last_night
+from nhl_betting_lab.last_night import list_recap as last_night_list
 from nhl_betting_lab.last_night import parlay_recap as last_night_parlay
 from nhl_betting_lab.last_night import render as render_last_night
 from nhl_betting_lab.points_parlay import load_legs as load_parlay_legs
@@ -1206,6 +1207,18 @@ def main(argv: list[str] | None = None) -> int:
             )
         except Exception as exc:  # noqa: BLE001 - the parlay recap is a report
             print(f"::warning::Last night's parlay recap could not be built: {exc}")
+        # Last night's Due List and Hot List (Cooper, 2026-12-09, "all 4").
+        lists = []
+        for name, dirname, bars in (("Due List", "drought_list", True), ("Hot List", "hot_list", False)):
+            try:
+                found = last_night_list(processed / dirname, name=name, today=snapshot_day, logs=logs,
+                                        games=games, team_names=team_names, current_bars=bars)
+            except Exception as exc:  # noqa: BLE001 - a list recap is a report
+                print(f"::warning::Last night's {name} recap could not be built: {exc}")
+                found = None
+            if found:
+                lists.append(found)
+        recap["lists"] = lists
         card.last_night = render_last_night(recap)
     except Exception as exc:  # noqa: BLE001 - a report must never stop the card
         print(f"::warning::Last night's recap could not be built: {exc}")
@@ -1270,6 +1283,10 @@ def main(argv: list[str] | None = None) -> int:
         print("A reproduction records no Due List in the real processed directory: it is not tonight's.")
     else:
         print(f"Due List: {record_list(drought.rows, snapshot_day, processed_dir=processed)}")
+        # The Hot List is recorded the same way (Cooper, 2026-12-09, "all 4"),
+        # so the next morning's card can say how it did. It has no ledger.
+        print("Hot List: " + record_list(hot.rows, snapshot_day, processed_dir=processed,
+                                         dirname="hot_list", ledger_filename=None))
     paths = save_card(card, output_dir=outputs)
     print(card.summary_line())
     if not card.card_generated:
