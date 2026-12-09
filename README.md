@@ -499,6 +499,11 @@ PYTHONPATH=src .venv/bin/python scripts/run_due_hot_research.py --ledger-dir <ca
 # by the worst of the three (Due List Tuning workflow runs it in CI).
 PYTHONPATH=src .venv/bin/python scripts/run_due_list_refine.py --ledger-dir <card-feed forward_evidence folder>
 
+# Should the Due List take breakout players? Replays a rule fixed in advance on
+# this season's forward ledger, split into halves (Due Breakout Study workflow
+# runs it in CI; no credit, aggregates only).
+PYTHONPATH=src .venv/bin/python scripts/run_due_breakout_research.py --ledger-dir <card-feed forward_evidence folder>
+
 # How good are the DFS projections? Walk-forward MAE, rank and ceiling coverage
 # of the lab's DraftKings projection against DK averages and the app's old
 # formula (DFS Projection Test workflow runs it in CI on the bought prices).
