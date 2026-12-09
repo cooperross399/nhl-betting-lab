@@ -5116,29 +5116,45 @@ Re-derive rather than trust if the data has moved.
   bars for best bets and the market list are unchanged.
   `tests/test_four_more_ideas.py`.
 
-- **2026-12-09: breakout players were replayed for the Due List and are NOT
-  added (Cooper: "is it possible for the due list to include guys who are
-  having breakout seasons and becoming these high point producers?", then
-  "yes make that perfect").** The rule and the switch rule were fixed in
-  `scripts/run_due_breakout_research.py` before the run: 10+ games this
-  season, 40+ over the two before; this season's pace x 82 at the Due List's
-  base qualifier while last season's total was under it; rate 1.3x his
-  two-season baseline; backed by usage (ice time +60 s a game and shots x1.1);
-  due at the tier bar of his pace; listed under the list's price filters.
-  Switch on only with 20+ wagers in each half and money in both. Power-play
-  unit and linemates have no saved history (Daily Faceoff captures are not
-  kept), so only ice time and shots could be replayed. **Due Breakout Study
-  run 48323733169** (forward ledger 2026-09-29 to 12-08, morning best price,
-  over 0.5, halves split at 11-11, 1u): the rule 28 wagers, +2.8u (+10.2%,
-  -37.4% to +61.9%), +3.0u over 14 then -0.1u over 14: **fails**, so the list
-  is unchanged. Information only: breakouts either way, due and listable, 110
-  wagers +17.8u (+16.2%, -9.8% to +39.0%), all of it the first half (+18.2u
-  over 44, -0.4u over 66); the same players at any drought -25.0u over 402.
-  On the cached seasons a breakout kept little of its jump over the rest of
-  the season: points 28% backed by usage against 18% without, goals 26%
-  against 9%, assists 11% against 6%. Usage makes a jump likelier to last,
-  but most of it fades, and the books price it. No demonstrated edge. The
-  **Due Breakout Study** workflow (no credit, aggregates only) re-runs it.
+- **2026-12-09: breakout players are on the Due List (Cooper: "is it
+  possible for the due list to include guys who are having breakout seasons
+  and becoming these high point producers?", then, after a rule fixed in
+  advance failed: "no keep it alive man what. find a way to make it
+  profitable").** The first rule was fixed in
+  `scripts/run_due_breakout_research.py` before it ran (pace at the base
+  qualifier, 1.3x his two-season rate, ice time +60 s and shots x1.1, due at
+  the tier bar of his pace): Due Breakout Study run 48323733169 read 28
+  wagers, +3.0u over 14 to 2026-11-10 and -0.1u over 14 since, so it failed
+  its own switch rule. On Cooper's second word the script searched every
+  setting (market, pace 0.8 or 1.0 of the base qualifier, rate 1.15x / 1.3x /
+  1.5x, usage none / ice time +60 or +120 s / shots x1.1 / both, drought 0
+  to 6 or the pace's tier bar, shortest price -130 to +120, longest none,
+  +200 or +300; 15+ wagers in each half) on the forward ledger's frozen
+  morning best price, over 0.5, 1u, halves split at 2026-11-11, and ranks by
+  the WORSE half (run 48333586979). Shipped, `drought_rule.BREAKOUT`:
+  1+ point at a pace of 60+, 1.5x his rate, shots x1.1, any drought, +100 to
+  +200 (+2.7u over 47, then **+5.7u over 58 since 11-11**); 1+ goal at a
+  pace of 20+, 1.15x, ice time +120 s, 4+ games dry, -130 or longer (+6.8u
+  over 24, then **+18.0u over 50**); 1+ assist at a pace of 48+, 1.15x,
+  shots x1.1, 1+ game dry, +120 to +200 (+12.0u over 30, then **+12.0u over
+  30**). Every breakout also needs 10+ games this season, 40+ over the two
+  before, and last season under the category's base qualifier (a regular
+  qualifier is the list's already). Picked after seeing the data from a
+  large search, so the figures flatter it: **no demonstrated edge**. On the
+  cached seasons a breakout kept little of its jump over the rest of a
+  season (points 28% backed by usage, 18% without; goals 26% / 9%; assists
+  11% / 6%). Rows carry `rule` "breakout", `band` "breakout", the drought bar
+  as `tier_bar`, this season's hit rate, and `pace`, `base_pace`, `toi_up`,
+  `shots_up`; no band record yet (`cell_record` null). The card prints
+  `BREAKOUT_HEADLINE` and "1 (breakout)"; the site publishes `rule`,
+  `pace`, `basePace`, `toiUp`, `shotsUp` and the Board shows "Breakout: on
+  pace for N" (`smooth_pages` patches). The dated lists and the Due List
+  ledger gain a `rule` column, and `meets_current_bars` / the site's
+  `meets_due_bars` judge a breakout entry by its own bar and window
+  (`DUE_BREAKOUT_BARS`, pinned equal). Still an UNSTAKED list: the model,
+  the edge bars, the market list, the staking rule, the snapshot, the
+  forward ledger and the registered test are unchanged. The **Due Breakout
+  Study** workflow (no credit, aggregates only) re-runs the search.
 
 ## Contract strings — never change these
 

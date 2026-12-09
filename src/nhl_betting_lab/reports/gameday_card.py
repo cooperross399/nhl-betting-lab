@@ -111,7 +111,7 @@ from nhl_betting_lab.config import (
 )
 from nhl_betting_lab.data.starting_goalies import GoalieStarters
 from nhl_betting_lab.data.starting_goalies import PREFIX as STARTER_PREFIX
-from nhl_betting_lab.drought_rule import BIG_GAMES_HEADLINE, SECTION_TITLE, fingerprint as drought_fingerprint_of
+from nhl_betting_lab.drought_rule import BIG_GAMES_HEADLINE, BREAKOUT_HEADLINE, SECTION_TITLE, fingerprint as drought_fingerprint_of
 from nhl_betting_lab.drought_rule import category_label as drought_category_label
 from nhl_betting_lab.drought_rule import bar_text as drought_bar_text
 from nhl_betting_lab.drought_rule import bars_text as drought_bars_text
@@ -1794,7 +1794,7 @@ def render_drought_section(card: GamedayCard) -> list[str]:
     """
     if not card.drought_built:
         return []
-    lines = [f"## {SECTION_TITLE}", "", card.drought_headline, "", BIG_GAMES_HEADLINE, ""]
+    lines = [f"## {SECTION_TITLE}", "", card.drought_headline, "", BREAKOUT_HEADLINE, "", BIG_GAMES_HEADLINE, ""]
     if card.drought_rows:
         lines += [
             "| Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached "

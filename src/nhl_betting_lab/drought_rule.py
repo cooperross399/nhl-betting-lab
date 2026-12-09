@@ -182,7 +182,8 @@ def outside_price_window(rows: list[dict], notes: list[str]) -> list[dict]:
     """`rows` without the 1+ point and 1+ assist rows priced outside
     `PRICE_WINDOWS`, naming how many were left off in `notes`."""
     def outside(r: dict) -> bool:
-        window = PRICE_WINDOWS.get(r.get("market"))
+        window = (breakout_window(r.get("market")) if r.get("rule") == "breakout"
+                  else PRICE_WINDOWS.get(r.get("market")))
         odds = r.get("american_odds")
         if window is None or odds is None:
             return False
@@ -191,12 +192,12 @@ def outside_price_window(rows: list[dict], notes: list[str]) -> list[dict]:
     keep = [r for r in rows if not outside(r)]
     left = len(rows) - len(keep)
     if left:
-        notes.append(f"{left} 1+ point or 1+ assist row(s) priced outside their window "
-                     "(points +120 to +200, assists +100 or longer) are not listed.")
+        notes.append(f"{left} row(s) priced outside their window "
+                     "(points +120 to +200, assists +100 or longer; breakouts their own) are not listed.")
     return keep
 
 
-def meets_current_bars(market, last_season, drought, price) -> bool:
+def meets_current_bars(market, last_season, drought, price, rule=None) -> bool:
     """Whether a recorded 1+ point or 1+ assist entry meets today's bars.
 
     2026-11-25, Cooper: "fix the previous results based on those bars". Past
@@ -204,8 +205,25 @@ def meets_current_bars(market, last_season, drought, price) -> bool:
     those today's rule would also list: last season's total at or above the
     base qualifier, a drought at or past the tier bar, and a price inside
     `PRICE_WINDOWS` (an entry with no price is kept, as the list keeps one).
-    Every other category is unchanged and always counts.
+    Every other category is unchanged and always counts. A breakout entry
+    (`rule` "breakout", 2026-12-09) counts when its drought meets its own bar
+    and its price sits in its own window.
     """
+    if rule == "breakout" and market in BREAKOUT:
+        spec = BREAKOUT[market]
+        try:
+            if float(drought) < spec["drought"]:
+                return False
+        except (TypeError, ValueError):
+            pass
+        try:
+            odds = float(price)
+        except (TypeError, ValueError):
+            return True
+        if odds != odds:
+            return True
+        lo, hi = spec["window"]
+        return odds >= lo and (hi is None or odds <= hi)
     if market not in PRICE_WINDOWS:
         return True
     try:
@@ -418,7 +436,138 @@ def shots_label(ratio) -> str:
 
 QUALIFIER_COLUMNS = ["player_id", "player", "market", "last_season", "drought",
                      "tier_bar", "surprise_bar", "hit_rate", "rarity", "one_in", "rule", "band",
-                     "drought_sog", "usual_sog"]
+                     "drought_sog", "usual_sog", "pace", "base_pace", "toi_up", "shots_up"]
+
+#: Breakout players (Cooper, 2026-12-09: "is it possible for the due list to
+#: include guys who are having breakout seasons and becoming these high point
+#: producers?", then, after a rule fixed in advance failed its second half:
+#: "no keep it alive man what. find a way to make it profitable"). A skater
+#: whose LAST season was under the category's base qualifier (so the list
+#: never had him) is listed when, entering tonight, with BREAKOUT_MIN_GP+
+#: games this season and BREAKOUT_MIN_BASE_GP+ over the two seasons before:
+#: his pace this season (rate x 82) is at least `pace`; his rate is at least
+#: `ratio` times his rate over the two seasons before; his ice time a game is
+#: up at least `toi_up` seconds and/or his shots on goal a game at least
+#: `shots_up` times his baseline (None: not required); his drought in the
+#: category is at least `drought`; and his best price sits in `window`
+#: (shortest, longest or None). Each market's setting is the one whose WORSE
+#: half of this season's nights did best among 2,963 searched
+#: (scripts/run_due_breakout_research.py, Due Breakout Study run 48333586979),
+#: so it was picked after seeing the data: no demonstrated edge.
+BREAKOUT_MIN_GP = 10
+BREAKOUT_MIN_BASE_GP = 40
+BREAKOUT: dict[str, dict[str, Any]] = {
+    "points": {"pace": 60, "ratio": 1.5, "toi_up": None, "shots_up": 1.1, "drought": 0, "window": (100, 200)},
+    "goals": {"pace": 20, "ratio": 1.15, "toi_up": 120.0, "shots_up": None, "drought": 4, "window": (-130, None)},
+    "assists": {"pace": 48, "ratio": 1.15, "toi_up": None, "shots_up": 1.1, "drought": 1, "window": (120, 200)},
+}
+BREAKOUT_BAND = "breakout"
+
+
+def breakout_window(market: str) -> tuple[int, int | None] | None:
+    spec = BREAKOUT.get(market)
+    return None if spec is None else spec["window"]
+
+
+def _entering(logs: pd.DataFrame, day: str) -> pd.DataFrame:
+    """`prepare_logs` on every skater's game before `day` plus one sentinel game tonight; the sentinel rows."""
+    needed = {"role", "game_type", "season", "date", "game_id", "player_id", "player", *THRESHOLDS}
+    if logs.empty or not needed <= set(logs.columns):
+        return pd.DataFrame()
+    before = logs[logs["date"].astype(str).str.slice(0, 10) < day]
+    skaters = before[(before.role == "skater") & (before.game_type == 2)]
+    if skaters.empty:
+        return pd.DataFrame()
+    names = skaters.sort_values(["date", "game_id"]).groupby("player_id").player.last()
+    tonight = pd.DataFrame({
+        "game_id": _TONIGHT_GAME_ID, "season": int(season_id(day)), "game_type": 2,
+        "date": "9999-12-31", "player_id": names.index, "player": names.to_numpy(),
+        "role": "skater", **{market: 1 for market in THRESHOLDS},
+    })
+    if "shots_on_goal" in skaters.columns:
+        tonight["shots_on_goal"] = np.nan
+    both = pd.concat([skaters[list(tonight.columns)], tonight], ignore_index=True)
+    entering = prepare_logs(both)
+    return entering[entering.game_id == _TONIGHT_GAME_ID]
+
+
+def breakout_qualifiers_entering(logs: pd.DataFrame, day: str, entering: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Every (player, category) listed tonight as a breakout (`BREAKOUT`), in QUALIFIER_COLUMNS.
+
+    Read from regular-season skater games dated before `day`: this season's
+    games, rates, ice time and shots against the two seasons before, and the
+    drought `prepare_logs` counts (across the season boundary, as the list's
+    own). `rule` and `band` are "breakout"; `tier_bar` is the drought that
+    lists him; `hit_rate` is this season's share of games with one, so
+    `rarity` reads for him as he is now. A missing ice time or shot count
+    fails the usage test rather than passing it.
+    """
+    columns = list(QUALIFIER_COLUMNS)
+    needed = {"role", "game_type", "season", "date", "game_id", "player_id", "player", *BREAKOUT}
+    if logs.empty or not needed <= set(logs.columns):
+        return pd.DataFrame(columns=columns)
+    if entering is None:
+        entering = _entering(logs, day)
+    if entering.empty:
+        return pd.DataFrame(columns=columns)
+    s = logs[(logs["date"].astype(str).str.slice(0, 10) < day) & (logs.role == "skater") & (logs.game_type == 2)].copy()
+    season_now = int(season_id(day)) // 10000
+    s["season_start"] = pd.to_numeric(s.season, errors="coerce") // 10000
+    for c in ("toi_seconds", "shots_on_goal"):
+        s[c] = pd.to_numeric(s[c], errors="coerce") if c in s.columns else np.nan
+    for m in BREAKOUT:
+        s[m] = pd.to_numeric(s[m], errors="coerce").fillna(0)
+        s["hit_" + m] = (s[m] >= 1).astype(int)
+    stats = [*BREAKOUT, *("hit_" + m for m in BREAKOUT), "toi_seconds", "shots_on_goal"]
+    cur = s[s.season_start == season_now].groupby("player_id")[stats].agg(["sum", "count"])
+    base_rows = s[s.season_start.isin([season_now - 1, season_now - 2])]
+    base = base_rows.groupby("player_id")[stats].agg(["sum", "count"])
+    gp_cur = s[s.season_start == season_now].groupby("player_id").size()
+    gp_base = base_rows.groupby("player_id").size()
+    last = s[s.season_start == season_now - 1].groupby("player_id")[list(BREAKOUT)].sum()
+    by_id = entering.set_index("player_id")
+    rows = []
+    for pid, n in gp_cur.items():
+        nb = int(gp_base.get(pid, 0))
+        if n < BREAKOUT_MIN_GP or nb < BREAKOUT_MIN_BASE_GP or pid not in by_id.index:
+            continue
+        r = by_id.loc[pid]
+
+        def per_game(frame, col):
+            total, counted = frame.loc[pid, (col, "sum")], frame.loc[pid, (col, "count")]
+            return float(total) / float(counted) if counted else float("nan")
+
+        toi_up = per_game(cur, "toi_seconds") - per_game(base, "toi_seconds")
+        shots_up = (per_game(cur, "shots_on_goal") / per_game(base, "shots_on_goal")
+                    if per_game(base, "shots_on_goal") > 0 else float("nan"))
+        for market, spec in BREAKOUT.items():
+            last_total = int(last.loc[pid, market]) if pid in last.index else 0
+            if last_total >= THRESHOLDS[market]:
+                continue  # already a regular Due List qualifier
+            rate, brate = per_game(cur, market), per_game(base, market)
+            pace = rate * 82
+            if not (pace >= spec["pace"] and rate >= spec["ratio"] * brate):
+                continue
+            if spec["toi_up"] is not None and not (toi_up >= spec["toi_up"]):
+                continue
+            if spec["shots_up"] is not None and not (shots_up >= spec["shots_up"]):
+                continue
+            drought = int(r["drought_" + market])
+            if drought < spec["drought"]:
+                continue
+            hit_rate = per_game(cur, "hit_" + market)
+            rarity = (1 - hit_rate) ** drought if hit_rate == hit_rate else float("nan")
+            shots = {k: (None if pd.isna(v) else round(float(v), 2)) for k, v in (
+                ("drought_sog", r.get("drought_sog_" + market, np.nan)),
+                ("usual_sog", r.get("usual_sog_" + market, np.nan)))}
+            rows.append({"player_id": int(pid), "player": r["player"], "market": market,
+                         "last_season": last_total, "drought": drought, "tier_bar": int(spec["drought"]),
+                         "surprise_bar": None, "hit_rate": round(hit_rate, 4), "rarity": round(rarity, 4),
+                         "one_in": one_in(hit_rate, drought), "rule": "breakout", "band": BREAKOUT_BAND,
+                         **shots, "pace": int(round(pace)), "base_pace": int(round(brate * 82)),
+                         "toi_up": None if toi_up != toi_up else int(round(toi_up)),
+                         "shots_up": None if shots_up != shots_up else round(shots_up, 2)})
+    return pd.DataFrame(rows, columns=columns)
 
 
 def qualifiers_entering(logs: pd.DataFrame, day: str) -> pd.DataFrame:
@@ -434,24 +583,9 @@ def qualifiers_entering(logs: pd.DataFrame, day: str) -> pd.DataFrame:
     listed when the drought has reached either bar (`bars_reached`).
     """
     columns = list(QUALIFIER_COLUMNS)
-    needed = {"role", "game_type", "season", "date", "game_id", "player_id", "player", *THRESHOLDS}
-    if logs.empty or not needed <= set(logs.columns):
+    entering = _entering(logs, day)
+    if entering.empty:
         return pd.DataFrame(columns=columns)
-    before = logs[logs["date"].astype(str).str.slice(0, 10) < day]
-    skaters = before[(before.role == "skater") & (before.game_type == 2)]
-    if skaters.empty:
-        return pd.DataFrame(columns=columns)
-    names = skaters.sort_values(["date", "game_id"]).groupby("player_id").player.last()
-    tonight = pd.DataFrame({
-        "game_id": _TONIGHT_GAME_ID, "season": int(season_id(day)), "game_type": 2,
-        "date": "9999-12-31", "player_id": names.index, "player": names.to_numpy(),
-        "role": "skater", **{market: 1 for market in THRESHOLDS},
-    })
-    if "shots_on_goal" in skaters.columns:
-        tonight["shots_on_goal"] = np.nan
-    both = pd.concat([skaters[list(tonight.columns)], tonight], ignore_index=True)
-    entering = prepare_logs(both)
-    entering = entering[entering.game_id == _TONIGHT_GAME_ID]
     rows = []
     for market, bar in THRESHOLDS.items():
         qualified = entering[entering["prior_" + market] >= bar]
@@ -504,6 +638,16 @@ BIG_GAMES_RECORDS: dict[tuple[str, str], dict[str, Any]] = {
     ("two_points", "100+"): {"wagers": 174, "roi": -0.008, "ci_low": -0.197, "ci_high": 0.179},
 }
 #: One line for the card, from the same runs.
+BREAKOUT_HEADLINE = (
+    "Breakouts, new 2026-12-09: a skater under the list's bar last season who is scoring at its pace now, "
+    "well above his own two seasons before, with his usage up. Replayed on this season's frozen best "
+    "prices (Due Breakout Study run 48333586979, picked after seeing the data from 2,963 settings by the "
+    "worse half): 1+ point (pace 60+, 1.5x his rate, shots up 10%, +100 to +200) +2.7u over 47 to "
+    "2026-11-10 and +5.7u over 58 since; 1+ goal (pace 20+, ice time up 2 minutes, 4+ games dry, -130 or "
+    "longer) +6.8u over 24 and +18.0u over 50; 1+ assist (pace 48+, shots up 10%, 1+ game dry, +120 to "
+    "+200) +12.0u over 30 and +12.0u over 30, all at 1u. No demonstrated edge."
+)
+
 BIG_GAMES_HEADLINE = (
     "Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_big_games.py, Due List Tuning "
     "run 44104405522; each setting is the cell both seasons agreed on, picked after seeing it, so the figures "
@@ -694,7 +838,8 @@ def build_drought_list(
         result.notes.append(f"No regular-season game is scheduled for {day}.")
         return result
 
-    parts = [f for f in (qualifiers_entering(logs, day), big_game_qualifiers_entering(logs, day)) if not f.empty]
+    parts = [f for f in (qualifiers_entering(logs, day), breakout_qualifiers_entering(logs, day),
+                         big_game_qualifiers_entering(logs, day)) if not f.empty]
     qualified = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=QUALIFIER_COLUMNS)
     team_of = {pid: str(team).strip().upper() for pid, team in rosters.items()}
     playing = {team: (h, a) for (h, a) in games for team in (h, a)}
@@ -720,6 +865,10 @@ def build_drought_list(
             "shots": shots_label(shots_ratio(q.drought_sog, q.usual_sog)),
             "american_odds": None, "book": "", "heavy_juice": False,
             "model_probability": None, "model_edge": None,
+            **({"pace": _optional_int(q.pace), "base_pace": _optional_int(q.base_pace),
+                "toi_up": _optional_int(q.toi_up),
+                "shots_up": None if q.shots_up is None or pd.isna(q.shots_up) else float(q.shots_up)}
+               if str(q.rule) == "breakout" else {}),
         })
     guarded = apply_puck_drop_guard(candidates, now=now)
     result.removed_by_guard = len(guarded.quarantined)
@@ -902,7 +1051,9 @@ def price_text(row: Mapping[str, Any]) -> str:
 
 
 def bar_text(row: Mapping[str, Any]) -> str:
-    """The highest bar the drought has reached and which rule(s) list him: "3 (tier)", "4 (both)"."""
+    """The highest bar the drought has reached and which rule(s) list him: "3 (tier)", "4 (both)", "1 (breakout)"."""
+    if row.get("rule") == "breakout":
+        return f"{int(row.get('tier_bar') or 0)} (breakout)"
     bars = [bar for name, bar in (("tier", row.get("tier_bar")), ("surprise", row.get("surprise_bar")))
             if bar is not None and row.get("rule") in (name, "both")]
     if not bars:
@@ -911,7 +1062,11 @@ def bar_text(row: Mapping[str, Any]) -> str:
 
 
 def bars_text(row: Mapping[str, Any]) -> str:
-    """Both bars as set for him: "tier 5 / surprise 3"; "surprise -" when undefined."""
+    """Both bars as set for him: "tier 5 / surprise 3"; "surprise -" when undefined.
+
+    A breakout row names his pace instead: "breakout: on pace for 78 (usual 20)"."""
+    if row.get("rule") == "breakout":
+        return f"breakout: on pace for {row.get('pace')} (usual {row.get('base_pace')})"
     surprise = row.get("surprise_bar")
     return f"tier {row.get('tier_bar')} / surprise {'-' if surprise is None else int(surprise)}"
 

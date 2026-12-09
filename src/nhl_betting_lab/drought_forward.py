@@ -72,6 +72,9 @@ LIST_COLUMNS = (
     # Since 2026-10-31: the card's own chance of the over and its gap to the
     # listed price, as the row showed them. Older files lack them and read blank.
     "model_probability", "model_edge",
+    # Since 2026-12-09: "breakout" for a breakout entry (its own bars count it);
+    # the list's other rules, or blank in older files, for the rest.
+    "rule",
 )
 LEDGER_COLUMNS = LIST_COLUMNS + ("settled_at", "outcome", "actual", "profit_units")
 _KEY = ["player_id", "market"]
@@ -346,9 +349,9 @@ def current_bars_only(ledger: pd.DataFrame) -> pd.DataFrame:
     ledger itself keeps every row; only the record counts fewer."""
     if ledger.empty or "market" not in ledger.columns:
         return ledger
-    frame = ledger.reindex(columns=list(dict.fromkeys([*ledger.columns, "last_season", "drought", "american_odds"])))
-    keep = [meets_current_bars(m, p, d, o) for m, p, d, o in
-            zip(frame["market"], frame["last_season"], frame["drought"], frame["american_odds"])]
+    frame = ledger.reindex(columns=list(dict.fromkeys([*ledger.columns, "last_season", "drought", "american_odds", "rule"])))
+    keep = [meets_current_bars(m, p, d, o, rule=r if isinstance(r, str) else None) for m, p, d, o, r in
+            zip(frame["market"], frame["last_season"], frame["drought"], frame["american_odds"], frame["rule"])]
     return ledger[keep]
 
 
