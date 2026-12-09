@@ -90,7 +90,8 @@ def test_the_card_list_prices_the_over_and_keeps_an_unposted_price_missing() -> 
     assert by["goals"]["american_odds"] is None and by["goals"]["book"] == "", "never filled in"
     section = "\n".join(render_section(result.rows, result.notes, result.unresolved))
     assert section.startswith("## Hot List") and HEADLINE in section
-    assert "| Hot Scorer | TOR | MTL | 1+ point | over 0.5 | 90 | 9 points in his last 5 |" in section
+    assert "| Hot Scorer | TOR | MTL | 1+ point | over 0.5 | 90 | 9 points in his last 5, 4-game point streak |" in section
+    assert "| 45 | 3-game goal streak |" in section
     assert "| not posted |" in section and "A list, not bets" in section
     assert "no demonstrated edge" in HEADLINE
 
@@ -203,7 +204,7 @@ def test_the_published_board_draws_hot_rows_beside_the_due_list(tmp_path, monkey
     assert shown["label"] == "Due/Hot ×2"
     hot, goal = shown["rows"]
     assert (hot["category"], hot["streak"], hot["boxLabel"], hot["price"]) == ("Hot · 1+ point", "9", "in last 5", "+250")
-    assert hot["history"] == "90 points last season · 9 points in his last 5 games"
+    assert hot["history"] == "90 points last season · 9 points in his last 5 games · 4-game point streak"
     assert {f["label"] for f in hot["facts"]} == {"Last 5 games", "Streak", "Tracked at", "Model's chance"}
     assert (goal["category"], goal["streak"], goal["boxLabel"], goal["price"]) == ("Hot · anytime goal", "3", "straight", "—")
     # Props has a Due List tab and a Hot List tab (Cooper, 2026-11-19): the
@@ -211,3 +212,15 @@ def test_the_published_board_draws_hot_rows_beside_the_due_list(tmp_path, monkey
     assert out["props"]["view"] == [], "the Due List tab lists no Hot List row"
     view = out["hot"]["view"]
     assert [r["category"] for g in view for r in g["rows"]] == ["Hot · 1+ point", "Hot · anytime goal"]
+
+
+def test_every_row_names_his_current_streak() -> None:
+    """Cooper, 2026-12-09: show the streak he is on, not only the last-five total."""
+    from nhl_betting_lab.hot_list import form_text, streak_text
+
+    assert streak_text({"market": "points", "streak": 6}) == "6-game point streak"
+    assert streak_text({"market": "goals", "streak": 3}) == "3-game goal streak"
+    assert streak_text({"market": "assists", "streak": 0}) == "no assist last game"
+    assert form_text({"market": "assists", "rule": "last5", "last5": 6, "streak": 2}) == \
+        "6 assists in his last 5, 2-game assist streak"
+    assert form_text({"market": "goals", "rule": "streak", "last5": 3, "streak": 3}) == "3-game goal streak"
