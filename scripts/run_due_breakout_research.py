@@ -187,16 +187,21 @@ def pct(v) -> str:
     return "-" if v is None or v != v else f"{v * 100:+.1f}%"
 
 
+CUT = {"date": ""}
+
+
 def line(label: str, x: pd.DataFrame, seed: int) -> str:
     r = summary(x, seed) if len(x) else None
     if r is None:
-        return f"| {label} | 0 | | | | | |"
+        return f"| {label} | 0 | | | | | | | |"
+    a, b = x[x.date < CUT["date"]], x[x.date >= CUT["date"]]
     return (f"| {label} | {r['n']} | {r['hit'] * 100:.1f}% | {r['implied'] * 100:.1f}% | {r['units']:+.1f}u "
-            f"| {pct(r['roi'])} | {pct(r['lo'])} to {pct(r['hi'])} |")
+            f"| {pct(r['roi'])} | {pct(r['lo'])} to {pct(r['hi'])} "
+            f"| {len(a)}, {a.profit.sum():+.1f}u | {len(b)}, {b.profit.sum():+.1f}u |")
 
 
-HEAD = ["| Population | Wagers | Hit | Implied | Units (1u) | Return | 95% interval |",
-        "|:--|--:|--:|--:|--:|--:|:--|"]
+HEAD = ["| Population | Wagers | Hit | Implied | Units (1u) | Return | 95% interval | 1st half | 2nd half |",
+        "|:--|--:|--:|--:|--:|--:|:--|--:|--:|"]
 
 
 def live(w: pd.DataFrame, s: pd.DataFrame) -> tuple[list[str], dict]:
@@ -204,6 +209,7 @@ def live(w: pd.DataFrame, s: pd.DataFrame) -> tuple[list[str], dict]:
     a = population(w, s, PRIMARY, due=True, backed=True)
     nights = sorted(w.date.unique())
     cut = sorted(a.date)[len(a) // 2] if len(a) else (nights[len(nights) // 2] if nights else "")
+    CUT["date"] = cut
     first, second = a[a.date < cut], a[a.date >= cut]
     L += [f"Ledger wagers joined to a box score: {len(w)} over {len(nights)} nights "
           f"({nights[0] if nights else '-'} to {nights[-1] if nights else '-'}). Halves split at {cut or '-'}.", ""]
@@ -216,7 +222,10 @@ def live(w: pd.DataFrame, s: pd.DataFrame) -> tuple[list[str], dict]:
     L.append(line("Same, any drought (not due)", population(w, s, PRIMARY, due=False, backed=True), 5))
     L.append(line("Breakout NOT backed by usage, due, listable (luck)", population(w, s, PRIMARY, due=True,
                                                                                  backed=False), 6))
-    L.append(line("Breakout, either kind, due, listable", population(w, s, PRIMARY, due=True, backed=None), 7))
+    either = population(w, s, PRIMARY, due=True, backed=None)
+    L.append(line("Breakout, either kind, due, listable", either, 7))
+    for m in MARKETS:
+        L.append(line(f"  {m}", either[either.market == m], 9))
     L.append(line("The rule, any price (no list filters)", population(w, s, PRIMARY, due=True, backed=True,
                                                                      listed=False), 8))
     units1 = float(first.profit.sum()) if len(first) else 0.0
