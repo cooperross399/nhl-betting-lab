@@ -5072,6 +5072,30 @@ Re-derive rather than trust if the data has moved.
   `tests/test_a_moved_price_reads_price_gone.py`,
   `tests/test_last_night_and_venues.py`.
 
+- **2026-12-09: breakout players were replayed for the Due List and are NOT
+  added (Cooper: "is it possible for the due list to include guys who are
+  having breakout seasons and becoming these high point producers?", then
+  "yes make that perfect").** The rule and the switch rule were fixed in
+  `scripts/run_due_breakout_research.py` before the run: 10+ games this
+  season, 40+ over the two before; this season's pace x 82 at the Due List's
+  base qualifier while last season's total was under it; rate 1.3x his
+  two-season baseline; backed by usage (ice time +60 s a game and shots x1.1);
+  due at the tier bar of his pace; listed under the list's price filters.
+  Switch on only with 20+ wagers in each half and money in both. Power-play
+  unit and linemates have no saved history (Daily Faceoff captures are not
+  kept), so only ice time and shots could be replayed. **Due Breakout Study
+  run 48323733169** (forward ledger 2026-09-29 to 12-08, morning best price,
+  over 0.5, halves split at 11-11, 1u): the rule 28 wagers, +2.8u (+10.2%,
+  -37.4% to +61.9%), +3.0u over 14 then -0.1u over 14: **fails**, so the list
+  is unchanged. Information only: breakouts either way, due and listable, 110
+  wagers +17.8u (+16.2%, -9.8% to +39.0%), all of it the first half (+18.2u
+  over 44, -0.4u over 66); the same players at any drought -25.0u over 402.
+  On the cached seasons a breakout kept little of its jump over the rest of
+  the season: points 28% backed by usage against 18% without, goals 26%
+  against 9%, assists 11% against 6%. Usage makes a jump likelier to last,
+  but most of it fades, and the books price it. No demonstrated edge. The
+  **Due Breakout Study** workflow (no credit, aggregates only) re-runs it.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
