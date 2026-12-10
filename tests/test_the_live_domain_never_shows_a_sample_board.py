@@ -1,11 +1,11 @@
-"""On maverickhightower.com the Board and Results pages show the real slate.
+"""On hightowermodels.com the Board and Results pages show the real slate.
 
 The props + live drop (#304) let each page choose its data with
 `this.props.scenario || (onSite ? "Normal" : <sample>)`. The preview control
 declares a DEFAULT for `scenario` (a props sample), so `props.scenario` was
 always set, the `||` never fell through, and on 2026-10-07 the first deploy
 served the sample board (NYR @ PHI, a sample Panarin) on
-nhl.maverickhightower.com while the real board.json held PIT @ WSH. Nothing
+nhl.hightowermodels.com while the real board.json held PIT @ WSH. Nothing
 local could see it: off the domain the sample is the intended default.
 
 This evaluates each page's own `const scenario = ...` statement under node,
@@ -40,7 +40,7 @@ def _scenario_statement(page: str) -> str:
 
 
 def _evaluate(statement: str, hostname: str, scenario: str) -> str:
-    on_site = bool(re.search(r"(^|\.)maverickhightower\.com$", hostname))
+    on_site = bool(re.search(r"(^|\.)hightowermodels\.com$", hostname))
     script = (
         f"const onSite = {json.dumps(on_site)};"
         f"const self = {{ props: {{ scenario: {json.dumps(scenario)} }}, onSite: () => onSite }};"
@@ -59,7 +59,7 @@ def test_the_real_domain_shows_the_real_slate_whatever_the_preview_default(name:
     default = _declared_default(page)
     assert default != "Normal", "the guard is only meaningful while the preview default is a sample"
     statement = _scenario_statement(page)
-    for host in ("nhl.maverickhightower.com", "maverickhightower.com"):
+    for host in ("nhl.hightowermodels.com", "hightowermodels.com"):
         assert _evaluate(statement, host, default) == "Normal", (
             f"{name} on {host} chose {default!r} from the preview control's default: "
             "the live site would serve the sample"
