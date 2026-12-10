@@ -212,6 +212,19 @@ LEAN_EXCLUDED_SIDES: dict[tuple[str, str], str] = {
         "them about ten points likelier than they landed this season "
         "(population B -3.6% over 663; as listed leans -12.0% over 130)"
     ),
+    # The 72-hour upgrade of 2026-12-10 (Cooper's standing authorization of
+    # 2026-11-29): home team-total overs, already off the leans since 11-25,
+    # are not staked either. On the self-learned edge (3.5% bar, -160 to
+    # +600, one wager at the best frozen price, 1u, 2026-10-13 to 12-08,
+    # split at 11-06) they went -28.6u over 137, -20.8% [-51.2%, +14.6%] by
+    # game, losing in both halves (-8.2u, -20.4u); at the best-bet bar (9%+)
+    # 0-13, -13.0u (-7.0u, -6.0u). Away team-total overs made +51.0u over 90
+    # in the same window. No demonstrated edge.
+    ("team_total", "home_over"): (
+        "home team-total overs are neither listed nor staked: on the "
+        "self-learned edge they went -28.6u over 137 at 1u this season, "
+        "losing in both halves, and 0-13 at the best-bet bar"
+    ),
 }
 
 

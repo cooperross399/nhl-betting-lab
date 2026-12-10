@@ -15,6 +15,7 @@ from nhl_betting_lab.reports.card_pricing import selection_key
 from nhl_betting_lab.reports.gameday_card import (
     BEST_BETS_SECTION,
     LEAN_MIN_EDGE,
+    LEAN_EXCLUDED_SIDES,
     LEAN_ONLY_EXCLUDED_SIDES,
     LEANS_SECTION,
     PASSES_SECTION,
@@ -46,7 +47,10 @@ def test_a_home_team_total_lean_goes_to_the_passes() -> None:
         (candidate,) = passes
         assert candidate.section == PASSES_SECTION
         assert candidate.suggested_units == 0.0
-        assert candidate.demotion_reason == LEAN_ONLY_EXCLUDED_SIDES[("team_total", selection)]
+        assert candidate.demotion_reason == (
+            LEAN_EXCLUDED_SIDES.get(("team_total", selection))
+            or LEAN_ONLY_EXCLUDED_SIDES[("team_total", selection)]
+        )
 
 
 def test_an_away_team_total_still_leans() -> None:
@@ -54,10 +58,20 @@ def test_an_away_team_total_still_leans() -> None:
     assert [c.section for c in selections] == [LEANS_SECTION]
 
 
-def test_a_home_team_total_best_bet_is_still_staked() -> None:
-    selections, _ = _price(_row("team_total", "home_over", 100, 3.5), 0.62)  # 12 points
+def test_a_home_team_total_under_best_bet_is_still_staked() -> None:
+    selections, _ = _price(_row("team_total", "home_under", 100, 3.5), 0.62)  # 12 points
     assert [c.section for c in selections] == [BEST_BETS_SECTION]
     assert selections[0].suggested_units > 0
+
+
+def test_a_home_team_total_over_is_not_staked() -> None:
+    """2026-12-10: home team-total overs lost in both halves on the
+    self-learned edge (-28.6u over 137) and went 0-13 at the best-bet bar."""
+    selections, passes = _price(_row("team_total", "home_over", 100, 3.5), 0.62)
+    assert not selections
+    (candidate,) = passes
+    assert candidate.suggested_units == 0.0
+    assert candidate.demotion_reason == LEAN_EXCLUDED_SIDES[("team_total", "home_over")]
 
 
 def test_a_thin_total_over_goes_to_the_passes() -> None:
