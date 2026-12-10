@@ -89,7 +89,7 @@ HISTORY_STEP = "Restore the site's history"
 
 D1, D2, D3, D4, D5 = (date(2026, 10, day) for day in range(5, 10))
 #: Publish Site's live Archive, as its own step env names it.
-LIVE_INDEX = "https://nhl.maverickhightower.com/data/history/index.json"
+LIVE_INDEX = "https://nhl.hightowermodels.com/data/history/index.json"
 
 #: How a run block names a repository script, which the chain copies in.
 SCRIPT_CALL = re.compile(r"python scripts/(\S+\.py)")

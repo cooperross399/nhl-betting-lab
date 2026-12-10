@@ -446,7 +446,7 @@ jobs:
           START_HISTORY_AFRESH: ${{ inputs.start_history_afresh && 'true' || 'false' }}
           FOLD_HISTORY_FROM_RUN: ${{ inputs.fold_history_from_run || '' }}
           # The live Archive's index, which no restore may come in under. web/CNAME's host.
-          DEPLOYED_INDEX: https://nhl.maverickhightower.com/data/history/index.json
+          DEPLOYED_INDEX: https://nhl.hightowermodels.com/data/history/index.json
         run: |
           set -u
           mkdir -p dist/data/history
