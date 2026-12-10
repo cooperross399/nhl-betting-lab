@@ -14,12 +14,12 @@ Two checks, each an exit code a workflow step reads:
         0 when the staged featured (bulk) prices hold a row for a game on
         today's New York league day, 1 when they hold none.
 
-    python scripts/site_odds_check.py live --url https://nhl.maverickhightower.com/data/board.json
+    python scripts/site_odds_check.py live --url https://nhl.hightowermodels.com/data/board.json
         0 when the live board is today's and every regular-season game still
         to face off carries a moneyline; 1 when it is not (each missing game
         is named); 2 when the board could not be read.
 
-    python scripts/site_odds_check.py fresh --url https://nhl.maverickhightower.com/data/board.json --max-minutes 30
+    python scripts/site_odds_check.py fresh --url https://nhl.hightowermodels.com/data/board.json --max-minutes 30
         (Cooper, 2026-12-07: "live up-to-date lines on each game preview")
         0 when no game on today's board is still to face off, or the newest
         live lines on the board are under --max-minutes old; 1 when they are

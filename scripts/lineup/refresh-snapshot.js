@@ -29,7 +29,7 @@ let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(dir, "index.json"
     try { const h = new URL(u).host; const st = rq.method() + " " + r.status(); (seen[h] = seen[h] || {})[st] = (seen[h][st] || 0) + 1; } catch (e) {}
     if (rq.method() !== "GET" || !/^https:/.test(u) || r.status() !== 200) return;
     const x = new URL(u);
-    if (!/workers\.dev|espn|maverickhightower/.test(x.host)) return;
+    if (!/workers\.dev|espn|hightowermodels/.test(x.host)) return;
     if (x.pathname === "/" || /%7B/.test(u) || /\/(app|sync)$/.test(x.pathname)) return;
     const body = await r.body(); const ct = (r.headers()["content-type"] || "").split(";")[0];
     const k = key(u); const f = name(k, ct.includes("png") ? ".png" : ct.includes("csv") ? ".csv" : ".json");

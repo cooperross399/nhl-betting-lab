@@ -8,7 +8,7 @@ Pages only. Builders and workflows are the repo's.
 - `web/Methods.dc.html` — reads `data/ratings.json`. Replaces `Methods.html`. Anchors: `#xg #xg-sh #score-venue #gsax #goalies #lineup #home-ice #rest #form #referees #pregame #proj-goals #win #fair #edge #bet-lean #graded #changelog #ratings #defence-ratings`.
 - `web/data/sample/board_game.json`, `record.json`, `record_empty.json`, `ratings.json`, `ratings_nodef.json` — preview fixtures, all labelled Sample on the page.
 
-Off the domain the pages load the fixtures; on `*.maverickhightower.com` they always read `./data/*.json` (#305 rule).
+Off the domain the pages load the fixtures; on `*.hightowermodels.com` they always read `./data/*.json` (#305 rule).
 
 ## Shared Board (byte-identical in nhl / epl / cbb)
 - Expanded card: `Where the number comes from →` → `Game.dc.html?id=`. NHL only, and only when `home.winProb` is a number.
