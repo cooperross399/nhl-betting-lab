@@ -275,20 +275,20 @@ def test_home_over_and_away_over_on_one_team_total_are_two_stakes() -> None:
     that settle independently.
     """
     rows = [
-        _row(market="team_total", player="", selection="home_over", line=3.5),
+        _row(market="team_total", player="", selection="home_under", line=3.5),
         _row(market="team_total", player="", selection="away_over", line=3.5),
     ]
     probabilities = {_key(row): 0.58 for row in rows}  # edge +18.0%
 
     staked = _staked(rows, probabilities)
 
-    assert {item.selection for item in staked} == {"home_over", "away_over"}
+    assert {item.selection for item in staked} == {"home_under", "away_over"}
 
 
 def test_a_team_total_ladder_collapses_within_one_side_only() -> None:
     rows = [
-        _row(market="team_total", player="", selection="home_over", line=3.5),
-        _row(market="team_total", player="", selection="home_over", line=4.5),
+        _row(market="team_total", player="", selection="home_under", line=3.5),
+        _row(market="team_total", player="", selection="home_under", line=4.5),
         _row(market="team_total", player="", selection="away_over", line=3.5),
     ]
     probabilities = {
@@ -301,7 +301,7 @@ def test_a_team_total_ladder_collapses_within_one_side_only() -> None:
 
     assert sorted((item.selection, item.line) for item in staked) == [
         ("away_over", 3.5),
-        ("home_over", 3.5),
+        ("home_under", 3.5),
     ]
 
 

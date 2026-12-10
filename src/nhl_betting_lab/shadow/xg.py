@@ -139,7 +139,7 @@ class XgModel:
         penalty = np.eye(x.shape[1]) * RIDGE
         penalty[0, 0] = 0.0
         for _ in range(iterations):
-            p = 1.0 / (1.0 + np.exp(-(x @ beta)))
+            p = 1.0 / (1.0 + np.exp(-np.clip(x @ beta, -500.0, 500.0)))
             w = p * (1 - p)
             gradient = x.T @ (y - p) - penalty @ beta
             hessian = (x * w[:, None]).T @ x + penalty
@@ -153,7 +153,7 @@ class XgModel:
         """Goal probability per attempt; zero for a blocked one."""
         if shots.empty:
             return np.zeros(0)
-        p = 1.0 / (1.0 + np.exp(-(self.design(shots) @ self.coefficients)))
+        p = 1.0 / (1.0 + np.exp(-np.clip(self.design(shots) @ self.coefficients, -500.0, 500.0)))
         return np.where(shots["unblocked"].astype(bool).to_numpy(), p, 0.0)
 
 

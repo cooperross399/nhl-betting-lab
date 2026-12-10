@@ -5156,6 +5156,34 @@ Re-derive rather than trust if the data has moved.
   forward ledger and the registered test are unchanged. The **Due Breakout
   Study** workflow (no credit, aggregates only) re-runs the search.
 
+- **2026-12-10, NOT a defect fix: home team-total overs are neither listed
+  nor staked (the 72-hour upgrade, under Cooper's standing authorization of
+  2026-11-29).** The review read card-feed's forward ledger through settled
+  2026-12-08 (`run_weekly_review.py`, 231,996 wagers scored on the
+  self-learned edge; 6% prop / 3.5% team bar, -160 to +600, one wager at
+  the best frozen price, 1u, split at 2026-11-06). Team picks backing the
+  home side lost in both halves, -26.5u over 293 (-2.9u, -23.5u), and the
+  home team-total over carried it: **-28.6u over 137, -20.8% [-51.2%,
+  +14.6%] by game, -8.2u then -20.4u**, and **0-13 (-13.0u) at the best-bet
+  bar** (9%+; -7.0u, -6.0u). Home team-total overs had been off the leans
+  since 2026-11-25; they now go to the passes as best bets too
+  (`LEAN_EXCLUDED_SIDES`). Home team-total unders (-0.4u over 20) stay
+  staked and off the leans. Away team-total overs made +51.0u over 90 in the
+  same window (+14.5u, +36.5u) and keep the away x1.5. Read and left alone:
+  game-total overs, +85.7u over 170 then -22.7u over 207 (the leans' 6% bar
+  of 11-25 stands; 6-9% won both halves, 9%+ -11.4u over 40); goals overs
+  longer than +150 -13.1u over 150 (already off the leans); best bets this
+  season +25.1u over 364 at 1u (+11.78u at the card's stakes), -0.72u over
+  10 since 12-03. Site records (Publish Site run 48470872030): picks
+  +11.06u, leans +7.67u, straight up +8.77u, totals -33.82u, Due List
+  +9.97u, Hot List -2.99u, full points parlay 0-12, 2-leg 5-6 +0.15u. Also
+  `shadow/xg.py` clips its logit before `exp`, silencing the overflow
+  warnings each build printed (a probability that underflowed to 0 now
+  reads as about 1e-218). Chosen on the weeks it is scored on, every
+  interval spans zero: no demonstrated edge. The snapshot is frozen before
+  `build_card`, so the forward ledger, population B and the 2027-04-25 test
+  are unchanged; the model, edge bars, market list and stakes are unchanged.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
