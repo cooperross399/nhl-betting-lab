@@ -4,7 +4,7 @@
     python scripts/site_history_floor.py record --history dist/data/history \\
         --floor "$RUNNER_TEMP/site-history-floor.json" \\
         --restored-run "$RUNNER_TEMP/site-history.run" --repo "$GITHUB_REPOSITORY" \\
-        --deployed-index https://nhl.maverickhightower.com/data/history/index.json
+        --deployed-index https://nhl.hightowermodels.com/data/history/index.json
     python scripts/site_history_floor.py check --history dist/data/history \\
         --floor "$RUNNER_TEMP/site-history-floor.json"
 
