@@ -18,14 +18,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Maverick Hightower">
 <meta property="og:title" content="Methods — Maverick Hightower">
-<meta property="og:image" content="https://maverickhightower.com/share.png">
+<meta property="og:image" content="https://hightowermodels.com/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@mavhightower">
 <meta property="og:description" content="How the NHL model is built: expected goals, goalies, lineups, rest, referees, a second pre-game rating, fair prices and how picks are graded. With the live team ratings.">
 <meta name="twitter:title" content="Methods — Maverick Hightower">
 <meta name="twitter:description" content="How the NHL model is built: expected goals, goalies, lineups, rest, referees, a second pre-game rating, fair prices and how picks are graded. With the live team ratings.">
-<meta name="twitter:image" content="https://maverickhightower.com/share.png">
-<meta property="og:url" content="https://nhl.maverickhightower.com/Methods.dc.html">
+<meta name="twitter:image" content="https://hightowermodels.com/share.png">
+<meta property="og:url" content="https://nhl.hightowermodels.com/Methods.dc.html">
 <style id="mh-head">
 /* mh-head (2026-11-26): loading screen, phone layout fixes. */
 body:not(:has(#dc-root)) { background:#0e1013; margin:0; }
@@ -60,7 +60,7 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Maverick Hightower">
   <meta property="og:title" content="Methods — Maverick Hightower">
-  <meta property="og:image" content="https://maverickhightower.com/share.png">
+  <meta property="og:image" content="https://hightowermodels.com/share.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@mavhightower">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +119,7 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
   <div style="max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,24px) 80px;">
 
     <header style="border-top:4px solid var(--ink);padding:10px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;">
-      <a href="https://maverickhightower.com/" aria-label="Maverick Hightower home" style="display:flex;align-items:center;gap:12px;min-height:44px;">
+      <a href="https://hightowermodels.com/" aria-label="Maverick Hightower home" style="display:flex;align-items:center;gap:12px;min-height:44px;">
         <span aria-hidden="true" style="width:36px;height:36px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:'Inter',sans-serif;font-weight:800;font-size:18px;letter-spacing:.04em;">MH</span>
         <span style="display:flex;flex-direction:column;line-height:1.1;">
           <span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);">Maverick Hightower</span>
@@ -128,9 +128,9 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
       </a>
       <nav aria-label="Site" style="display:flex;gap:0 18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;flex-wrap:wrap;">
         <a href="Methods.dc.html" aria-current="page" style="display:inline-flex;align-items:center;min-height:44px;box-shadow:inset 0 -2px 0 var(--ink);">Methods</a>
-        <a href="https://maverickhightower.com/about.html" style="display:inline-flex;align-items:center;min-height:44px;">About</a>
-        <a href="https://epl.maverickhightower.com/" style="display:inline-flex;align-items:center;min-height:44px;">EPL</a>
-        <a href="https://cbb.maverickhightower.com/" style="display:inline-flex;align-items:center;min-height:44px;">CBB</a>
+        <a href="https://hightowermodels.com/about.html" style="display:inline-flex;align-items:center;min-height:44px;">About</a>
+        <a href="https://epl.hightowermodels.com/" style="display:inline-flex;align-items:center;min-height:44px;">EPL</a>
+        <a href="https://cbb.hightowermodels.com/" style="display:inline-flex;align-items:center;min-height:44px;">CBB</a>
       </nav>
     </header>
 
@@ -295,7 +295,7 @@ html body nav[aria-label="Board sections"][style]::-webkit-scrollbar { display:n
       <a href="Board.dc.html" style="display:inline-flex;align-items:center;min-height:44px;">Board</a>
       <a href="Record.dc.html" style="display:inline-flex;align-items:center;min-height:44px;">Track record</a>
       <a href="Methods.dc.html" style="display:inline-flex;align-items:center;min-height:44px;">Methods</a>
-      <a href="https://maverickhightower.com/about.html" style="display:inline-flex;align-items:center;min-height:44px;">About</a>
+      <a href="https://hightowermodels.com/about.html" style="display:inline-flex;align-items:center;min-height:44px;">About</a>
       <a href="https://x.com/mavhightower" style="display:inline-flex;align-items:center;min-height:44px;">@mavhightower</a>
     </footer>
   </div>
@@ -386,7 +386,7 @@ class Component extends DCLogic {
     { date: "2026-10-09", what: "Due List tracked at 0.25 units per priced entry.", see: "A record and units line on the Due List. Still not model bets." },
     { date: "2026-09-29", what: "Opening-night board. Regular-season pricing switched on.", see: "Prices, fair prices and picks on every game. Exhibition slates were schedule only." },
   ];
-  onSite() { return /(^|\.)maverickhightower\.com$/.test(location.hostname); }
+  onSite() { return /(^|\.)(hightowermodels|maverickhightower)\.com$/.test(location.hostname); }
   async load() {
     const want = this.props.scenario || "";
     if (this.state.loadedFor === want) return;
