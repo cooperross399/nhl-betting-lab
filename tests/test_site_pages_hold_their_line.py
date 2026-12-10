@@ -158,7 +158,7 @@ def test_no_page_lists_the_same_nav_destination_twice() -> None:
     for page in sorted(web.glob("*.html")):
         text = page.read_text(encoding="utf-8")
         hrefs = re.findall(
-            r'<a[^>]+href="(https://[a-z]+\.maverickhightower\.com/?[^"]*)"',
+            r'<a[^>]+href="(https://[a-z]+\.hightowermodels\.com/?[^"]*)"',
             text,
         )
         seen: set[str] = set()
