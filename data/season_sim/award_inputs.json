@@ -31,8 +31,8 @@
       },
       {
         "book": "Sports Interaction",
-        "date": "2026-12-06",
-        "source": "canadasportsbetting.ca, Hart Trophy odds (page updated December 6, 2026; table note 'last updated on Dec 06, 2026'; odds courtesy of Sports Interaction; table used, the intro text gives McDavid -475, Draisaitl +2000 and Kucherov +2800)",
+        "date": "2026-12-11",
+        "source": "canadasportsbetting.ca, Hart Trophy odds (page updated December 11, 2026; table note 'Odds courtesy of Sports Interaction. Last updated on Dec 11, 2026')",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/mvp/",
         "lines": [
           {"name": "Connor McDavid", "team": "EDM", "american": -600},
@@ -241,8 +241,8 @@
       },
       {
         "book": "Sports Interaction",
-        "date": "2026-12-09",
-        "source": "canadasportsbetting.ca, Norris Trophy odds (page updated December 9, 2026; table note 'Odds courtesy of Sports Interaction. Last updated on Dec 10, 2026'; page's updated date used)",
+        "date": "2026-12-11",
+        "source": "canadasportsbetting.ca, Norris Trophy odds (page updated December 11, 2026; table note 'Odds courtesy of Sports Interaction. Last updated on Dec 11, 2026')",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/best-defenseman/",
         "lines": [
           {"name": "Evan Bouchard", "team": "EDM", "american": -250},
@@ -518,8 +518,8 @@
       },
       {
         "book": "Sports Interaction",
-        "date": "2026-12-09",
-        "source": "canadasportsbetting.ca, Calder Trophy odds (page updated December 9, 2026; table note 'Odds courtesy of Sports Interaction. Last updated on Dec 10, 2026'; page's updated date used)",
+        "date": "2026-12-11",
+        "source": "canadasportsbetting.ca, Calder Trophy odds (page updated December 11, 2026; table note 'Odds courtesy of Sports Interaction. Last updated on Dec 11, 2026'; the FAQ's 'as of Dec 03, 2026' not used)",
         "url": "https://www.canadasportsbetting.ca/betting-odds/nhl/awards/rookie-of-the-year.html",
         "lines": [
           {"name": "Jacob Fowler", "team": "MTL", "american": -155},
