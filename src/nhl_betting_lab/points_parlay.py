@@ -831,6 +831,22 @@ def render_section(
     if not parlay.legs:
         lines += ["No game tonight has a points price the model has an opinion on.", ""]
     else:
+        # The 2-leg play leads (Cooper, 2026-12-13): in every walk-forward
+        # version it lost the least; the full parlay follows, then 3 legs.
+        two = short_parlay(parlay.legs, TWO_LEGS)
+        if two:
+            t_price, t_chance, t_stake = combined(two)  # type: ignore[misc]
+            lines += [
+                f"**Suggested play, {len(two)} legs** (the two highest chances below; "
+                "fewer legs pay the book's margin fewer times): "
+                + ", ".join(f"{leg['player']}{_line_text(leg)} {_price_text(float(leg['american_odds']))}"
+                            for leg in two)
+                + f". Combined {_price_text(t_price)}; chance {t_chance * 100:.1f}%. "
+                f"Tracked at {t_stake:g}u.",
+                "",
+                "**Full parlay, one leg a game:**",
+                "",
+            ]
         lines += [
             "| Game | Puck drop | Model's winner | Player | Why | Model | Chance | Price | Book |",
             "|:--|:--|:--|:--|:--|--:|--:|--:|:--|",
@@ -857,18 +873,6 @@ def render_section(
             "independent; books often cap a parlay's payout below the full price.",
             "",
         ]
-        two = short_parlay(parlay.legs, TWO_LEGS)
-        if two:
-            t_price, t_chance, t_stake = combined(two)  # type: ignore[misc]
-            lines += [
-                f"**Suggested play, {len(two)} legs** (the two highest chances above; "
-                "fewer legs pay the book's margin fewer times): "
-                + ", ".join(f"{leg['player']}{_line_text(leg)} {_price_text(float(leg['american_odds']))}"
-                            for leg in two)
-                + f". Combined {_price_text(t_price)}; chance {t_chance * 100:.1f}%. "
-                f"Tracked at {t_stake:g}u.",
-                "",
-            ]
         short = short_parlay(parlay.legs)
         if short:
             s_price, s_chance, s_stake = combined(short)  # type: ignore[misc]
@@ -927,17 +931,17 @@ def render_learning(learning: ParlayLearning | None) -> list[str]:
         units = rec.get("units")
         money = (f", {float(units):+.2f}u on {float(rec.get('staked') or 0):.2f}u risked at the "
                  "1u ladder") if units is not None else ""
-        out.append(f"Record so far: parlays {parlays}{money}, {legs_text}.")
-        short = rec.get("short") or {}
-        if short.get("won", 0) + short.get("lost", 0):
-            out.append(f"Short version ({short['legs']} legs, the highest chances each night, "
-                       f"graded back to the first night): {short['won']}-{short['lost']}, "
-                       f"{float(short['units']):+.2f}u on {float(short['staked']):.2f}u risked.")
         two = rec.get("two") or {}
         if two.get("won", 0) + two.get("lost", 0):
             out.append(f"Suggested play ({two['legs']} legs, graded back to the first night): "
                        f"{two['won']}-{two['lost']}, "
                        f"{float(two['units']):+.2f}u on {float(two['staked']):.2f}u risked.")
+        out.append(f"Full parlay so far: {parlays}{money}, {legs_text}.")
+        short = rec.get("short") or {}
+        if short.get("won", 0) + short.get("lost", 0):
+            out.append(f"Short version ({short['legs']} legs, the highest chances each night, "
+                       f"graded back to the first night): {short['won']}-{short['lost']}, "
+                       f"{float(short['units']):+.2f}u on {float(short['staked']):.2f}u risked.")
     nights = [n for n in rec.get("nights") or [] if n.get("result") != "pending"]
     if nights:
         out += ["", "| Night | Legs | Legs hit | Price | Tracked at | Result |",

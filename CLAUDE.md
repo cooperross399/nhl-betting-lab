@@ -5184,6 +5184,27 @@ Re-derive rather than trust if the data has moved.
   `build_card`, so the forward ledger, population B and the 2027-04-25 test
   are unchanged; the model, edge bars, market list and stakes are unchanged.
 
+- **2026-12-13: the points parlay leads with the 2-leg play (Cooper: "make
+  sure the parlays are learning from past results", then "yes" to leading
+  with the 2-leg, then "no i want the full parlay still").** The learning
+  was checked and works: each card refits the leg chance on every settled
+  points over 0.5 opinion (11,695 through 12-11, price weight 0.89 against
+  model 0.27) and each reason's factor on graded legs (Due List 13 of 25
+  hit against 15.6 expected, x0.92), and legs hit 58% against the 60% it
+  expected. Walk-forward on the forward ledger (2026-10-14 to 12-11, 56
+  nights, 1u a night, split at 11-11), every rule lost: top-chance legs
+  2 legs -11.4u (17 won; -6.8 / -4.5), 3 legs -16.9u, one a game -46.7u
+  (2 won); by learned value 2 legs -6.5u (-0.7 / -5.8), 3 legs -10.7u;
+  shortest prices 2 legs -14.3u; value-gated (learned chance x price at
+  0.97 or 1.0) about -10.6u. None did better than today's rule in both
+  halves, so leg choice is unchanged. On the legs chosen the learned chance
+  read 61.4% where 57.6% hit (408 legs), and the plain price scored a
+  better log loss in both halves: no demonstrated edge. The card's "Points
+  parlay" section now opens with the 2-leg suggested play, then the full
+  one-leg-a-game parlay, then the 3-leg version; the learning block opens
+  with the 2-leg record. Display only: legs, chances, records, the site's
+  tracker and the forward ledger are unchanged.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
