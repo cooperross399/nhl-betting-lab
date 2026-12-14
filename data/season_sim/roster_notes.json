@@ -1,10 +1,8 @@
 {
-  "asOf": "2026-12-07",
+  "asOf": "2026-12-14",
   "note": "Hand-kept inputs the NHL API cannot supply. `returning` lists regulars NOT on the current roster (injured non-roster, LTIR, unsigned) who are expected back, with a birth date for the age curve; `out` lists rostered players missing games. `return` is the first league date the player is expected to dress (\"season\" = out for the year); games before it are removed from his projection. `prospects` gives a no-history rookie the ice time his role implies. `goalieShares` is the opening depth chart's share of starts; in season it drifts toward the starts actually made.",
   "returning": [
     {"name": "Max Domi", "team": "TOR", "pos": "C", "born": "1995-03-02", "return": "2027-04-10", "note": "back; offseason surgery; CBS at least Jan 30 (Nov 1); CBS at least Apr 10 (Nov 24)"},
-    {"name": "Rasmus Sandin", "team": "WSH", "pos": "D", "born": "2000-03-07", "return": "2026-12-07", "note": "torn ACL; practised fully without a noncontact jersey, \"around the corner\" (NHL.com Nov 9); CBS at least Nov 25; CBS at least Dec 15 (Nov 25); CBS at least Dec 7 (Dec 5)"},
-    {"name": "Simon Edvinsson", "team": "DET", "pos": "D", "born": "2003-02-05", "return": "2026-12-12", "note": "unsigned RFA, trade talks with several teams but no deal by Nov 21 (Detroit Sports Nation, Daily Faceoff Nov 12); Dec 1 is the signing deadline to play this season, the earliest possible date; still unsigned Nov 29, must sign by 5 pm ET Dec 1 or miss the season, Utah talks (Friedman via Spector's Hockey Nov 29); SEA offer sheet matched by DET Dec 3 (Daily Faceoff/Fox2); conditioning, no date (TSN Dec 4); CBS at least Dec 9, Dec 12 allows for conditioning"},
     {"name": "Elvis Merzlikins", "team": "TOR", "pos": "G", "born": "1994-04-13", "return": "2027-04-03", "note": "shoulder; traded CBJ to TOR Sep 28; CBS at least Apr 3 (Nov 24)"}
   ],
   "out": [
@@ -18,15 +16,10 @@
     {"name": "William Eklund", "team": "OTT", "pos": "L", "born": "2002-10-12", "return": "2026-12-27", "note": "ankle, hurt Oct 8; out an extended period, no surgery; CBS at least Jan 5 (Oct 15); CBS at least Dec 27 (Dec 2)"},
     {"name": "Jared McCann", "team": "SEA", "pos": "L", "return": "2027-01-02", "note": "lower body; IR, out about 10 weeks (Kraken via PHR, Oct 25); CBS at least Jan 2"},
     {"name": "Josh Manson", "team": "COL", "return": "2026-12-27", "note": "ankle; CBS at least Dec 27 (Nov 2)"},
-    {"name": "Warren Foegele", "team": "OTT", "return": "2026-12-12", "note": "knee; IR, CBS at least Dec 3 (Nov 16); CBS at least Dec 27 (Nov 25); CBS upper body, at least Dec 12, off IR (Dec 5)"},
-    {"name": "Mike Matheson", "team": "MTL", "return": "2026-12-12", "note": "lower body; returned Nov 12, then expected to miss 2 to 3 weeks (TSN Nov 15); CBS at least Dec 5; CBS at least Dec 12 (Dec 6)"},
+    {"name": "Warren Foegele", "team": "OTT", "return": "2027-01-18", "note": "knee; IR, CBS at least Dec 3 (Nov 16); CBS at least Dec 27 (Nov 25); CBS upper body, at least Dec 12, off IR (Dec 5); CBS jaw, IR, at least Jan 18 (Dec 7)"},
     {"name": "Kevin Bahl", "team": "CGY", "pos": "D", "return": "season", "note": "Achilles; season-ending surgery expected (NHL.com Nov 7); CBS out to next September"},
-    {"name": "Vladislav Namestnikov", "team": "WPG", "pos": "C", "return": "2026-12-08", "note": "undisclosed; IR, CBS at least Nov 28 (Nov 3); CBS at least Dec 6 (Nov 28); CBS lower body, at least Dec 8 (Dec 6)"},
-    {"name": "Nathan MacKinnon", "team": "COL", "pos": "C", "born": "1995-09-01", "return": "2027-02-13", "note": "lower body, hurt Nov 12; out 12 weeks after a specialist visit (NHL.com/TSN Nov 21); CBS at least Feb 13 (Nov 21)"},
+    {"name": "Nathan MacKinnon", "team": "COL", "pos": "C", "born": "1995-09-01", "return": "2026-12-31", "note": "lower body, hurt Nov 12; out 12 weeks after a specialist visit (NHL.com/TSN Nov 21); CBS at least Feb 13 (Nov 21); practising, ahead of schedule (NHL.com Dec 13); CBS at least Dec 31 (Dec 12)"},
     {"name": "Chris Kreider", "team": "MTL", "pos": "L", "born": "1991-04-30", "return": "2027-01-02", "note": "lower body (knee-on-knee), hurt Nov 12; IR, out 6-8 weeks (NHL.com Nov 15); CBS at least Jan 2"},
-    {"name": "John Marino", "team": "UTA", "pos": "D", "born": "1997-05-21", "return": "2026-12-10", "note": "upper body; IR, CBS at least Nov 23 (Nov 21); CBS at least Nov 30 (Nov 23); CBS at least Dec 10 (Nov 30)"},
-    {"name": "Anthony Mantha", "team": "NJD", "pos": "R", "born": "1994-09-16", "return": "2026-12-17", "note": "neck/throat, high stick Nov 7; IR, CBS at least Dec 17 (Nov 17)"},
-    {"name": "Noah Hanifin", "team": "VGK", "pos": "D", "born": "1997-01-25", "return": "2026-12-08", "note": "undisclosed, hurt Nov 8; IR, CBS at least Dec 3 (Nov 20); CBS upper body, at least Dec 8 (Dec 5)"},
     {"name": "Connor Bedard", "team": "CHI", "pos": "C", "born": "2005-07-17", "return": "2027-03-23", "note": "right shoulder, IR Nov 22 ahead of surgery this week, no timeline (NHL.com/NBC Sports/Athlon Nov 21-22); CBS at least Mar 1 (Nov 22); CBS at least Mar 23 (Nov 23)"},
     {"name": "Oliver Bjorkstrand", "team": "NYR", "pos": "R", "born": "1995-04-10", "return": "2027-01-30", "note": "upper body; out 2-3 months (NHL Status Report Nov 21); CBS at least Jan 30 (Nov 21)"},
     {"name": "Dylan DeMelo", "team": "WPG", "pos": "D", "born": "1993-05-01", "return": "2026-12-26", "note": "lower body; IR, out 4-6 weeks (TSN); CBS at least Dec 26 (Nov 19)"},
@@ -41,9 +34,13 @@
     {"name": "Pavel Dorofeyev", "team": "NYR", "pos": "R", "born": "2000-10-26", "return": "2026-12-27", "note": "lower body; IR, CBS at least Dec 27 (Dec 5)"},
     {"name": "Filip Chytil", "team": "VAN", "pos": "C", "born": "1999-09-05", "return": "2026-12-26", "note": "upper body; IR, CBS at least Dec 26 (Dec 3)"},
     {"name": "Anthony Duclair", "team": "NYI", "pos": "L", "born": "1995-08-26", "return": "2026-12-30", "note": "lower body; IR, CBS at least Dec 30 (Nov 29)"},
-    {"name": "Philipp Grubauer", "team": "SEA", "pos": "G", "return": "2026-12-20", "note": "upper body; IR, CBS at least Dec 20 (Dec 6)"},
-    {"name": "Dan Vladar", "team": "PHI", "pos": "G", "return": "2026-12-14", "note": "lower body; IR, CBS at least Dec 14 (Dec 5); last played Dec 1"},
-    {"name": "Mackenzie Blackwood", "team": "COL", "pos": "G", "return": "2026-12-14", "note": "lower body; Daily Faceoff lists him out with no return date, reported out about a week (Dec 7); without a date the sim gave him no starts all season"}
+    {"name": "Dan Vladar", "team": "PHI", "pos": "G", "return": "2027-01-03", "note": "lower body; IR, CBS at least Dec 14 (Dec 5); last played Dec 1; CBS at least Jan 3 (Dec 7)"},
+    {"name": "Mackenzie Blackwood", "team": "COL", "pos": "G", "return": "2026-12-14", "note": "lower body; Daily Faceoff lists him out with no return date, reported out about a week (Dec 7); without a date the sim gave him no starts all season; CBS ankle, still at least Dec 14 (Dec 5, read Dec 14)"},
+    {"name": "Troy Terry", "team": "ANA", "pos": "R", "return": "2026-12-27", "note": "lower body; CBS at least Dec 27 (Dec 10)"},
+    {"name": "Nikita Zadorov", "team": "BOS", "pos": "D", "return": "2027-02-13", "note": "forearm; IR, CBS at least Feb 13 (Dec 12)"},
+    {"name": "Zach Hyman", "team": "EDM", "pos": "L", "return": "2026-12-27", "note": "impaired vision; IR, CBS at least Dec 27 (Dec 12)"},
+    {"name": "Brett Pesce", "team": "NJD", "pos": "D", "return": "2027-01-30", "note": "neck; IR, CBS at least Jan 30 (Dec 11)"},
+    {"name": "Eeli Tolvanen", "team": "NYR", "pos": "R", "return": "2027-04-01", "note": "lower body; IR, CBS at least Apr 1 (Dec 10)"}
   ],
   "prospects": [
     {"name": "Gavin McKenna", "toi": 16.5},
