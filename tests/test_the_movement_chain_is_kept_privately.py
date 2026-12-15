@@ -1013,18 +1013,25 @@ def test_a_tip_that_cannot_be_compared_seals_everything(sealed_env, bare, run, t
             p.relative_to(run).as_posix() for p in run.rglob("*.csv"))
 
 
-def _independent_decrypt(sealed: Path, *kdf: str) -> subprocess.CompletedProcess:
+def _independent_decrypt(sealed: Path, *kdf: str) -> bytes | None:
     """openssl with the parameters written out here, not read from the
-    script, so a weaker setting in the script cannot pass by matching itself."""
-    return subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", *kdf, "-pass", f"env:{chain.KEY_ENV}",
-                           "-in", str(sealed), "-out", os.devnull], capture_output=True)
+    script, so a weaker setting in the script cannot pass by matching itself.
+
+    Returns the plaintext, or None when openssl refuses. A wrong key gets
+    through CBC's padding check about once in 256 tries (2026-12-15, main
+    run 49542573183), so a caller compares the bytes rather than trusting
+    the exit code alone."""
+    out = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", *kdf, "-pass", f"env:{chain.KEY_ENV}",
+                          "-in", str(sealed)], capture_output=True)
+    return out.stdout if out.returncode == 0 else None
 
 
 def test_the_seal_uses_pbkdf2_at_200k_iterations_with_sha256(sealed_env, run) -> None:
     assert _seal(run, sealed_env) == chain.EXIT_OK
-    assert _independent_decrypt(sealed_env, "-pbkdf2", "-iter", "200000", "-md", "sha256").returncode == 0
-    assert _independent_decrypt(sealed_env, "-md", "md5").returncode != 0, "legacy single-pass key derivation"
-    assert _independent_decrypt(sealed_env, "-pbkdf2", "-iter", "1", "-md", "sha256").returncode != 0
+    plain = _independent_decrypt(sealed_env, "-pbkdf2", "-iter", "200000", "-md", "sha256")
+    assert plain
+    assert _independent_decrypt(sealed_env, "-md", "md5") != plain, "legacy single-pass key derivation"
+    assert _independent_decrypt(sealed_env, "-pbkdf2", "-iter", "1", "-md", "sha256") != plain
 
 
 def test_a_download_that_fails_once_is_asked_again(tmp_path, monkeypatch) -> None:
