@@ -5205,6 +5205,17 @@ Re-derive rather than trust if the data has moved.
   with the 2-leg record. Display only: legs, chances, records, the site's
   tracker and the forward ledger are unchanged.
 
+- **2026-12-15: a missed morning card is started by the watch.** GitHub never
+  started Gameday Refresh's 13:30 or 13:50 UTC crons, nor the 15:00 backup,
+  and started the afternoon and pre-game crons ("30 9", "30 11", "30 12",
+  "30 14") hours early, so every run that day waited for 20:30 or 22:30 UTC
+  and card-feed held 2026-12-14's card until about 1:30 PM New York. Site
+  Odds Watch's new `card` job reads card-feed's `latest_status.json` every
+  half hour from 10:15 AM to 6 PM New York and, when it is not today's card,
+  no Gameday Refresh job is building and no dispatch started in the last
+  hour, dispatches Gameday Refresh (the run the missed cron would have made,
+  at the same budgeted fetch). No card, gate, cap or contract string moved.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

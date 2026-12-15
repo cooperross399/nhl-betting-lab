@@ -23,6 +23,15 @@ name: Site Odds Watch
 # off and the board's newest lines are 30 minutes old or more, starts
 # Publish Site the same way. That is about two rebuilds an hour until the
 # last puck drop, about 6 credits each: roughly 120 credits a game day.
+#
+# The morning card (2026-12-15). GitHub never started Gameday Refresh's 13:30
+# or 13:50 UTC crons that day, and the 15:00 backup did not run either, so
+# card-feed still held yesterday's card at 1 PM New York and the parlay and
+# prop leans were hours late. From 10:15 AM to 6 PM New York this also reads
+# card-feed's latest_status.json and, when it is not today's card and no
+# Gameday Refresh job is building, starts Gameday Refresh by dispatch (a
+# dispatch waits for no slot). That is the run the missed cron would have
+# made, at the same budgeted fetch; at most one dispatch an hour.
 on:
   schedule:
     - cron: "5,35 * * * *"
@@ -85,3 +94,48 @@ jobs:
           else
             echo "The game pages' live lines were due a refresh; Publish Site was started to fetch them (about 6 credits)."
           fi
+
+  card:
+    name: Check today's card is on card-feed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the card when the morning run never came
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          now=$(TZ=America/New_York date +%H%M)
+          if [ "$now" -lt 1015 ] || [ "$now" -ge 1800 ]; then
+            echo "Card watch runs from 10:15 AM to 6 PM New York."
+            exit 0
+          fi
+          today=$(TZ=America/New_York date +%F)
+          day=$(gh api "repos/${REPO}/contents/latest_status.json?ref=card-feed" \
+            -H "Accept: application/vnd.github.raw" 2>/dev/null \
+            | python3 -c 'import json,sys; s=json.load(sys.stdin); print(s.get("card_day") or s.get("date") or "")' 2>/dev/null || echo "")
+          if [ "$day" = "$today" ]; then
+            echo "card-feed holds today's card ($today)."
+            exit 0
+          fi
+          echo "card-feed's latest card is for '${day}', not ${today}."
+          # A run whose Gameday Refresh job is building, or a dispatch in the
+          # last hour, will publish it; do not start a second.
+          since=$(date -u -d '60 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(gh api "repos/${REPO}/actions/workflows/gameday-refresh.yml/runs?event=workflow_dispatch&per_page=5" \
+            -q "[.workflow_runs[] | select(.created_at >= \"${since}\")] | length" 2>/dev/null || echo 1)
+          if [ "${recent:-1}" != "0" ]; then
+            echo "A Gameday Refresh dispatch started in the last hour; not asking again."
+            exit 0
+          fi
+          for id in $(gh api "repos/${REPO}/actions/workflows/gameday-refresh.yml/runs?status=in_progress&per_page=20" -q '.workflow_runs[].id' 2>/dev/null); do
+            building=$(gh api "repos/${REPO}/actions/runs/${id}/jobs" \
+              -q '[.jobs[] | select(.name == "Gameday Refresh" and .status != "completed")] | length' 2>/dev/null || echo 1)
+            if [ "${building:-1}" != "0" ]; then
+              echo "Run ${id} is building the card; not asking again."
+              exit 0
+            fi
+          done
+          gh api -X POST "repos/${REPO}/actions/workflows/gameday-refresh.yml/dispatches" -f ref=main
+          echo "::warning::card-feed had no card for ${today} at ${now} New York; Gameday Refresh was started by dispatch."
