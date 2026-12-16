@@ -42,7 +42,9 @@ import pandas as pd
 from nhl_betting_lab.config import PROCESSED_DIR
 from nhl_betting_lab.data.line_combinations import (
     COLUMNS,
+    KNOWN_TEAM_SLUGS,
     TEAM_PAGE,
+    page_shape,
     rows_from_page,
     team_slugs,
 )
@@ -137,6 +139,11 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:
         print(f"Could not read the team list: {exc}", file=sys.stderr)
         return 2
+    if slugs == KNOWN_TEAM_SLUGS:
+        print(
+            "::warning::The team page carried no team list; capturing the 32 "
+            f"known club slugs instead. Seed page shape: {page_shape(seed)}"
+        )
     if not slugs:
         print("The team list came back empty; nothing captured.", file=sys.stderr)
         return 2

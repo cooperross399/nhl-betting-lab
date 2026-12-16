@@ -229,3 +229,25 @@ def test_a_capture_appends_and_keeps_both_timestamps(
     assert len(frame) == 2, "append-only; a second look is a second row"
     assert list(frame.columns) == list(lc.COLUMNS)
     assert frame["retrieved_at"].notna().all()
+
+
+def test_a_page_without_sorted_teams_still_names_every_club() -> None:
+    """2026-12-16: the page stopped carrying `sortedTeams` while each team
+    page still served its lines, and every round captured nothing."""
+    html = _page(players=[], teams=[])
+
+    assert lc.team_slugs(html) == lc.KNOWN_TEAM_SLUGS
+    assert len(lc.KNOWN_TEAM_SLUGS) == 32
+
+
+def test_a_team_list_moved_elsewhere_in_the_payload_is_found() -> None:
+    import json as _json
+
+    payload = {
+        "page": "/teams/[slug]/line-combinations",
+        "props": {"pageProps": {"nav": {"teams": [{"slug": s} for s in lc.KNOWN_TEAM_SLUGS]},
+                                "combinations": {"players": []}}},
+    }
+    html = f'<script id="__NEXT_DATA__" type="application/json">{_json.dumps(payload)}</script>'
+
+    assert lc.team_slugs(html) == lc.KNOWN_TEAM_SLUGS
