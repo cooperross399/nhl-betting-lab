@@ -5216,6 +5216,20 @@ Re-derive rather than trust if the data has moved.
   hour, dispatches Gameday Refresh (the run the missed cron would have made,
   at the same budgeted fetch). No card, gate, cap or contract string moved.
 
+- **2026-12-16, a defect fix: the line-unit capture no longer depends on
+  the page's team list.** From 07:52 UTC every Line Movement round exited 2
+  with "The team list came back empty; nothing captured": Daily Faceoff's
+  Toronto page stopped carrying `sortedTeams` in its payload, though each team
+  page still served its lines, so five rounds of line units were lost (the
+  source keeps no archive). `line_combinations.team_slugs` now falls back, in
+  order, to any slugged list in the payload naming 24+ known clubs, the page's
+  own `/teams/<slug>/line-combinations` links, and `KNOWN_TEAM_SLUGS` (the 32
+  clubs); the capture prints a `::warning::` with the seed page's shape when it
+  uses the fixed list. A stale slug is not silent: its page fails and the team
+  is named among the lost, under the half-the-teams rule. The Season Sim's
+  availability read uses the same function. No card, snapshot, ledger, gate or
+  credit changes.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently

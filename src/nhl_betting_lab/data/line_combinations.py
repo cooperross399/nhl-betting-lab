@@ -75,19 +75,87 @@ COLUMNS = (
 )
 
 
-def team_slugs(html: str) -> tuple[str, ...]:
-    """Every team's slug, read from the page's own team list.
+#: Every club's Daily Faceoff slug, the last fallback of `team_slugs`
+#: (2026-12-16). On that day the page stopped carrying `sortedTeams` and every
+#: Line Movement round from 07:52 UTC captured nothing, though each team page
+#: still served its lines. A slug here that goes stale is not silent: its page
+#: fails, the team is named among the lost, and the half-the-teams rule reads it.
+KNOWN_TEAM_SLUGS = (
+    "anaheim-ducks", "boston-bruins", "buffalo-sabres", "calgary-flames",
+    "carolina-hurricanes", "chicago-blackhawks", "colorado-avalanche",
+    "columbus-blue-jackets", "dallas-stars", "detroit-red-wings",
+    "edmonton-oilers", "florida-panthers", "los-angeles-kings",
+    "minnesota-wild", "montreal-canadiens", "nashville-predators",
+    "new-jersey-devils", "new-york-islanders", "new-york-rangers",
+    "ottawa-senators", "philadelphia-flyers", "pittsburgh-penguins",
+    "san-jose-sharks", "seattle-kraken", "st-louis-blues",
+    "tampa-bay-lightning", "toronto-maple-leafs", "utah-mammoth",
+    "vancouver-canucks", "vegas-golden-knights", "washington-capitals",
+    "winnipeg-jets",
+)
 
-    Hard-coding thirty-two slugs would rot the first time a club is renamed
-    or added, and would rot silently -- a missing team looks exactly like a
-    team with no lines posted.
+TEAM_LINK = re.compile(r"/teams/([a-z0-9][a-z0-9-]*)/line-combinations")
+
+
+def _slug_lists(node: Any, depth: int = 0) -> Iterable[list[str]]:
+    """Every list of dicts carrying a `slug`, anywhere in the payload."""
+    if depth > 8:
+        return
+    if isinstance(node, dict):
+        for value in node.values():
+            yield from _slug_lists(value, depth + 1)
+    elif isinstance(node, list):
+        if node and all(isinstance(item, dict) for item in node):
+            slugs = [str(item.get("slug") or "").strip() for item in node]
+            slugs = [slug for slug in slugs if slug]
+            if slugs:
+                yield slugs
+        for item in node:
+            if isinstance(item, (dict, list)):
+                yield from _slug_lists(item, depth + 1)
+
+
+def team_slugs(html: str) -> tuple[str, ...]:
+    """Every team's slug, read from the page's own team list where it can be.
+
+    In order: the payload's `sortedTeams`; any list of slugged entries in the
+    payload that names at least 24 known clubs; the page's own
+    `/teams/<slug>/line-combinations` links; and, when none of those holds a
+    league's worth (24+), `KNOWN_TEAM_SLUGS`. A missing team is never silent
+    downstream: its page is fetched, and a page that fails is a lost team.
     """
-    payload = parse_next_data(html)
-    teams = (payload.get("props", {}).get("pageProps", {}) or {}).get(
-        "sortedTeams"
-    ) or []
-    slugs = [str(t.get("slug", "")).strip() for t in teams if t.get("slug")]
-    return tuple(dict.fromkeys(slugs))
+    known = set(KNOWN_TEAM_SLUGS)
+    try:
+        payload = parse_next_data(html)
+    except ValueError:
+        payload = {}
+    page_props = (payload.get("props", {}) or {}).get("pageProps", {}) or {}
+    teams = page_props.get("sortedTeams") if isinstance(page_props, dict) else None
+    slugs = [
+        str(t.get("slug", "")).strip()
+        for t in (teams or [])
+        if isinstance(t, dict) and t.get("slug")
+    ]
+    if slugs:
+        return tuple(dict.fromkeys(slugs))
+    for candidate in _slug_lists(payload):
+        if len(known.intersection(candidate)) >= 24:
+            return tuple(dict.fromkeys(candidate))
+    linked = tuple(dict.fromkeys(TEAM_LINK.findall(html or "")))
+    if len(known.intersection(linked)) >= 24:
+        return linked
+    return KNOWN_TEAM_SLUGS
+
+
+def page_shape(html: str) -> str:
+    """The payload's top-level keys, for a log line when the shape moves."""
+    try:
+        payload = parse_next_data(html)
+    except ValueError as exc:
+        return str(exc)
+    page_props = (payload.get("props", {}) or {}).get("pageProps", {}) or {}
+    keys = sorted(page_props) if isinstance(page_props, dict) else []
+    return f"page {payload.get('page')!s}, pageProps keys {keys}"
 
 
 def parse_next_data(html: str) -> dict[str, Any]:
