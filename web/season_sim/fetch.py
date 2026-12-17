@@ -128,10 +128,18 @@ def _get_stats(url: str, dest: Path, *, closed: bool, ttl_hours: float | None,
     later; the current season keeps whatever it got."""
     get = get or _get
     pages = pages or _page_stats
+    why = f"short answers {ATTEMPTS} times"
     for attempt in range(ATTEMPTS):
-        ok = get(url, dest, required=closed, ttl_hours=ttl_hours)
+        try:
+            ok = get(url, dest, required=closed, ttl_hours=ttl_hours)
+        except FetchError as exc:
+            # From 2026-12-17 the API answers the single `limit=-1` request
+            # with 400 Bad Request; the paged read still serves the season.
+            why = f"the single request failed ({exc})"
+            break
         if not ok or not dest.exists():
-            return False
+            why = "the single request returned nothing"
+            break
         if stats_file_complete(dest):
             return True
         if attempt < ATTEMPTS - 1:
@@ -141,13 +149,13 @@ def _get_stats(url: str, dest: Path, *, closed: bool, ttl_hours: float | None,
         rows, total = pages(url)
     except (requests.RequestException, ValueError, FetchError) as exc:
         if closed:
-            raise FetchError(f"{url}: short answers {ATTEMPTS} times, and paging failed: {exc}") from exc
+            raise FetchError(f"{url}: {why}, and paging failed: {exc}") from exc
         return dest.exists()
     if rows and (total is None or len(rows) >= total):
         dest.write_text(json.dumps({"data": rows, "total": total if total is not None else len(rows)}))
         return True
     if closed:
-        raise FetchError(f"{url}: the stats API answered with fewer rows than its total, {ATTEMPTS} times and paged")
+        raise FetchError(f"{url}: {why}, and the paged read held fewer rows than its total")
     return dest.exists()
 
 

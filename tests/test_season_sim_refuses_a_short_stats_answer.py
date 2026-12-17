@@ -74,3 +74,30 @@ def test_repeated_short_answers_are_read_page_by_page(tmp_path, monkeypatch):
     assert fetch.stats_file_complete(dest)
     assert len(json.loads(dest.read_text())["data"]) == 3
 
+
+
+def test_a_refused_single_request_is_read_page_by_page(tmp_path, monkeypatch):
+    """Season Sim run 50030760795 (2026-12-17): the API answered the single
+    `limit=-1` request for 2025-26 skaters with 400 Bad Request."""
+    monkeypatch.setattr(fetch.time, "sleep", lambda s: None)
+
+    def get(url, dest, *, required, ttl_hours):
+        raise fetch.FetchError(f"{url}: 400 Client Error: Bad Request")
+
+    dest = tmp_path / "skaters_20252026.json"
+    assert fetch._get_stats("u", dest, closed=True, ttl_hours=None, get=get,
+                            pages=lambda url: ([{"id": i} for i in range(3)], 3))
+    assert fetch.stats_file_complete(dest)
+
+
+def test_a_refused_single_request_that_will_not_page_still_fails_by_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(fetch.time, "sleep", lambda s: None)
+
+    def get(url, dest, *, required, ttl_hours):
+        raise fetch.FetchError(f"{url}: 400 Client Error: Bad Request")
+
+    def pages(url):
+        raise fetch.FetchError("page refused")
+
+    with pytest.raises(fetch.FetchError, match="400"):
+        fetch._get_stats("u", tmp_path / "s.json", closed=True, ttl_hours=None, get=get, pages=pages)
