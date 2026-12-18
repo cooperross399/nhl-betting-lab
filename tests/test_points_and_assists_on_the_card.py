@@ -62,8 +62,9 @@ def test_a_long_points_over_is_not_listed() -> None:
     selections, passes = _price(_row("points", "over", 250), 0.35)
     assert not selections
     assert "priced longer than +200 are neither listed nor staked" in passes[0].demotion_reason
-    # At the cap and shorter it still leans from the 3% bar.
-    selections, _ = _price(_row("points", "over", 200), 0.37)
+    # At the cap and shorter it still leans from the prop bar (6% since
+    # 2026-12-18; 3% before).
+    selections, _ = _price(_row("points", "over", 200), 0.40)
     assert [c.section for c in selections] == [LEANS_SECTION]
 
 

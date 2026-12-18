@@ -1488,7 +1488,7 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
                         "underPrice": best_price(prices, provider_home, provider_away, "total_goals", "under", line),
                         "proj": round(eh + ea + m.overtime_rate, 2), "overProb": round(tot["over"], 4),
                     }
-                    side = total_side(row["total"])
+                    side = total_side(row["total"], day=day.isoformat())
                     if side:
                         row["total"]["side"] = side
                 row["regulation"] = {
@@ -2354,8 +2354,42 @@ TOTAL_UNDER_MIN_EDGE = 0.06
 TOTAL_CALL_MIN_EDGE = 0.04
 TOTAL_CALL_FROM = "2026-12-09"
 
+#: From this board on the site calls every game's total, over or under, on
+#: the side the books price shorter at the main line: the market's own lean
+#: (2026-12-18, Cooper: "i still want us to predict every total just like
+#: were predicting every winner, just reevalutae our system so we can profit
+#: on unders and overs"). Replayed on the forward ledger's main lines
+#: (the line priced nearest even, best frozen price, 1u, 558 games from
+#: 2026-09-29 to 12-17): the market's side +11.6u (overs +11.1u over 310,
+#: unders +0.5u over 248), against -21.8u for the model's better-return side
+#: (unders -13.9u over 170), -3.7u for every over and -30.1u for every under.
+#: By stretch +17.2u to 10-21, then -2.6u, -0.7u and -2.2u: the least bad of
+#: every rule tried since 10-22, and the only one whose unders did not lose.
+#: Chosen on the games it is scored on: no demonstrated edge. Equal prices
+#: fall back to the model's better-return side. Earlier boards keep their
+#: grading.
+TOTAL_MARKET_SIDE_FROM = "2026-12-19"
 
-def total_side(total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE) -> str | None:
+
+def market_total_side(total: dict) -> str | None:
+    """The side of the total the books price shorter (the higher implied
+    chance), or None without both prices; equal prices give None."""
+    over, under = total.get("overPrice"), total.get("underPrice")
+    if not all(isinstance(x, (int, float)) and abs(x) >= 100 for x in (over, under)):
+        return None
+
+    def implied(american: float) -> float:
+        return 100.0 / (american + 100.0) if american > 0 else abs(american) / (abs(american) + 100.0)
+
+    io, iu = implied(over), implied(under)
+    if io == iu:
+        return None
+    return "over" if io > iu else "under"
+
+
+def total_side(
+    total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE, day: str | None = None
+) -> str | None:
     """The side of the total the board calls: the one whose price the
     model's chance beats by more (expected return per unit at the best
     price), or None without both prices and a chance.
@@ -2369,6 +2403,11 @@ def total_side(total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE) -> str
     Neither shows an edge: the model's totals have never beaten the price.
     Boards frozen before this carry no `side` and settle as they were.
     """
+    if day is not None and str(day) >= TOTAL_MARKET_SIDE_FROM:
+        side = market_total_side(total)
+        if side is not None:
+            return side
+        min_edge = None
     p = total.get("overProb")
     over, under = total.get("overPrice"), total.get("underPrice")
     if not isinstance(p, (int, float)) or not all(isinstance(x, (int, float)) and abs(x) >= 100 for x in (over, under)):
@@ -2402,7 +2441,7 @@ def graded_total_side(total: dict, day: str | None = None) -> str | None:
     (to 2026-11-05) included. A board without both prices and a chance falls
     back to its frozen side, then to the projection against the line."""
     if day is not None and str(day) >= TOTAL_CALL_FROM:
-        side = total_side(total)
+        side = total_side(total, day=str(day))
         return side if side in ("over", "under") else None
     side = total_side(total, min_edge=None)
     if side in ("over", "under"):
