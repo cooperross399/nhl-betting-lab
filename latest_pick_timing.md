@@ -1,12 +1,12 @@
 # Picks by the run that first listed them
 
-- Generated: 2026-12-18T14:07:01+00:00
+- Generated: 2026-12-18T15:20:08+00:00
 - Source: every card on card-feed (`latest_card_comment.md` history); results from the forward ledger, at the card's listed price, one unit flat; CLV against the close from the private capture store.
 - Every interval is 95%, clustered by game. Aggregate only: no price, line, book or player.
 
 | Run | Picks | Settled | W-L-P | Return | With a close | Beat / lost to close | Mean CLV |
 |:----|------:|--------:|:------|:-------|-------------:|:---------------------|:---------|
-| Morning card (13:30 / 15:00 UTC) | 307 | 301 | 149-148-4 | +5.55% [-8.36%, +19.46%] | 283 | 174 / 58 | +3.70% [+2.85%, +4.55%] |
+| Morning card (13:30 / 15:00 UTC) | 308 | 301 | 149-148-4 | +5.55% [-8.36%, +19.46%] | 283 | 174 / 58 | +3.70% [+2.85%, +4.55%] |
 | Afternoon update (20:30 UTC) | 151 | 145 | 60-85-0 | -9.90% [-30.64%, +10.84%] | 61 | 28 / 6 | +2.95% [+1.33%, +4.58%] |
 | Pre-game update (22:30 UTC) | 19 | 19 | 10-9-0 | +26.30% [-38.30%, +90.90%] | 15 | 1 / 6 | -0.84% [-1.75%, +0.07%] |
 | Afternoon and pre-game together | 170 | 164 | 70-94-0 | -5.71% [-25.93%, +14.52%] | 76 | 29 / 12 | +2.21% [+0.85%, +3.56%] |
