@@ -803,7 +803,27 @@ def fetch_player_registry(
     if not refresh and registry_is_settled(cached, season):
         return CacheEntry(path=path, payload=cached, from_cache=True, complete=True)
 
-    fresh = _registry_pages(season, requester or _default_requester, polite_seconds)
+    request = requester or _default_requester
+    source = "stats"
+    try:
+        fresh = _registry_pages(season, request, polite_seconds)
+    except NhlApiError as exc:
+        # From 2026-12-17 the stats API answers the season being played with
+        # 400 "Unsupported request (SEASON)", and every Gameday Refresh run
+        # was degraded for it although rosters and boxscores came back. The
+        # names come from api-web instead, which needs no account: today's
+        # rosters, then each player's own page for anyone this season's
+        # boxscores name that the rosters and the cache do not.
+        fresh = _registry_from_api_web(
+            season,
+            request,
+            raw_dir=raw_dir,
+            known=_registry_names(cached),
+            polite_seconds=polite_seconds,
+        )
+        if not any(fresh.values()):
+            raise exc
+        source = "api-web"
     stamp = _utc_now().astimezone(timezone.utc).isoformat(timespec="seconds")
     if not any(fresh.values()):
         # The answer, returned and never written: no names, not the season.
@@ -816,7 +836,7 @@ def fetch_player_registry(
     for role, _, _ in REGISTRY_ENDPOINTS:
         rows = {**cached_named[role], **fresh_named[role]}
         merged[role] = [rows[player_id] for player_id in sorted(rows)]
-    payload = {"seasonId": season, "fetched_at": stamp, **merged}
+    payload = {"seasonId": season, "fetched_at": stamp, "source": source, **merged}
     _write_cache(path, payload)
     return CacheEntry(
         path=path,
@@ -824,6 +844,125 @@ def fetch_player_registry(
         from_cache=False,
         complete=registry_is_settled(payload, season),
     )
+
+
+
+#: How many unnamed players one fallback may look up one by one. A season
+#: being played adds a few dozen; the cap keeps a cold cache from asking for
+#: a thousand player pages in one run.
+REGISTRY_FALLBACK_LOOKUPS = 150
+
+
+def _full_name(row: dict[str, Any]) -> str:
+    def text(value: Any) -> str:
+        if isinstance(value, dict):
+            value = value.get("default")
+        return str(value or "").strip()
+
+    return f"{text(row.get('firstName'))} {text(row.get('lastName'))}".strip()
+
+
+def _season_boxscore_players(season: int, raw_dir: Path | None) -> dict[int, str]:
+    """{player id: "G" or ""} for everyone a cached boxscore of the season lists."""
+    directory = _cache_root(raw_dir) / "boxscore"
+    found: dict[int, str] = {}
+    if not directory.is_dir():
+        return found
+    for path in sorted(directory.glob(f"{str(season)[:4]}*.json")):
+        payload = _read_cache(path)
+        stats = payload.get("playerByGameStats") if isinstance(payload, dict) else None
+        if not isinstance(stats, dict):
+            continue
+        for side in ("homeTeam", "awayTeam"):
+            block = stats.get(side)
+            if not isinstance(block, dict):
+                continue
+            for group in ("forwards", "defense", "goalies"):
+                for player in block.get(group) or []:
+                    try:
+                        player_id = int(player.get("playerId"))
+                    except (AttributeError, TypeError, ValueError):
+                        continue
+                    found[player_id] = "G" if group == "goalies" else found.get(player_id, "")
+    return found
+
+
+def _registry_from_api_web(
+    season: int,
+    request: Requester,
+    *,
+    raw_dir: Path | None,
+    known: dict[str, dict[int, dict[str, Any]]],
+    polite_seconds: float,
+) -> dict[str, list[dict[str, Any]]]:
+    """Registry rows from api-web, for when the stats API refuses a season.
+
+    The season's cached rosters name everyone on a club today (the fetch
+    refreshes them before the registry). A player a boxscore of the season
+    lists who is on no roster and not already named (waived, traded to the
+    minors, retired mid-season) is looked up on his own player page. A page
+    that fails is skipped: he keeps whatever name he had, and the next run
+    asks again.
+    """
+    combined: dict[str, list[dict[str, Any]]] = {"skaters": [], "goalies": []}
+    named: set[int] = set()
+    for path in sorted((_cache_root(raw_dir) / "roster").glob(f"*_{season}.json")):
+        payload = _read_cache(path)
+        if not isinstance(payload, dict):
+            continue
+        team = path.stem.split("_", 1)[0].upper()
+        for group in ROSTER_GROUPS:
+            for player in payload.get(group) or []:
+                if not isinstance(player, dict):
+                    continue
+                try:
+                    player_id = int(player.get("id"))
+                except (TypeError, ValueError):
+                    continue
+                name = _full_name(player)
+                if not name or player_id in named:
+                    continue
+                named.add(player_id)
+                role = "goalies" if group == "goalies" else "skaters"
+                combined[role].append(
+                    {
+                        "playerId": player_id,
+                        "fullName": name,
+                        "positionCode": str(player.get("positionCode", "")).strip()
+                        or ("G" if role == "goalies" else ""),
+                        "teamAbbrevs": team,
+                    }
+                )
+    if not named:
+        # No roster for the season: the fallback has nothing to stand on.
+        return combined
+    already = set(known.get("skaters", {})) | set(known.get("goalies", {}))
+    missing = [
+        (player_id, position)
+        for player_id, position in sorted(_season_boxscore_players(season, raw_dir).items())
+        if player_id not in named and player_id not in already
+    ]
+    for asked, (player_id, position) in enumerate(missing[:REGISTRY_FALLBACK_LOOKUPS]):
+        if asked and polite_seconds > 0:
+            time.sleep(polite_seconds)
+        try:
+            page = _get_json(f"{API_BASE_URL}/v1/player/{player_id}/landing", requester=request)
+        except NhlApiError:
+            continue
+        name = _full_name(page) if isinstance(page, dict) else ""
+        if not name:
+            continue
+        code = str(page.get("position", "")).strip() or position
+        role = "goalies" if code == "G" else "skaters"
+        combined[role].append(
+            {
+                "playerId": player_id,
+                "fullName": name,
+                "positionCode": code,
+                "teamAbbrevs": str(page.get("currentTeamAbbrev", "")).strip(),
+            }
+        )
+    return combined
 
 
 def cached_boxscore_ids(raw_dir: Path | None = None) -> list[int]:
