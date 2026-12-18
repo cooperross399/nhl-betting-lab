@@ -364,6 +364,15 @@ def _main(argv: list[str] | None = None) -> int:
             payload = entry.payload
             count = len(payload.get("skaters", [])) + len(payload.get("goalies", []))
             source = "cache" if entry.from_cache else "fetched"
+            if not entry.from_cache and payload.get("source") == "api-web":
+                source = (
+                    "from today's rosters and player pages; the stats API "
+                    "refused the season"
+                )
+                print(
+                    f"::warning::The NHL stats API refused the {season} "
+                    "registry, so names came from rosters and player pages instead."
+                )
             print(f"Registry {season}: {count} players ({source}).")
             if not count and not entry.from_cache:
                 print(
