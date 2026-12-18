@@ -2354,15 +2354,37 @@ TOTAL_UNDER_MIN_EDGE = 0.06
 TOTAL_CALL_MIN_EDGE = 0.04
 TOTAL_CALL_FROM = "2026-12-09"
 
-#: From this board on the site never calls a total under (2026-12-18, Cooper:
-#: "reevaluate every part of the model and website and every market"). On
-#: the forward ledger's main lines, the model's better-return side at the
-#: best price, 1u: the under calls lost at every edge floor in every stretch
-#: (4%+: -15.5u over 52; -7.9u from 10-22 to 11-14, -2.9u to 11-30, -3.5u
-#: since; 8%+: -9.4u over 27), while the over calls at 4%+ made +3.3u over
-#: 204. A game whose better side is the under shows no call and is not
-#: graded. Earlier boards keep their grading. No demonstrated edge.
-TOTAL_UNDER_CALL_FROM = "2026-12-19"
+#: From this board on the site calls every game's total, over or under, on
+#: the side the books price shorter at the main line: the market's own lean
+#: (2026-12-18, Cooper: "i still want us to predict every total just like
+#: were predicting every winner, just reevalutae our system so we can profit
+#: on unders and overs"). Replayed on the forward ledger's main lines
+#: (the line priced nearest even, best frozen price, 1u, 558 games from
+#: 2026-09-29 to 12-16): the market's side +11.6u (overs +11.1u over 310,
+#: unders +0.5u over 248), against -21.8u for the model's better-return side
+#: (unders -13.9u over 170), -3.7u for every over and -30.1u for every under.
+#: By stretch +17.2u to 10-21, then -2.6u, -0.7u and -2.2u: the least bad of
+#: every rule tried since 10-22, and the only one whose unders did not lose.
+#: Chosen on the games it is scored on: no demonstrated edge. Equal prices
+#: fall back to the model's better-return side. Earlier boards keep their
+#: grading.
+TOTAL_MARKET_SIDE_FROM = "2026-12-19"
+
+
+def market_total_side(total: dict) -> str | None:
+    """The side of the total the books price shorter (the higher implied
+    chance), or None without both prices; equal prices give None."""
+    over, under = total.get("overPrice"), total.get("underPrice")
+    if not all(isinstance(x, (int, float)) and abs(x) >= 100 for x in (over, under)):
+        return None
+
+    def implied(american: float) -> float:
+        return 100.0 / (american + 100.0) if american > 0 else abs(american) / (abs(american) + 100.0)
+
+    io, iu = implied(over), implied(under)
+    if io == iu:
+        return None
+    return "over" if io > iu else "under"
 
 
 def total_side(
@@ -2381,6 +2403,11 @@ def total_side(
     Neither shows an edge: the model's totals have never beaten the price.
     Boards frozen before this carry no `side` and settle as they were.
     """
+    if day is not None and str(day) >= TOTAL_MARKET_SIDE_FROM:
+        side = market_total_side(total)
+        if side is not None:
+            return side
+        min_edge = None
     p = total.get("overProb")
     over, under = total.get("overPrice"), total.get("underPrice")
     if not isinstance(p, (int, float)) or not all(isinstance(x, (int, float)) and abs(x) >= 100 for x in (over, under)):
@@ -2394,8 +2421,6 @@ def total_side(
         return NO_TOTAL_CALL
     if ret(p, over) >= ret(1 - p, under):
         return "over"
-    if day is not None and str(day) >= TOTAL_UNDER_CALL_FROM:
-        return NO_TOTAL_CALL
     # Every game gets a call (Cooper, 2026-11-25: "i want the model to have
     # graded the total for every game of the season"): the under whenever it
     # is the better return. From 2026-11-11 to 2026-11-25 the board called

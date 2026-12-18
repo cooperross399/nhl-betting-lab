@@ -5243,11 +5243,21 @@ Re-derive rather than trust if the data has moved.
      between 3% and 6%, to +200: -22.5u over 466 wagers in 273 games, -4.8%
      [-14.8%, +6.1%] by game (-8.6u, -5.4u, -8.6u by stretch); from 6% +4.9u
      over 150. Still never staked.
-  2. **The site calls no game-total under from the 2026-12-19 board** (site
-     only, `build_site_json.TOTAL_UNDER_CALL_FROM`): a game whose better side
-     is the under shows no call and is not graded. On the ledger's main lines
-     the under calls lost at every edge floor in every stretch (4%+: -15.5u
-     over 52; 8%+: -9.4u over 27); the over calls at 4%+ made +3.3u over 204.
+  2. **The site calls every game total on the side the books price shorter,
+     from the 2026-12-19 board** (site only,
+     `build_site_json.TOTAL_MARKET_SIDE_FROM`, `market_total_side`). The
+     first version of this change stopped calling unders; Cooper, the same
+     morning: "i still want us to predict every total just like were
+     predicting every winner, just reevalutae our system so we can profit on
+     unders and overs". On the ledger's main lines (the line priced nearest
+     even, best frozen price, 1u, 558 games from 2026-09-29 to 12-16): the
+     books' shorter side +11.6u (overs +11.1u over 310, unders +0.5u over
+     248); the model's better-return side, the rule until now, -21.8u
+     (unders -13.9u over 170); every over -3.7u; every under -30.1u; the
+     model's side corrected walk-forward for its lean to the over -6.6u to
+     -17.5u. The books' side read +17.2u to 10-21, then -2.6u, -0.7u and
+     -2.2u: the least bad of every rule tried since 10-22 and the only one
+     whose unders did not lose. Equal prices fall back to the model's side.
      Earlier boards keep their grading, so the season's Totals figure
      (-32.89u on 552.87u risked) is not restated.
   Read and left alone: away team picks +71.1u over 398 (both halves; the
@@ -5267,7 +5277,7 @@ Re-derive rather than trust if the data has moved.
   B and the 2027-04-25 test are unchanged; the model, best-bet bars, market
   list and stakes are unchanged.
   `tests/test_points_overs_lean_at_the_prop_bar.py`,
-  `tests/test_the_site_calls_no_total_under.py`.
+  `tests/test_the_site_calls_every_total_on_the_market_side.py`.
 
 ## Contract strings — never change these
 

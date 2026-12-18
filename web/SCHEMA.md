@@ -68,7 +68,9 @@ games[]
                  (build_site_json.total_side). A board without it was graded on proj against current. Since 2026-11-11
                  side is "under" only on a 5.5 or 6.5 line with the under's edge at 6 points or more (the card's
                  rule for game-total unders), and "none" where the model sides with any other under: the board
-                 makes no totals call there and the game is not graded into the Totals record.
+                 makes no totals call there and the game is not graded into the Totals record. From the 2026-12-19
+                 board side is the side the books price shorter at that line (build_site_json.market_total_side),
+                 every game, over or under; equal prices fall back to the model's better-return side.
   regulation     {away, draw, home, prices:{away,draw,home}}
   pick           {kind:"bet"|"lean", market, label, price, betDownTo, edgePct, priceNow, priceGone} | null   ← one market per game: the card's highest-edge best bet, or
                  its highest-edge lean only when the game holds no best bet; null on a priced game means nothing cleared the edge bar,
