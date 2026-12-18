@@ -2360,7 +2360,7 @@ TOTAL_CALL_FROM = "2026-12-09"
 #: were predicting every winner, just reevalutae our system so we can profit
 #: on unders and overs"). Replayed on the forward ledger's main lines
 #: (the line priced nearest even, best frozen price, 1u, 558 games from
-#: 2026-09-29 to 12-16): the market's side +11.6u (overs +11.1u over 310,
+#: 2026-09-29 to 12-17): the market's side +11.6u (overs +11.1u over 310,
 #: unders +0.5u over 248), against -21.8u for the model's better-return side
 #: (unders -13.9u over 170), -3.7u for every over and -30.1u for every under.
 #: By stretch +17.2u to 10-21, then -2.6u, -0.7u and -2.2u: the least bad of

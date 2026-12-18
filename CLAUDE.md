@@ -5250,7 +5250,7 @@ Re-derive rather than trust if the data has moved.
      morning: "i still want us to predict every total just like were
      predicting every winner, just reevalutae our system so we can profit on
      unders and overs". On the ledger's main lines (the line priced nearest
-     even, best frozen price, 1u, 558 games from 2026-09-29 to 12-16): the
+     even, best frozen price, 1u, 558 games from 2026-09-29 to 12-17): the
      books' shorter side +11.6u (overs +11.1u over 310, unders +0.5u over
      248); the model's better-return side, the rule until now, -21.8u
      (unders -13.9u over 170); every over -3.7u; every under -30.1u; the
