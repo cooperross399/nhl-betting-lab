@@ -1,7 +1,8 @@
-"""Cooper, 2026-11-04: "Lean points overs more often". A points over is
-listed as a lean from a 3% edge, not the usual 6% prop bar. Unstaked
-(`points` is stake-excluded), and only the card's listing moves: points
-unders and every other prop keep the 6% bar."""
+"""A points over leans from the usual 6% prop bar again (2026-12-18). From
+2026-11-04 it leaned from 3% (Cooper: "Lean points overs more often"); the
+3-6% band then lost in each of three stretches (-22.5u over 466 wagers,
+-4.8% [-14.8%, +6.1%] by game). Unstaked either way (`points` is
+stake-excluded)."""
 
 from __future__ import annotations
 
@@ -37,12 +38,13 @@ def _section(market: str, selection: str, edge: float) -> str:
     return candidate.section
 
 
-def test_a_points_over_at_four_percent_is_a_lean() -> None:
-    assert _section("points", "over", 0.04) == LEANS_SECTION
+def test_a_points_over_at_four_percent_is_a_pass() -> None:
+    assert _section("points", "over", 0.04) == PASSES_SECTION
+    assert lean_bar("points", "over", MIN_PROP_EDGE) == MIN_PROP_EDGE
 
 
-def test_a_points_over_under_three_percent_is_a_pass() -> None:
-    assert _section("points", "over", 0.02) == PASSES_SECTION
+def test_a_points_over_at_seven_percent_is_a_lean() -> None:
+    assert _section("points", "over", 0.07) == LEANS_SECTION
 
 
 def test_a_points_under_keeps_the_prop_bar() -> None:

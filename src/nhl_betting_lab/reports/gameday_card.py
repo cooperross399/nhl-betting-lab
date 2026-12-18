@@ -171,8 +171,15 @@ BEST_BET_PROP_EDGE = 0.10
 #: backtest keep `MIN_PROP_EDGE`, so nothing measured moves. No measurement
 #: supports it: every points over 0.5 at the best price since 2026-10-19
 #: lost or broke even, the model's 6%+ overs at about -11%.
+#: 2026-12-18 (Cooper: "reevaluate every part of the model and website and
+#: every market"): the points-over override is gone, so a points over leans
+#: from the usual 6% again. On the self-learned edge, 2026-10-06 to 12-17,
+#: one wager at the best frozen price, 1u, -160 to +200, points overs between
+#: 3% and 6% lost -22.5u over 466 wagers in 273 games, -4.8% [-14.8%, +6.1%]
+#: by game, in each of three stretches (-8.6u to 11-09, -5.4u to 11-30,
+#: -8.6u since), while those from 6% made +4.9u over 150. No demonstrated
+#: edge either way.
 LEAN_BAR_OVERRIDES: dict[tuple[str, str], float] = {
-    ("points", "over"): 0.03,
     # Cooper, 2026-12-09 ("all 4": shots-on-goal unders as more leans). On
     # the self-learned edge, 2026-10-06 to 12-07, one wager at the best frozen
     # price, 1u: shots unders between 5% and 6% made +38.1u over 326 (227

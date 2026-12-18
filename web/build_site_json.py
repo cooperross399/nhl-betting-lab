@@ -1488,7 +1488,7 @@ def build_board(day: date, lab: Path, history_dir: Path) -> dict:
                         "underPrice": best_price(prices, provider_home, provider_away, "total_goals", "under", line),
                         "proj": round(eh + ea + m.overtime_rate, 2), "overProb": round(tot["over"], 4),
                     }
-                    side = total_side(row["total"])
+                    side = total_side(row["total"], day=day.isoformat())
                     if side:
                         row["total"]["side"] = side
                 row["regulation"] = {
@@ -2354,8 +2354,20 @@ TOTAL_UNDER_MIN_EDGE = 0.06
 TOTAL_CALL_MIN_EDGE = 0.04
 TOTAL_CALL_FROM = "2026-12-09"
 
+#: From this board on the site never calls a total under (2026-12-18, Cooper:
+#: "reevaluate every part of the model and website and every market"). On
+#: the forward ledger's main lines, the model's better-return side at the
+#: best price, 1u: the under calls lost at every edge floor in every stretch
+#: (4%+: -15.5u over 52; -7.9u from 10-22 to 11-14, -2.9u to 11-30, -3.5u
+#: since; 8%+: -9.4u over 27), while the over calls at 4%+ made +3.3u over
+#: 204. A game whose better side is the under shows no call and is not
+#: graded. Earlier boards keep their grading. No demonstrated edge.
+TOTAL_UNDER_CALL_FROM = "2026-12-19"
 
-def total_side(total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE) -> str | None:
+
+def total_side(
+    total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE, day: str | None = None
+) -> str | None:
     """The side of the total the board calls: the one whose price the
     model's chance beats by more (expected return per unit at the best
     price), or None without both prices and a chance.
@@ -2382,6 +2394,8 @@ def total_side(total: dict, min_edge: float | None = TOTAL_CALL_MIN_EDGE) -> str
         return NO_TOTAL_CALL
     if ret(p, over) >= ret(1 - p, under):
         return "over"
+    if day is not None and str(day) >= TOTAL_UNDER_CALL_FROM:
+        return NO_TOTAL_CALL
     # Every game gets a call (Cooper, 2026-11-25: "i want the model to have
     # graded the total for every game of the season"): the under whenever it
     # is the better return. From 2026-11-11 to 2026-11-25 the board called
@@ -2402,7 +2416,7 @@ def graded_total_side(total: dict, day: str | None = None) -> str | None:
     (to 2026-11-05) included. A board without both prices and a chance falls
     back to its frozen side, then to the projection against the line."""
     if day is not None and str(day) >= TOTAL_CALL_FROM:
-        side = total_side(total)
+        side = total_side(total, day=str(day))
         return side if side in ("over", "under") else None
     side = total_side(total, min_edge=None)
     if side in ("over", "under"):

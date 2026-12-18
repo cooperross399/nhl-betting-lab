@@ -5230,6 +5230,45 @@ Re-derive rather than trust if the data has moved.
   availability read uses the same function. No card, snapshot, ledger, gate or
   credit changes.
 
+- **2026-12-18: a full review of every market, and two changes (Cooper:
+  "reevaluate every part of the model and website and every market to see
+  if we can improve anywhere").** Read on card-feed's forward ledger through
+  settled 2026-12-17 (`run_weekly_review.py`, 263,391 opinions on the
+  self-learned edge; 6% prop / 3.5% team bar, -160 to +600, one wager at the
+  best frozen price, 1u), split into three stretches (to 11-09, 11-10 to
+  11-30, from 12-01); a change ships only where a slice lost in all three.
+  1. **Points overs lean from 6% again, NOT a defect fix**
+     (`LEAN_BAR_OVERRIDES` loses its `points` entry, reversing Cooper's
+     2026-11-04 3% bar under his request to re-evaluate). Points overs
+     between 3% and 6%, to +200: -22.5u over 466 wagers in 273 games, -4.8%
+     [-14.8%, +6.1%] by game (-8.6u, -5.4u, -8.6u by stretch); from 6% +4.9u
+     over 150. Still never staked.
+  2. **The site calls no game-total under from the 2026-12-19 board** (site
+     only, `build_site_json.TOTAL_UNDER_CALL_FROM`): a game whose better side
+     is the under shows no call and is not graded. On the ledger's main lines
+     the under calls lost at every edge floor in every stretch (4%+: -15.5u
+     over 52; 8%+: -9.4u over 27); the over calls at 4%+ made +3.3u over 204.
+     Earlier boards keep their grading, so the season's Totals figure
+     (-32.89u on 552.87u risked) is not restated.
+  Read and left alone: away team picks +71.1u over 398 (both halves; the
+  away x1.5 stands); saves overs at +110 or shorter level (+1.9u over 51),
+  all the loss past the cap; goals overs past +150 (-13.3u over 50 at +201 to
+  +300, already off the leans); team-total unders under 6% (-16.5u over 40,
+  already off the leans); points overs +111 to +150 lost in all three
+  stretches at 6%+ too (-11.2u over 55), too thin to cut alone; puck-line
+  home favourites at +201 to +300 (-11.0u over 15), too thin. Site records
+  (Publish Site, 2026-12-18): picks +8.76u, leans +8.81u, straight up
+  -3.35u, totals -32.89u, Due List -2.99u, Hot List -2.46u, parlays 0-21
+  (full), 3-15 (3 legs), 6-14 (2 legs). The CLV report's best-bet bar beats
+  the close 71.4% over 1,071 rows (418 games), mean CLV +3.32% [+2.24%,
+  +4.40%], EV at the close -0.7% [-1.2%, -0.2%]. Chosen on the weeks they
+  are scored on, every interval spans zero: **no demonstrated edge**. The
+  snapshot is frozen before `build_card`, so the forward ledger, population
+  B and the 2027-04-25 test are unchanged; the model, best-bet bars, market
+  list and stakes are unchanged.
+  `tests/test_points_overs_lean_at_the_prop_bar.py`,
+  `tests/test_the_site_calls_no_total_under.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
