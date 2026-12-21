@@ -12,6 +12,7 @@ import re
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 import requests
 
@@ -166,6 +167,270 @@ def _stats_url(kind: str, season: str, sort: str) -> str:
     )
 
 
+# ----------------------------------------------------------------------
+# api-web fallback for the stats API's season summaries (2026-12-21)
+# ----------------------------------------------------------------------
+# From 2026-12-17 the stats API answers every season-filtered summary with
+# 400 "Unsupported request (SEASON)", the single request and the paged read
+# alike, closed seasons included. Every Season Sim run since failed on the
+# 2025-26 skater summary: the bundle's summaries live outside the cached
+# history/ folder, so each run asks for all four seasons afresh. api-web's
+# per-club season stats need no account and carry what the sim reads; a
+# player who changed clubs is summed back into one row, as the summary has
+# him.
+
+
+def _text(value) -> str:
+    if isinstance(value, dict):
+        value = value.get("default")
+    return str(value or "").strip()
+
+
+def _num(row: dict, *keys: str) -> float | None:
+    """The first of ``keys`` that holds a number (``"mm:ss"`` read as seconds)."""
+    for key in keys:
+        value = row.get(key)
+        if value in (None, ""):
+            continue
+        if isinstance(value, str) and ":" in value:
+            try:
+                mins, secs = value.split(":", 1)
+                return int(mins) * 60 + float(secs)
+            except ValueError:
+                continue
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _whole(x: float | None) -> int:
+    return int(round(x or 0))
+
+
+def merge_club_stats(by_team: dict[str, dict]) -> dict[str, list[dict]]:
+    """Summary-shaped skater and goalie rows from api-web ``club-stats`` answers.
+
+    ``by_team`` maps club abbreviation -> its ``club-stats/{club}/{season}/2``
+    answer. Each row takes the stats API summary's field names (the ones the
+    sim and the award code read), and a player listed by two clubs is one row:
+    counts summed, ice time and faceoff percentage weighted by games, his clubs
+    in ``teamAbbrevs`` in the order given.
+    """
+    skaters: dict[int, dict] = {}
+    goalies: dict[int, dict] = {}
+    for ab, body in by_team.items():
+        if not isinstance(body, dict):
+            continue
+        for q in body.get("skaters") or []:
+            try:
+                pid = int(q["playerId"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            gp = _num(q, "gamesPlayed") or 0.0
+            toi = _num(q, "avgTimeOnIcePerGame", "timeOnIcePerGame", "avgToi") or 0.0
+            fo = _num(q, "faceoffWinPctg", "faceoffWinPct")
+            acc = skaters.setdefault(pid, dict(
+                playerId=pid, first=_text(q.get("firstName")), last=_text(q.get("lastName")),
+                positionCode=str(q.get("positionCode") or "").strip(), teams=[],
+                gamesPlayed=0.0, goals=0.0, assists=0.0, points=0.0, plusMinus=0.0, penaltyMinutes=0.0,
+                shots=0.0, ppGoals=0.0, shGoals=0.0, gameWinningGoals=0.0, otGoals=0.0,
+                toi_sum=0.0, fo_sum=0.0, fo_gp=0.0, pm_seen=False))
+            acc["teams"].append(ab)
+            acc["gamesPlayed"] += gp
+            for field, keys in (("goals", ("goals",)), ("assists", ("assists",)), ("points", ("points",)),
+                                ("penaltyMinutes", ("penaltyMinutes", "pim")), ("shots", ("shots",)),
+                                ("ppGoals", ("powerPlayGoals", "ppGoals")), ("shGoals", ("shorthandedGoals", "shGoals")),
+                                ("gameWinningGoals", ("gameWinningGoals",)), ("otGoals", ("overtimeGoals", "otGoals"))):
+                acc[field] += _num(q, *keys) or 0.0
+            if _num(q, "points") is None:
+                acc["points"] += (_num(q, "goals") or 0.0) + (_num(q, "assists") or 0.0)
+            pm = _num(q, "plusMinus")
+            if pm is not None:
+                acc["plusMinus"] += pm
+                acc["pm_seen"] = True
+            acc["toi_sum"] += toi * gp
+            if fo is not None and gp > 0:
+                acc["fo_sum"] += fo * gp
+                acc["fo_gp"] += gp
+        for q in body.get("goalies") or []:
+            try:
+                pid = int(q["playerId"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            acc = goalies.setdefault(pid, dict(
+                playerId=pid, first=_text(q.get("firstName")), last=_text(q.get("lastName")), teams=[],
+                gamesPlayed=0.0, gamesStarted=0.0, wins=0.0, losses=0.0, otLosses=0.0, shotsAgainst=0.0,
+                saves=0.0, goalsAgainst=0.0, shutouts=0.0, timeOnIce=0.0, goals=0.0, assists=0.0, points=0.0,
+                penaltyMinutes=0.0))
+            acc["teams"].append(ab)
+            sa = _num(q, "shotsAgainst") or 0.0
+            ga = _num(q, "goalsAgainst") or 0.0
+            sv = _num(q, "saves")
+            for field, keys in (("gamesPlayed", ("gamesPlayed",)), ("gamesStarted", ("gamesStarted",)),
+                                ("wins", ("wins",)), ("losses", ("losses",)), ("otLosses", ("overtimeLosses", "otLosses")),
+                                ("shutouts", ("shutouts",)), ("timeOnIce", ("timeOnIce",)), ("goals", ("goals",)),
+                                ("assists", ("assists",)), ("points", ("points",)),
+                                ("penaltyMinutes", ("penaltyMinutes", "pim"))):
+                acc[field] += _num(q, *keys) or 0.0
+            acc["shotsAgainst"] += sa
+            acc["goalsAgainst"] += ga
+            acc["saves"] += sv if sv is not None else max(sa - ga, 0.0)
+
+    out_s = []
+    for pid in sorted(skaters):
+        a = skaters[pid]
+        gp = a["gamesPlayed"]
+        row = dict(
+            playerId=pid, skaterFullName=f"{a['first']} {a['last']}".strip(), lastName=a["last"],
+            positionCode=a["positionCode"], teamAbbrevs=",".join(a["teams"]), gamesPlayed=_whole(gp),
+            goals=_whole(a["goals"]), assists=_whole(a["assists"]), points=_whole(a["points"]),
+            plusMinus=_whole(a["plusMinus"]) if a["pm_seen"] else None,
+            penaltyMinutes=_whole(a["penaltyMinutes"]), shots=_whole(a["shots"]),
+            ppGoals=_whole(a["ppGoals"]), shGoals=_whole(a["shGoals"]),
+            gameWinningGoals=_whole(a["gameWinningGoals"]), otGoals=_whole(a["otGoals"]),
+            timeOnIcePerGame=(a["toi_sum"] / gp) if gp > 0 else 0.0,
+            faceoffWinPct=(a["fo_sum"] / a["fo_gp"]) if a["fo_gp"] > 0 else None,
+            pointsPerGame=(a["points"] / gp) if gp > 0 else 0.0,
+            shootingPct=(a["goals"] / a["shots"]) if a["shots"] > 0 else None,
+        )
+        out_s.append(row)
+    out_g = []
+    for pid in sorted(goalies):
+        a = goalies[pid]
+        out_g.append(dict(
+            playerId=pid, goalieFullName=f"{a['first']} {a['last']}".strip(), lastName=a["last"],
+            teamAbbrevs=",".join(a["teams"]),
+            **{k: _whole(a[k]) for k in ("gamesPlayed", "gamesStarted", "wins", "losses", "otLosses", "shotsAgainst",
+                                         "saves", "goalsAgainst", "shutouts", "goals", "assists", "points",
+                                         "penaltyMinutes")},
+            timeOnIce=a["timeOnIce"],
+            savePct=(a["saves"] / a["shotsAgainst"]) if a["shotsAgainst"] > 0 else None,
+            goalsAgainstAverage=(a["goalsAgainst"] * 3600 / a["timeOnIce"]) if a["timeOnIce"] > 0 else None,
+        ))
+    return {"skaters": out_s, "goalies": out_g}
+
+
+CLUB_STATS_POLITE_SECONDS = 0.2
+
+
+def club_stats_summaries(cache: Path, season: str, teams: list[str], *, closed: bool,
+                         ttl_hours: float | None, get=None) -> dict[str, list[dict]]:
+    """Skater and goalie summaries for ``season`` from api-web, one request a club.
+
+    A closed season that any club does not answer fails here, naming the
+    clubs, as a short stats-API answer does; the current season keeps the
+    clubs it got and warns about the rest."""
+    get = get or _get
+    by_team: dict[str, dict] = {}
+    missing: list[str] = []
+    for i, ab in enumerate(teams):
+        path = Path(cache) / "club_stats" / season / f"{ab}.json"
+        try:
+            ok = get(f"{NHL}/club-stats/{ab}/{season}/2", path, required=False, ttl_hours=ttl_hours)
+            body = json.loads(path.read_text()) if ok and path.exists() else None
+        except (FetchError, OSError, ValueError):
+            body = None
+        if isinstance(body, dict) and (body.get("skaters") or body.get("goalies")):
+            by_team[ab] = body
+        else:
+            missing.append(ab)
+        if get is _get and i + 1 < len(teams):  # pragma: no cover - network pacing
+            time.sleep(CLUB_STATS_POLITE_SECONDS)
+    if missing:
+        msg = f"api-web club-stats for {season} did not answer for {len(missing)} of {len(teams)} clubs: {', '.join(missing)}"
+        if closed or not by_team:
+            raise FetchError(msg)
+        print(f"::warning::{msg}; the season so far is read without them")
+    if by_team and not getattr(club_stats_summaries, "_shown", False):
+        sample = next(iter(by_team.values()))
+        for kind in ("skaters", "goalies"):
+            rows = sample.get(kind) or []
+            if rows:
+                print(f"api-web club-stats {kind} fields: {sorted(rows[0])}")
+        club_stats_summaries._shown = True
+    return merge_club_stats(by_team)
+
+
+def season_teams(cache: Path, season: str, seasons_meta: dict) -> list[str]:
+    """The clubs that played a closed ``season``: those in its final
+    standings (ARI before UTA)."""
+    end = (seasons_meta.get(season) or {}).get("standingsEnd")
+    if not end:
+        raise FetchError(f"standings-season does not state when {season} ended")
+    path = Path(cache) / f"standings_final_{season}.json"
+    _get(f"{NHL}/standings/{end}", path, required=True, ttl_hours=None)
+    table = json.loads(path.read_text()).get("standings", [])
+    teams = sorted(t["teamAbbrev"]["default"] for t in table)
+    if len(teams) < 30:
+        raise FetchError(f"final standings for {season} list {len(teams)} teams")
+    return teams
+
+
+def _history_copy(cache: Path, kind: str, season: str, dest: Path) -> bool:
+    """A closed season's summary, copied from the award history the workflow
+    caches for good (``fetch_history`` asks the same URL), when it is whole."""
+    src = Path(cache) / "history" / f"{kind}_{season}.json"
+    if not stats_file_complete(src):
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(src.read_bytes())
+    return True
+
+
+def season_summaries(cache: Path, season: str, *, closed: bool, ttl_hours: float | None,
+                     teams: Callable[[], list[str]], refused: dict, get_stats=None, club_stats=None) -> dict[str, list[dict]]:
+    """Skater and goalie summaries for one season, stats API first.
+
+    When the stats API refuses (``FetchError``, or nothing usable for the
+    season being played), the summary comes from the award history's cached
+    copy for a closed season, else from api-web's per-club stats, with a
+    ``::warning::`` naming the fallback. ``refused`` is shared across a run:
+    once the stats API has refused, later seasons skip straight to the
+    fallback rather than spend the retries again. ``teams()`` lists the
+    season's clubs; it is asked only when api-web is needed."""
+    get_stats = get_stats or _get_stats
+    club_stats = club_stats or club_stats_summaries
+    cache = Path(cache)
+    out: dict[str, list[dict]] = {}
+    fallback: list[str] = []
+    for kind, stat_kind, sort in (("skaters", "skater", "points"), ("goalies", "goalie", "wins")):
+        path = cache / f"{kind}_{season}.json"
+        if not refused.get("why"):
+            try:
+                ok = get_stats(_stats_url(stat_kind, season, sort), path, closed=closed, ttl_hours=ttl_hours)
+            except FetchError as exc:
+                ok = False
+                refused["why"] = str(exc)
+            if ok and stats_file_complete(path):
+                out[kind] = json.loads(path.read_text()).get("data", [])
+                continue
+            if not ok:
+                # Nothing at all (the single request and the pages refused):
+                # the API is refusing seasons, so later ones skip it.
+                refused.setdefault("why", f"the stats API returned no {kind} summary for {season}")
+        if closed and _history_copy(cache, kind, season, path):
+            print(f"::warning::The NHL stats API refused the {season} {kind} summary; "
+                  f"read from the cached award history instead")
+            out[kind] = json.loads(path.read_text()).get("data", [])
+            continue
+        fallback.append(kind)
+    if fallback:
+        why = str(refused.get("why") or f"a short {season} summary")
+        print(f"::warning::The NHL stats API refused the {season} season summary ({why[:300]}); "
+              f"{' and '.join(fallback)} read from api-web club-stats/{{club}}/{season}/2 instead")
+        merged = club_stats(cache, season, teams(), closed=closed, ttl_hours=ttl_hours)
+        for kind in fallback:
+            rows = merged.get(kind) or []
+            if closed and not rows:
+                raise FetchError(f"api-web club-stats for {season} listed no {kind}")
+            (cache / f"{kind}_{season}.json").write_text(
+                json.dumps({"data": rows, "total": len(rows), "source": "api-web club-stats"}))
+            out[kind] = rows
+    return out
+
+
 def fetch_bundle(cache: Path, *, season: str = SEASON, today: date | None = None,
                  availability: bool = True) -> dict:
     """Fetch every input and return the parsed bundle.
@@ -206,13 +471,14 @@ def fetch_bundle(cache: Path, *, season: str = SEASON, today: date | None = None
         schedules[ab] = json.loads((cache / "sched" / f"{ab}.json").read_text())
 
     skaters, goalies = {}, {}
+    refused: dict = {}
     for s in (season, *PRIOR_SEASONS):
         closed = s != season
-        _get_stats(_stats_url("skater", s, "points"), cache / f"skaters_{s}.json", closed=closed, ttl_hours=None if closed else ttl)
-        _get_stats(_stats_url("goalie", s, "wins"), cache / f"goalies_{s}.json", closed=closed, ttl_hours=None if closed else ttl)
-        for kind, store in (("skaters", skaters), ("goalies", goalies)):
-            path = cache / f"{kind}_{s}.json"
-            store[s] = json.loads(path.read_text()).get("data", []) if path.exists() else []
+        got = season_summaries(
+            cache, s, closed=closed, ttl_hours=None if closed else ttl, refused=refused,
+            teams=lambda s=s: season_teams(cache, s, seasons_meta) if s != season else list(teams))
+        skaters[s] = got.get("skaters", [])
+        goalies[s] = got.get("goalies", [])
 
     moneypuck = {}
     for s in (season, *PRIOR_SEASONS):
