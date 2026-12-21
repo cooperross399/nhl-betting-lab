@@ -251,3 +251,29 @@ def test_a_team_list_moved_elsewhere_in_the_payload_is_found() -> None:
     html = f'<script id="__NEXT_DATA__" type="application/json">{_json.dumps(payload)}</script>'
 
     assert lc.team_slugs(html) == lc.KNOWN_TEAM_SLUGS
+
+
+def test_a_refused_seed_page_falls_back_to_the_known_clubs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-20: Daily Faceoff answered 403 to the seed page while the other
+    team pages served, and the whole round was lost on that one request."""
+    module = _load_script()
+    monkeypatch.setattr(module, "games_today", lambda *a, **k: 5)
+    fetched: list[str] = []
+    seed_url = module.TEAM_PAGE.format(slug=module.SEED_SLUG)
+
+    def fake_fetch(url: str, **k) -> str:
+        fetched.append(url)
+        if url == seed_url and fetched.count(url) == 1:
+            raise RuntimeError("403 Client Error: Forbidden")
+        return _page(players=[_player(1, "A B", "f1", "ev")])
+
+    monkeypatch.setattr(module, "_fetch", fake_fetch)
+
+    code = module.main(["--processed-dir", str(tmp_path), "--polite-seconds", "0"])
+
+    assert code == 0
+    assert "capturing the 32 known club slugs" in capsys.readouterr().out
+    assert len(fetched) == 1 + len(lc.KNOWN_TEAM_SLUGS), "the seed club is asked again in the loop"
+    assert list(tmp_path.rglob("*.csv"))

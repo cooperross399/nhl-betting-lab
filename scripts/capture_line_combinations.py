@@ -133,13 +133,27 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No NHL games on {today}; nothing captured. Not a fault.")
             return 0
 
+    seed: str | None
     try:
         seed = _fetch(TEAM_PAGE.format(slug=SEED_SLUG))
-        slugs = team_slugs(seed)
     except Exception as exc:
-        print(f"Could not read the team list: {exc}", file=sys.stderr)
-        return 2
-    if slugs == KNOWN_TEAM_SLUGS:
+        # One refused seed page (Daily Faceoff answered 403 to it on
+        # 2026-12-20 while the other team pages served) must not cost the
+        # whole round: capture the 32 known clubs and let the
+        # half-the-teams rule below decide whether the round was lost.
+        print(
+            f"::warning::Could not read the seed team page ({exc}); "
+            "capturing the 32 known club slugs instead."
+        )
+        seed = None
+        slugs = KNOWN_TEAM_SLUGS
+    else:
+        try:
+            slugs = team_slugs(seed)
+        except Exception as exc:
+            print(f"Could not read the team list: {exc}", file=sys.stderr)
+            return 2
+    if seed is not None and slugs == KNOWN_TEAM_SLUGS:
         print(
             "::warning::The team page carried no team list; capturing the 32 "
             f"known club slugs instead. Seed page shape: {page_shape(seed)}"
@@ -153,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     lost: list[str] = []
     quiet: list[str] = []
     for index, slug in enumerate(slugs):
-        html = seed if slug == SEED_SLUG else None
+        html = seed if (slug == SEED_SLUG and seed is not None) else None
         if html is None:
             time.sleep(max(0.0, args.polite_seconds))
             try:
