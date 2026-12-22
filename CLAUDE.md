@@ -5295,6 +5295,14 @@ Re-derive rather than trust if the data has moved.
   card says legs from one game are not independent. Not measured: no
   demonstrated edge. Still a LIST: nothing staked, frozen or in the forward
   ledger. `tests/test_slumping_top_six_join_the_parlay.py`.
+  **Same day, Cooper: "now work your favorite of those legs from each game
+  into the main parlay".** The parlay is one leg a game again: in a game
+  with a slumping top-six or PP1 player, the one with the highest learned
+  chance takes the game's leg (`points_parlay._leg_rank`), ahead of a Due or
+  Hot List leg; a game with none keeps its usual leg. A day recorded with a
+  different set of slump legs is re-recorded, so the 29-leg record of
+  2026-12-22 is replaced by the next card. Still a LIST: nothing staked,
+  frozen or in the forward ledger.
 
 ## Contract strings — never change these
 

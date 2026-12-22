@@ -1,5 +1,6 @@
-"""Cooper, 2026-12-22: every top-six or PP1 skater with no point in his last 3
-games for his club goes in the points parlay, beside each game's own leg."""
+"""Cooper, 2026-12-22: a top-six or PP1 skater with no point in his last 3
+games for his club takes his game's leg in the points parlay ("work your
+favorite of those legs from each game into the main parlay")."""
 
 from __future__ import annotations
 
@@ -69,17 +70,27 @@ def test_pointless_streaks_counts_the_last_three_games_before_tonight():
     assert player_key("Leon Draisaitl") not in streaks
 
 
-def test_a_slumping_top_six_player_is_a_leg_beside_his_games_own_leg():
+def test_a_slumping_top_six_player_takes_his_games_leg():
     frame = _frame()
     parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY,
                                  availability=_availability(), slumping=pointless_streaks(_logs(), DAY))
     players = {leg["player"]: leg for leg in parlay.legs}
-    # Hyman is top six and pointless in 3; Eberle is pointless but not top six.
-    assert set(players) == {"Leon Draisaitl", "Zach Hyman", "David Pastrnak"}
+    # Hyman is top six and pointless in 3, so he replaces Draisaitl; Eberle
+    # is pointless but not top six. One leg a game.
+    assert set(players) == {"Zach Hyman", "David Pastrnak"}
     assert reason_group(players["Zach Hyman"]["why"]) == "slump"
     assert "no point in 3" in players["Zach Hyman"]["why"]
     text = "\n".join(render_section(parlay, lambda row: "7:07 PM ET"))
-    assert "Legs from the same game are not independent" in text
+    assert "Legs from the same game are not independent" not in text
+
+
+def test_the_likeliest_of_two_slumping_players_takes_the_game():
+    frame = _frame()
+    availability = _availability()
+    availability.top_six |= {player_key("Jordan Eberle")}
+    parlay = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY,
+                                 availability=availability, slumping=pointless_streaks(_logs(), DAY))
+    assert {leg["player"] for leg in parlay.legs} == {"Zach Hyman", "David Pastrnak"}
 
 
 def test_without_the_lines_nobody_is_added():
@@ -99,3 +110,16 @@ def test_a_day_already_recorded_takes_the_new_slump_legs(tmp_path):
     assert record_legs(tmp_path, DAY, slump.legs)
     held = pd.read_csv(tmp_path / "points_parlay" / f"{DAY}.csv")
     assert "Zach Hyman" in set(held["player"])
+    assert not record_legs(tmp_path, DAY, slump.legs)
+
+
+def test_a_day_recorded_with_extra_slump_legs_takes_one_leg_a_game(tmp_path):
+    frame = _frame()
+    slump = build_points_parlay(frame, _probabilities(frame), now=NOW, day=DAY,
+                                availability=_availability(), slumping=pointless_streaks(_logs(), DAY))
+    # A day recorded under the first rule held a second slump leg.
+    old = list(slump.legs) + [dict(slump.legs[0], player="Jordan Eberle")]
+    assert record_legs(tmp_path, DAY, old)
+    assert record_legs(tmp_path, DAY, slump.legs)
+    held = pd.read_csv(tmp_path / "points_parlay" / f"{DAY}.csv")
+    assert len(held) == 2
