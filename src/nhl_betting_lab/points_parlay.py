@@ -277,9 +277,11 @@ def record_legs(
         except (OSError, ValueError, pd.errors.ParserError):
             return False
         held_keys = {player_key(str(n)) for n in held.get("player", [])}
-        new_slump = any(reason_group(leg.get("why")) == "slump"
-                        and player_key(str(leg.get("player"))) not in held_keys for leg in legs)
-        if not new_slump and not any(k in out for k in held_keys):
+        held_slump = {player_key(str(r.get("player"))) for r in held.to_dict("records")
+                      if reason_group(r.get("why")) == "slump"}
+        new_slump = {player_key(str(leg.get("player"))) for leg in legs
+                     if reason_group(leg.get("why")) == "slump"}
+        if new_slump == held_slump and not any(k in out for k in held_keys):
             return False
     folder.mkdir(parents=True, exist_ok=True)
     frame = pd.DataFrame([{c: leg.get(c) for c in LEG_COLUMNS} for leg in legs], columns=LEG_COLUMNS)
@@ -677,14 +679,15 @@ def build_points_parlay(
     availability: "Availability | None" = None,
     slumping: Mapping[str, int] | None = None,
 ) -> PointsParlay:
-    """One leg per game on `day`, plus every slumping top-six player.
+    """One leg per game on `day`; a slumping top-six player takes his game's.
 
-    With `availability` and `slumping` (`pointless_streaks`), every skater
-    on his club's first two lines or first power-play unit tonight with no
-    point in his last `SLUMP_GAMES` games is a leg too (Cooper, 2026-12-22),
-    whatever his game's leg, so a game can carry more than one. The 1.5-line
-    and not-playing exclusions still apply, and a player with no points
-    price posted cannot be a leg.
+    With `availability` and `slumping` (`pointless_streaks`), a skater on
+    his club's first two lines or first power-play unit tonight with no
+    point in his last `SLUMP_GAMES` games (Cooper, 2026-12-22) is preferred
+    in his game, the highest learned chance among them first (Cooper,
+    2026-12-22: "work your favorite of those legs from each game into the
+    main parlay"). The 1.5-line and not-playing exclusions still apply, and
+    a player with no points price posted cannot be a leg.
 
     A player on `ONE_POINT_UNPARLAYABLE`, or whose best points over 0.5 is
     `ONE_POINT_SHORTEST` or shorter, never takes a leg. With `availability`
@@ -750,7 +753,6 @@ def build_points_parlay(
         (str(s.get("home_team")), str(s.get("away_team"))): s for s in stat_sides
     }
     chosen: dict[tuple, dict[str, Any]] = {}
-    extra: list[dict[str, Any]] = []
     for key, row in best.items():
         chance = probabilities.get(key)
         if chance is None:
@@ -789,28 +791,20 @@ def build_points_parlay(
         if (availability is not None and slumping and aliases & availability.top_six
                 and any(a in slumping for a in aliases)):
             n = max(slumping[a] for a in aliases if a in slumping)
-            slump = dict(leg)
-            slump["why"] = f"Slump: top-six or PP1, no point in {n}"
+            leg["why"] = f"Slump: top-six or PP1, no point in {n}"
             if learning is not None:
-                slump["chance"] = round(min(0.999, base * learning.factor(slump["why"])), 4)
+                leg["chance"] = round(min(0.999, base * learning.factor(leg["why"])), 4)
             else:
-                slump["chance"] = round(float(chance), 4)
-            extra.append(slump)
-            continue
+                leg["chance"] = round(float(chance), 4)
         current = chosen.get(game)
-        rank = (bool(leg.get("why")), price <= ONE_POINT_LONGEST, leg["chance"], price)
-        if current is None or rank > (
-            bool(current.get("why")), float(current["american_odds"]) <= ONE_POINT_LONGEST,
-            current["chance"], current["american_odds"]
-        ):
+        if current is None or _leg_rank(leg) > _leg_rank(current):
             chosen[game] = leg
 
     for game in games:
-        if game not in chosen and not any(
-                (leg["home_team"], leg["away_team"], leg["date"]) == game for leg in extra):
+        if game not in chosen:
             out.missing_games.append(_game_label(game[0], game[1]))
 
-    guarded = apply_puck_drop_guard(list(chosen.values()) + extra, now=moment)
+    guarded = apply_puck_drop_guard(list(chosen.values()), now=moment)
     out.learning = learning
     out.removed_by_guard = len(guarded.quarantined)
     out.legs = sorted(
@@ -818,6 +812,15 @@ def build_points_parlay(
         key=lambda r: (r["commence_time"], r["away_team"]),
     )
     return out
+
+
+def _leg_rank(leg: Mapping[str, Any]) -> tuple:
+    """A slump leg first (its highest chance), then a Due or Hot List leg,
+    then a leg at `ONE_POINT_LONGEST` or shorter, then the highest chance."""
+    price = float(leg["american_odds"])
+    if reason_group(leg.get("why")) == "slump":
+        return (2, True, leg["chance"], price)
+    return (1 if leg.get("why") else 0, price <= ONE_POINT_LONGEST, leg["chance"], price)
 
 
 def _expected_return(leg: Mapping[str, Any]) -> float:
@@ -894,9 +897,9 @@ def render_section(
         + f", or anyone whose 1+ point is {_price_text(ONE_POINT_SHORTEST)} or shorter), "
         f"and a game takes a leg priced {_price_text(ONE_POINT_LONGEST)} or shorter when it has one, "
         "nor anyone Daily Faceoff lists as injured, out or a game-time decision, "
-        "or missing from his club's posted lines. Every skater on his club's first "
-        f"two lines or first power-play unit tonight with no point in his last {SLUMP_GAMES} "
-        "games for his club is a leg too (Why reads Slump), so a game can carry more than one.",
+        "or missing from his club's posted lines. In a game with a skater on his club's first "
+        f"two lines or first power-play unit tonight and no point in his last {SLUMP_GAMES} "
+        "games for his club, the likeliest of them takes the game's leg (Why reads Slump).",
         "",
     ]
     if not parlay.legs:
@@ -915,7 +918,7 @@ def render_section(
                 + f". Combined {_price_text(t_price)}; chance {t_chance * 100:.1f}%. "
                 f"Tracked at {t_stake:g}u.",
                 "",
-                "**Full parlay, one leg a game plus every slump leg:**",
+                "**Full parlay, one leg a game:**",
                 "",
             ]
         lines += [
