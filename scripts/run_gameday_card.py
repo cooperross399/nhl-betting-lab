@@ -87,8 +87,8 @@ from nhl_betting_lab.dfs_hits_lines import build_hits_lines, load_lines as load_
 from nhl_betting_lab.dfs_hits_lines import pricing_frame as hits_pricing_frame
 from nhl_betting_lab.stat_sides import build_stat_sides
 from nhl_betting_lab.points_parlay import (
-    build_points_parlay, learn as learn_parlay, parlay_featured, record_legs, reported_out_aliases,
-    tonight_availability,
+    build_points_parlay, learn as learn_parlay, parlay_featured, pointless_streaks, record_legs,
+    reported_out_aliases, tonight_availability,
 )
 from nhl_betting_lab.forward_evidence import LEDGER_FILENAME, write_snapshot
 from nhl_betting_lab.forward_evidence import load_ledger as load_forward_ledger
@@ -1290,6 +1290,9 @@ def main(argv: list[str] | None = None) -> int:
         # Cooper, 2026-12-03: "bo horvat isnt playing" -- nobody listed out,
         # injured or a game-time decision, or missing from posted lines.
         availability=tonight_availability(processed, snapshot_day),
+        # Cooper, 2026-12-22: every top-six or PP1 skater without a point in
+        # his last 3 games for his club goes in the parlay too.
+        slumping=pointless_streaks(logs, snapshot_day),
     )
     card.points_parlay_legs = parlay.legs
     card.points_parlay_learning = parlay_learning.payload()

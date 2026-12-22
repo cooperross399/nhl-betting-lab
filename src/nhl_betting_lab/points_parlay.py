@@ -204,10 +204,19 @@ def reason_group(why: object) -> str:
         return "due"
     if text.startswith("hot"):
         return "hot"
+    if text.startswith("slump"):
+        return "slump"
     return "likeliest"
 
 
-REASON_LABEL = {"due": "Due List", "hot": "Hot List", "likeliest": "Likeliest scorer"}
+REASON_LABEL = {"due": "Due List", "hot": "Hot List", "slump": "Top-six or PP1, pointless",
+                "likeliest": "Likeliest scorer"}
+
+#: Cooper, 2026-12-22: "if there is anyone who is on the top two lines or is
+#: on PP1 and hasnt had a point in 3 games on their respective teams, then
+#: they should be included in the point prop parlay of the day".
+SLUMP_GROUPS = ("f1", "f2", "pp1")
+SLUMP_GAMES = 3
 
 
 def load_legs(processed_dir: Path | None, *, seed: Path | None = SEED_PATH,
@@ -267,7 +276,10 @@ def record_legs(
             held = pd.read_csv(path, dtype=str, keep_default_na=False)
         except (OSError, ValueError, pd.errors.ParserError):
             return False
-        if not any(player_key(str(n)) in out for n in held.get("player", [])):
+        held_keys = {player_key(str(n)) for n in held.get("player", [])}
+        new_slump = any(reason_group(leg.get("why")) == "slump"
+                        and player_key(str(leg.get("player"))) not in held_keys for leg in legs)
+        if not new_slump and not any(k in out for k in held_keys):
             return False
     folder.mkdir(parents=True, exist_ok=True)
     frame = pd.DataFrame([{c: leg.get(c) for c in LEG_COLUMNS} for leg in legs], columns=LEG_COLUMNS)
@@ -534,6 +546,9 @@ class Availability:
 
     hurt: dict[str, str] = field(default_factory=dict)
     posted: dict[str, set[str]] = field(default_factory=dict)
+    #: Every alias of a skater on his club's first or second forward line or
+    #: first power-play unit tonight (`SLUMP_GROUPS`).
+    top_six: set[str] = field(default_factory=set)
 
     def reason_out(self, player: str, home: str, away: str) -> str | None:
         aliases = set(player_name_aliases(player)) | {player_key(player)}
@@ -602,6 +617,10 @@ def tonight_availability(processed_dir: Path | None, day: str, *,
         if reason:
             for alias in set(player_name_aliases(row.player)) | {player_key(str(row.player))}:
                 out.hurt.setdefault(alias, reason)
+    if "group_identifier" in captures.columns:
+        top = captures[captures["group_identifier"].astype(str).str.lower().isin(SLUMP_GROUPS)]
+        for name in top["player"]:
+            out.top_six |= set(player_name_aliases(name)) | {player_key(str(name))}
     if "team_name" in captures.columns:
         for team, rows in captures.groupby("team_name"):
             ev = rows[rows["group_identifier"].isin(EV_GROUPS)]
@@ -611,6 +630,34 @@ def tonight_availability(processed_dir: Path | None, day: str, *,
             for name in ev["player"]:
                 names |= set(player_name_aliases(name)) | {player_key(str(name))}
             out.posted[_nickname(team)] = names
+    return out
+
+
+def pointless_streaks(logs: pd.DataFrame, day: str, games: int = SLUMP_GAMES) -> dict[str, int]:
+    """Every alias of a skater with no point in each of his last `games`
+    regular-season games for his current club (the club of his latest game)
+    before `day`, mapped to `games`. A player with fewer such games is not in it."""
+    need = {"player", "role", "game_type", "date", "team", "points"}
+    if logs is None or logs.empty or not need <= set(logs.columns):
+        return {}
+    frame = logs[(logs["role"] == "skater") & (logs["game_type"] == 2)
+                 & (logs["date"].astype(str) < str(day))].copy()
+    if frame.empty:
+        return {}
+    key = "player_id" if "player_id" in frame.columns else "player"
+    frame = frame.sort_values([key, "date"])
+    out: dict[str, int] = {}
+    for _, rows in frame.groupby(key):
+        club = rows["team"].iloc[-1]
+        recent = rows[rows["team"] == club].tail(games)
+        if len(recent) < games:
+            continue
+        points = pd.to_numeric(recent["points"], errors="coerce")
+        if points.isna().any() or (points > 0).any():
+            continue
+        name = str(rows["player"].iloc[-1])
+        for alias in set(player_name_aliases(name)) | {player_key(name)}:
+            out[alias] = games
     return out
 
 
@@ -628,8 +675,16 @@ def build_points_parlay(
     featured: Mapping[str, str] | None = None,
     learning: ParlayLearning | None = None,
     availability: "Availability | None" = None,
+    slumping: Mapping[str, int] | None = None,
 ) -> PointsParlay:
-    """One leg per game on `day`.
+    """One leg per game on `day`, plus every slumping top-six player.
+
+    With `availability` and `slumping` (`pointless_streaks`), every skater
+    on his club's first two lines or first power-play unit tonight with no
+    point in his last `SLUMP_GAMES` games is a leg too (Cooper, 2026-12-22),
+    whatever his game's leg, so a game can carry more than one. The 1.5-line
+    and not-playing exclusions still apply, and a player with no points
+    price posted cannot be a leg.
 
     A player on `ONE_POINT_UNPARLAYABLE`, or whose best points over 0.5 is
     `ONE_POINT_SHORTEST` or shorter, never takes a leg. With `availability`
@@ -695,6 +750,7 @@ def build_points_parlay(
         (str(s.get("home_team")), str(s.get("away_team"))): s for s in stat_sides
     }
     chosen: dict[tuple, dict[str, Any]] = {}
+    extra: list[dict[str, Any]] = []
     for key, row in best.items():
         chance = probabilities.get(key)
         if chance is None:
@@ -729,6 +785,18 @@ def build_points_parlay(
             leg["chance"] = round(featured_chance, 4)
         else:
             leg["chance"] = round(plain_chance, 4)
+        aliases = set(player_name_aliases(leg["player"])) | {player_key(leg["player"])}
+        if (availability is not None and slumping and aliases & availability.top_six
+                and any(a in slumping for a in aliases)):
+            n = max(slumping[a] for a in aliases if a in slumping)
+            slump = dict(leg)
+            slump["why"] = f"Slump: top-six or PP1, no point in {n}"
+            if learning is not None:
+                slump["chance"] = round(min(0.999, base * learning.factor(slump["why"])), 4)
+            else:
+                slump["chance"] = round(float(chance), 4)
+            extra.append(slump)
+            continue
         current = chosen.get(game)
         rank = (bool(leg.get("why")), price <= ONE_POINT_LONGEST, leg["chance"], price)
         if current is None or rank > (
@@ -738,10 +806,11 @@ def build_points_parlay(
             chosen[game] = leg
 
     for game in games:
-        if game not in chosen:
+        if game not in chosen and not any(
+                (leg["home_team"], leg["away_team"], leg["date"]) == game for leg in extra):
             out.missing_games.append(_game_label(game[0], game[1]))
 
-    guarded = apply_puck_drop_guard(list(chosen.values()), now=moment)
+    guarded = apply_puck_drop_guard(list(chosen.values()) + extra, now=moment)
     out.learning = learning
     out.removed_by_guard = len(guarded.quarantined)
     out.legs = sorted(
@@ -825,7 +894,9 @@ def render_section(
         + f", or anyone whose 1+ point is {_price_text(ONE_POINT_SHORTEST)} or shorter), "
         f"and a game takes a leg priced {_price_text(ONE_POINT_LONGEST)} or shorter when it has one, "
         "nor anyone Daily Faceoff lists as injured, out or a game-time decision, "
-        "or missing from his club's posted lines.",
+        "or missing from his club's posted lines. Every skater on his club's first "
+        f"two lines or first power-play unit tonight with no point in his last {SLUMP_GAMES} "
+        "games for his club is a leg too (Why reads Slump), so a game can carry more than one.",
         "",
     ]
     if not parlay.legs:
@@ -844,7 +915,7 @@ def render_section(
                 + f". Combined {_price_text(t_price)}; chance {t_chance * 100:.1f}%. "
                 f"Tracked at {t_stake:g}u.",
                 "",
-                "**Full parlay, one leg a game:**",
+                "**Full parlay, one leg a game plus every slump leg:**",
                 "",
             ]
         lines += [
@@ -870,7 +941,10 @@ def render_section(
             f"**{len(parlay.legs)} legs. Combined {_price_text(price)}; chance "
             f"{chance * 100:.2f}% (about 1 in {max(1, round(1 / chance)):,}). "
             f"Tracked at {stake:g}u.** The chance multiplies the legs as if "
-            "independent; books often cap a parlay's payout below the full price.",
+            "independent; books often cap a parlay's payout below the full price."
+            + (" Legs from the same game are not independent, and many books refuse or "
+               "reprice same-game legs outside a same-game parlay."
+               if len({(l['home_team'], l['away_team']) for l in parlay.legs}) < len(parlay.legs) else ""),
             "",
         ]
         short = short_parlay(parlay.legs)
