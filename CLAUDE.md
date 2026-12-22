@@ -5279,6 +5279,23 @@ Re-derive rather than trust if the data has moved.
   `tests/test_points_overs_lean_at_the_prop_bar.py`,
   `tests/test_the_site_calls_every_total_on_the_market_side.py`.
 
+- **2026-12-22: slumping top-six players join the points parlay (Cooper:
+  "if there is anyone who is on the top two lines or is on PP1 and hasnt had
+  a point in 3 games on their respective teams, then they should be included
+  in the point prop parlay of the day").** Every skater Daily Faceoff lists on
+  his club's first or second forward line or first power-play unit tonight
+  (`points_parlay.SLUMP_GROUPS`) with no point in each of his last 3
+  regular-season games for his current club (`pointless_streaks`, games before
+  today only) is a leg, beside his game's own leg, so a game can carry more
+  than one. His why reads "Slump: ...", a reason group of its own that the
+  learning scales like the others. The 1.5-line and not-playing exclusions
+  still apply, a player with no points price posted cannot be a leg, and with
+  no line capture nobody is added. A day already recorded is re-recorded when
+  the parlay gains a slump leg, so a later card that day can carry it. The
+  card says legs from one game are not independent. Not measured: no
+  demonstrated edge. Still a LIST: nothing staked, frozen or in the forward
+  ledger. `tests/test_slumping_top_six_join_the_parlay.py`.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
