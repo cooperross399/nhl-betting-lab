@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-22",
-  "card_day": "2026-12-22",
-  "decision": "post",
+  "date": "2026-12-23",
+  "card_day": "2026-12-23",
+  "decision": "none",
   "degraded": "false",
-  "empty_slate": "false",
-  "run_url": "https://github.com/cooperross399/nhl-betting-lab/actions/runs/51193199768",
+  "empty_slate": "true",
+  "run_url": "https://github.com/cooperross399/nhl-betting-lab/actions/runs/51292309686",
   "ref": "refs/heads/main"
 }
