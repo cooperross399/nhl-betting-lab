@@ -2,6 +2,7 @@
   "asOf": "2026-12-28",
   "note": "Hand-kept inputs the NHL API cannot supply. `returning` lists regulars NOT on the current roster (injured non-roster, LTIR, unsigned) who are expected back, with a birth date for the age curve; `out` lists rostered players missing games. `return` is the first league date the player is expected to dress (\"season\" = out for the year); games before it are removed from his projection. `prospects` gives a no-history rookie the ice time his role implies. `goalieShares` is the opening depth chart's share of starts; in season it drifts toward the starts actually made.",
   "returning": [
+    {"name": "Dylan Larkin", "team": "MTL", "pos": "C", "born": "1996-07-30", "return": "2027-02-13", "note": "lower body, out 4-6 weeks (NHL.com Dec 28); IR, CBS at least Feb 13 (Dec 27)"},
     {"name": "Max Domi", "team": "TOR", "pos": "C", "born": "1995-03-02", "return": "season", "note": "back; offseason surgery; CBS at least Jan 30 (Nov 1); CBS at least Apr 10 (Nov 24); CBS at least Sep 15 (Dec 21)"},
     {"name": "Elvis Merzlikins", "team": "TOR", "pos": "G", "born": "1994-04-13", "return": "2027-04-03", "note": "shoulder; traded CBJ to TOR Sep 28; CBS at least Apr 3 (Nov 24)"}
   ],
@@ -38,7 +39,6 @@
     {"name": "Jake DeBrusk", "team": "VAN", "pos": "L", "return": "2027-01-09", "note": "upper body, week to week (NHL Status Report Dec 18); IR, CBS at least Jan 9 (Dec 19)"},
     {"name": "Boone Jenner", "team": "WSH", "pos": "C", "return": "2027-01-12", "note": "surgery on fractured right index finger, out 3-4 weeks (NHL Status Report Dec 18); IR, CBS at least Jan 12 (Dec 19)"},
     {"name": "Jason Robertson", "team": "DAL", "pos": "L", "return": "2027-01-15", "note": "lower body, hurt Dec 22 vs CGY (NHL.com Dec 23); IR, CBS at least Jan 15 (Dec 27)"},
-    {"name": "Dylan Larkin", "team": "MTL", "pos": "C", "born": "1996-07-30", "return": "2027-02-13", "note": "lower body, out 4-6 weeks (NHL.com Dec 28); IR, CBS at least Feb 13 (Dec 27)"},
     {"name": "Juraj Slafkovsky", "team": "MTL", "pos": "L", "return": "2027-02-13", "note": "lower body, out 4-6 weeks (NHL.com Dec 28); IR, CBS at least Feb 13 (Dec 27)"},
     {"name": "Bo Horvat", "team": "NYI", "pos": "C", "return": "2027-01-20", "note": "lower body; IR, CBS at least Jan 20 (Dec 21)"},
     {"name": "Ryan Pulock", "team": "NYI", "pos": "D", "return": "2027-01-13", "note": "shoulder; IR, CBS at least Jan 13 (Dec 26)"}
