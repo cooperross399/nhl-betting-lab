@@ -5304,6 +5304,14 @@ Re-derive rather than trust if the data has moved.
   2026-12-22 is replaced by the next card. Still a LIST: nothing staked,
   frozen or in the forward ledger.
 
+- **2026-12-31: the parlay's learning block prints the slump legs' record.**
+  The coordinator noticed, answering Cooper's "update me on how that is
+  learning from itself", that `render_learning` printed the hit record and
+  factor for Due List, Hot List and likeliest-scorer legs only, while the
+  slump factor was already applied to slump legs' chances. It now also prints
+  "Slump (top-six or PP1, no point in 3): N of M hit against E expected;
+  scaled xF". Display only: legs, chances, factors and records are unchanged.
+
 ## Contract strings — never change these
 
 Cooper's local scheduled tasks hard-code these. Renaming any of them silently
