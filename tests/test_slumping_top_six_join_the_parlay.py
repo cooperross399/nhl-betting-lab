@@ -123,3 +123,14 @@ def test_a_day_recorded_with_extra_slump_legs_takes_one_leg_a_game(tmp_path):
     assert record_legs(tmp_path, DAY, slump.legs)
     held = pd.read_csv(tmp_path / "points_parlay" / f"{DAY}.csv")
     assert len(held) == 2
+
+
+def test_the_learning_block_prints_the_slump_legs_record():
+    from nhl_betting_lab.points_parlay import ParlayLearning, render_learning
+    learning = ParlayLearning(reasons={
+        "slump": {"legs": 32, "hits": 15, "expected": 16.4, "factor": 0.96},
+        "likeliest": {"legs": 100, "hits": 64, "expected": 64.0, "factor": 1.0},
+    })
+    text = "\n".join(render_learning(learning))
+    assert "Slump (top-six or PP1, no point in 3): 15 of 32 hit against 16.4" in text
+    assert "scaled x0.96" in text

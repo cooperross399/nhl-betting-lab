@@ -209,7 +209,7 @@ def reason_group(why: object) -> str:
     return "likeliest"
 
 
-REASON_LABEL = {"due": "Due List", "hot": "Hot List", "slump": "Top-six or PP1, pointless",
+REASON_LABEL = {"due": "Due List", "hot": "Hot List", "slump": "Slump (top-six or PP1, no point in 3)",
                 "likeliest": "Likeliest scorer"}
 
 #: Cooper, 2026-12-22: "if there is anyone who is on the top two lines or is
@@ -1032,7 +1032,7 @@ def render_learning(learning: ParlayLearning | None) -> list[str]:
             out.append(f"| {n['date']} | {n['legs']} | {n['legs_won']} of {settled} | {price} "
                        f"| {stake} | {result} |")
         out.append("")
-    for group in ("due", "hot", "likeliest"):
+    for group in ("due", "hot", "slump", "likeliest"):
         r = learning.reasons.get(group)
         if not r:
             continue
