@@ -1,9 +1,9 @@
-Selections are unchanged since the previous card; this comment is here because Cooper's Due List changed.
+Selections are unchanged since the previous card; this comment was posted on request, and the run was clean.
 
 # NHL gameday card
 
-- Generated: 2027-01-01T13:46:49+00:00
-- 0 best bet(s), 5 lean(s), 2700 pass(es) across 5 game(s); 0 unit(s) staked.
+- Generated: 2027-01-01T14:15:59+00:00
+- 0 best bet(s), 5 lean(s), 2735 pass(es) across 5 game(s); 0 unit(s) staked.
 - Included markets: **assists, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -35,47 +35,49 @@ _No best bets._
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 0.5 | 62.1% | +8.6% | -115 | -127 | Hard Rock Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Sidney Crosby over 0.5 | 45.9% | +8.2% | +165 | +151 | Hard Rock Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 0.5 | 50.8% | +7.3% | +130 | +124 | Hard Rock Bet |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `puck_line` | home -1.5 | 28.3% | +4.7% | +325 | +304 | Bally Bet |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `puck_line` | home -1.5 | 30.7% | +4.7% | +285 | +268 | Bally Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 0.5 | 62.3% | +8.9% | -115 | -129 | Hard Rock Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Sidney Crosby over 0.5 | 46.1% | +8.4% | +165 | +150 | Hard Rock Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 0.5 | 50.9% | +7.4% | +130 | +123 | Hard Rock Bet |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `puck_line` | home -1.5 | 28.0% | +4.5% | +325 | +309 | Bally Bet |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `puck_line` | home -1.5 | 30.4% | +4.4% | +285 | +272 | Bally Bet |
 
 Leans are recorded and not staked.
 
-8 cleared the lean bar and are listed with the passes: home team-total overs are neither listed nor staked: on the self-learned edge they went -28.6u over 137 at 1u this season, losing in both halves, and 0-13 at the best-bet bar.
+7 cleared the lean bar and are listed with the passes: home team-total overs are neither listed nor staked: on the self-learned edge they went -28.6u over 137 at 1u this season, losing in both halves, and 0-13 at the best-bet bar.
+
+1 cleared the lean bar and are listed with the passes: points overs priced longer than +200 are neither listed nor staked: as leans this season they lost in both halves (-54.3u over 317 at 1u) while the shorter ones made +13.2u over 456.
 
 ## Passes / notable avoids
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Sidney Crosby over 0.5 | 35.9% | +7.4% | +250 | BetMGM |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 2.5 | 65.1% | +5.4% | -148 | BetOnline.ag |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 1.5 | 27.6% | +5.4% | +350 | theScore Bet |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 3.5 | 43.4% | +5.3% | +163 | Bally Bet |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 2.5 | 63.3% | +5.3% | -138 | BetOnline.ag |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `goals` | Nikita Nesterenko over 0.5 | 17.7% | +5.2% | +700 | BetMGM |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 3.5 | 41.4% | +5.1% | +176 | FanDuel |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `goals` | Sam Reinhart over 0.5 | 41.9% | +4.8% | +170 | DraftKings |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `shots_on_goal` | Porter Martone under 1.5 | 53.5% | +4.7% | +105 | Hard Rock Bet |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `moneyline` | home | 48.2% | +4.7% | +130 | Bally Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Sidney Crosby over 0.5 | 36.0% | +7.4% | +250 | BetMGM |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 1.5 | 27.1% | +6.1% | +375 | Fanatics |
+| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `goals` | Nikita Nesterenko over 0.5 | 17.8% | +5.3% | +700 | BetMGM |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 2.5 | 64.9% | +5.2% | -148 | BetOnline.ag |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 3.5 | 43.1% | +5.1% | +163 | Bally Bet |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 2.5 | 63.1% | +5.1% | -138 | BetOnline.ag |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `goals` | Sam Reinhart over 0.5 | 42.0% | +4.9% | +170 | DraftKings |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 1.5 | 15.8% | +4.7% | +800 | Hard Rock Bet |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 2 | 79.4% | +4.7% | -295 | BetMGM |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 2 | 81.0% | +4.5% | -325 | BetMGM |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `assists` | Jamie Drysdale under 0.5 | 71.1% | +4.4% | -200 | Hard Rock Bet |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 3 | 56.7% | +4.4% | -110 | BetMGM |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `puck_line` | home +2.5 | 81.8% | +4.3% | -345 | Caesars |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 3 | 54.3% | +4.3% | +100 | BetMGM |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `puck_line` | home +1.5 | 69.6% | +4.1% | -190 | BetMGM |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Bryan Rust over 0.5 | 52.8% | +4.1% | +105 | Hard Rock Bet |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `points` | Sam Reinhart over 0.5 | 64.4% | +4.0% | -152 | BetOnline.ag |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `moneyline` | home | 51.2% | +4.0% | +112 | Bally Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Kirill Kaprizov over 1.5 | 44.8% | +4.0% | +145 | Hard Rock Bet |
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `assists` | Sam Reinhart over 0.5 | 41.7% | +3.9% | +165 | BetMGM |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 4.5 | 23.0% | +3.9% | +425 | Bovada |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `regulation_3_way` | home | 36.0% | +3.8% | +210 | Bally Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Bryan Rust over 0.5 | 53.4% | +4.7% | +105 | Hard Rock Bet |
+| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `shots_on_goal` | Porter Martone under 1.5 | 53.4% | +4.6% | +105 | Hard Rock Bet |
+| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `assists` | Jamie Drysdale under 0.5 | 71.1% | +4.5% | -200 | Hard Rock Bet |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 3.5 | 41.4% | +4.4% | +170 | Bally Bet |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 2 | 80.8% | +4.3% | -325 | BetMGM |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `points` | Sam Reinhart over 0.5 | 64.5% | +4.2% | -152 | BetOnline.ag |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `moneyline` | home | 47.7% | +4.2% | +130 | Bally Bet |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `team_total` | home_over 3 | 56.6% | +4.2% | -110 | BetMGM |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 3 | 54.1% | +4.1% | +100 | BetMGM |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `assists` | Sam Reinhart over 0.5 | 41.8% | +4.1% | +165 | BetMGM |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Kirill Kaprizov over 1.5 | 44.9% | +4.1% | +145 | Hard Rock Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Bryan Rust over 0.5 | 35.1% | +3.9% | +220 | Hard Rock Bet |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 2 | 80.3% | +3.9% | -325 | BetMGM |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `shots_on_goal` | Brock Faber under 1.5 | 47.3% | +3.9% | +130 | DraftKings |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `team_total` | home_over 4.5 | 22.8% | +3.7% | +425 | Bovada |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | `regulation_3_way` | home | 35.9% | +3.6% | +210 | Bally Bet |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | `moneyline` | home | 50.7% | +3.5% | +112 | Bally Bet |
 
-_2675 further passes not listed._
+_2710 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -85,11 +87,11 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | **Nashville Predators** | 51.2% | -105 | +112 | Bally Bet | price is 4.0 pts long, under the bar |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | **Boston Bruins** | 51.8% | -108 | -145 | BetAnything | price is 7.3 pts short |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | **New Jersey Devils** | 54.5% | -120 | -138 | Circa Sports | price is 3.5 pts short |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | **Philadelphia Flyers** | 53.2% | -114 | +100 | BetAnything | price is 3.2 pts long, under the bar |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | **Minnesota Wild** | 64.5% | -182 | -200 | Hard Rock Bet | price is 2.1 pts short |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | **Nashville Predators** | 50.7% | -103 | +112 | Bally Bet | price is 3.5 pts long, under the bar |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | **Boston Bruins** | 52.3% | -110 | -145 | BetAnything | price is 6.9 pts short |
+| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | **New Jersey Devils** | 54.8% | -121 | -138 | Circa Sports | price is 3.2 pts short |
+| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | **Philadelphia Flyers** | 53.3% | -114 | +100 | BetAnything | price is 3.3 pts long, under the bar |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | **Minnesota Wild** | 64.8% | -184 | -200 | Hard Rock Bet | price is 1.9 pts short |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -140,11 +142,11 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 
 | Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached | Bars (tier / surprise) | Rarity | Line tonight | Goalie faced | Shots in drought | Model | Band record | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|
-| Anthony Mantha | NJD | ANA | Jan 1, 4:00 PM ET | points | over 0.5 | 64 | 5 | 2 (tier) | tier 2 / surprise - | 1 in 66 for him | F4, PP2 | backup Laurent Brossoit (Confirmed), -1% goals vs expected | shots down: 0.4 a game vs 1.7 usual | model 35% (-4.3 pts) | band 60+ @2: +10.7% over 179 (95% -7.8% to +28.5%) | +155 | Bally Bet | 1u |  |
-| Seth Jones | FLA | NSH | Jan 1, 2:00 PM ET | points | over 0.5 | 32 | 1 | 0 (breakout) | breakout: on pace for 78 (usual 48) | 1 in 3 for him | D2, PP1 | Juuse Saros, -3% goals vs expected | shots up: 2.0 a game vs 2.0 usual | model 43% (-6.7 pts) | no record | +100 | FanDuel | 1u |  |
-| Beckett Sennecke | ANA | NJD | Jan 1, 4:00 PM ET | goals | over 0.5 | 23 | 5 | 4 (breakout) | breakout: on pace for 40 (usual 23) | 1 in 11 for him | F2, PP1 | Connor Hellebuyck, -4% goals vs expected | shots up: 4.4 a game vs 2.6 usual | model 28% (-4.5 pts) | no record | +210 | BetMGM | 0.6u |  |
+| Anthony Mantha | NJD | ANA | Jan 1, 4:00 PM ET | points | over 0.5 | 64 | 5 | 2 (tier) | tier 2 / surprise - | 1 in 66 for him | F4, PP2 | backup Laurent Brossoit (Confirmed), -1% goals vs expected | shots down: 0.4 a game vs 1.7 usual | model 35% (-4.2 pts) | band 60+ @2: +10.7% over 179 (95% -7.8% to +28.5%) | +155 | Bally Bet | 1u |  |
+| Seth Jones | FLA | NSH | Jan 1, 2:00 PM ET | points | over 0.5 | 32 | 1 | 0 (breakout) | breakout: on pace for 78 (usual 48) | 1 in 3 for him | D2, PP1 | backup Justus Annunen, -4% goals vs expected | shots up: 2.0 a game vs 2.0 usual | model 42% (-5.6 pts) | no record | +108 | FanDuel | 1u |  |
+| Beckett Sennecke | ANA | NJD | Jan 1, 4:00 PM ET | goals | over 0.5 | 23 | 5 | 4 (breakout) | breakout: on pace for 40 (usual 23) | 1 in 11 for him | F2, PP1 | Connor Hellebuyck, -4% goals vs expected | shots up: 4.4 a game vs 2.6 usual | model 28% (-4.4 pts) | no record | +210 | BetMGM | 0.6u |  |
 | Luke Hughes | NJD | ANA | Jan 1, 4:00 PM ET | goals | over 0.5 | 6 | 4 | 4 (breakout) | breakout: on pace for 29 (usual 8) | 1 in 4 for him | D1, PP1; game-time decision | backup Laurent Brossoit (Confirmed), -1% goals vs expected | shots steady: 2.0 a game vs 2.3 usual | model 14% (-8.7 pts) | no record | +350 | Hard Rock Bet | 0.6u |  |
-| Seth Jones | FLA | NSH | Jan 1, 2:00 PM ET | assists | over 0.5 | 25 | 1 | 1 (breakout) | breakout: on pace for 64 (usual 37) | 1 in 2 for him | D2, PP1 | Juuse Saros, -3% goals vs expected | shots up: 2.0 a game vs 2.0 usual | model 35% (-6.4 pts) | no record | +142 | Bovada | 1u |  |
+| Seth Jones | FLA | NSH | Jan 1, 2:00 PM ET | assists | over 0.5 | 25 | 1 | 1 (breakout) | breakout: on pace for 64 (usual 37) | 1 in 2 for him | D2, PP1 | backup Justus Annunen, -4% goals vs expected | shots up: 2.0 a game vs 2.0 usual | model 34% (-5.6 pts) | no record | +150 | Bovada | 1u |  |
 | Macklin Celebrini | SJS | PHI | Jan 1, 4:00 PM ET | 2+ goals | over 1.5 | 45 | 33 | 25 (tier) | tier 25 / surprise - | 1 in 30 for him | F1, PP1 | Joseph Woll, -2% goals vs expected | - | model 8% (-1.3 pts) | band 40+ @25: -23.0% over 253 (95% -55.4% to +12.8%) | +1000 | Bovada | 0.4u |  |
 | Macklin Celebrini | SJS | PHI | Jan 1, 4:00 PM ET | hat trick | over 2.5 | 45 | 103 | 50 (tier) | tier 50 / surprise - | 1 in 13 for him | F1, PP1 | Joseph Woll, -2% goals vs expected | - | model 1% (-0.7 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5000 | Bovada | 0.2u | lost in testing (band interval below zero) |
 | Steven Stamkos | NSH | FLA | Jan 1, 2:00 PM ET | hat trick | over 2.5 | 42 | 72 | 50 (tier) | tier 50 / surprise - | 1 in 6 for him | F1, PP1 | Jacob Markstrom, -4% goals vs expected | - | model 2% (-0.2 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5000 | BetMGM | 0.2u | lost in testing (band interval below zero) |
@@ -171,30 +173,31 @@ A list, not bets: no units, no stakes, and none of it is in the best bets above.
 
 One player from every game, points over 0.5 (a goal or an assist): in each game a player on tonight's Due List or Hot List the model gives 45% or more, else the player it gives the best chance of a point, from the same ratings, opponent, lines and form the card prices on. Price is his best staged price; books differ by leg. Chance is the learned chance: the model recalibrated on every settled points-over-0.5 opinion, times how that leg's reason (Due, Hot, likeliest) has hit in past parlays. No player whose points line is usually 1.5 takes a leg (Connor McDavid, Jason Robertson, Jack Eichel, Kirill Kaprizov, Macklin Celebrini, Jack Hughes, Clayton Keller, or anyone whose 1+ point is -175 or shorter), and a game takes a leg priced -130 or shorter when it has one, nor anyone Daily Faceoff lists as injured, out or a game-time decision, or missing from his club's posted lines. In a game with a skater on his club's first two lines or first power-play unit tonight and no point in his last 3 games for his club, the likeliest of them takes the game's leg (Why reads Slump).
 
-**Suggested play, 2 legs** (the two highest chances below; fewer legs pay the book's margin fewer times): Erik Karlsson -110, Connor Brown -110. Combined +264; chance 24.6%. Tracked at 0.6u.
+**Suggested play, 2 legs** (the two highest chances below; fewer legs pay the book's margin fewer times): Erik Karlsson -110, Connor Brown -110. Combined +264; chance 25.3%. Tracked at 0.6u.
 
 **Full parlay, one leg a game:**
 
 | Game | Puck drop | Model's winner | Player | Why | Model | Chance | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|
-| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | Nashville Predators 51% | **Nils Hoglander** | Slump: top-six or PP1, no point in 3 | 31.6% | 32.4% | +175 | Bally Bet |
-| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | Boston Bruins 52% | **Anton Frondell** | Slump: top-six or PP1, no point in 3 | 43.1% | 42.5% | +125 | DraftKings |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | New Jersey Devils 54% | **Connor Brown** | Slump: top-six or PP1, no point in 3 | 38.5% | 48.1% | -110 | Fanatics |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | Philadelphia Flyers 53% | **Alex Bump** | Slump: top-six or PP1, no point in 3 | 40.0% | 34.1% | +180 | Bally Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Minnesota Wild 65% | **Erik Karlsson** | Slump: top-six or PP1, no point in 3 | 49.5% | 51.1% | -110 | Hard Rock Bet |
+| Florida Panthers @ Nashville Predators | Jan 1, 2:10 PM ET | Nashville Predators 51% | **Nils Hoglander** | Slump: top-six or PP1, no point in 3 | 31.6% | 33.0% | +175 | Bally Bet |
+| Boston Bruins @ Chicago Blackhawks | Jan 1, 3:10 PM ET | Boston Bruins 52% | **Anton Frondell** | Slump: top-six or PP1, no point in 3 | 43.1% | 42.4% | +130 | Fanatics |
+| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | New Jersey Devils 55% | **Connor Brown** | Slump: top-six or PP1, no point in 3 | 38.5% | 48.7% | -110 | Fanatics |
+| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | Philadelphia Flyers 53% | **Alex Bump** | Slump: top-six or PP1, no point in 3 | 40.0% | 34.8% | +180 | Bally Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Minnesota Wild 65% | **Erik Karlsson** | Slump: top-six or PP1, no point in 3 | 49.5% | 52.0% | -110 | Hard Rock Bet |
 
-**5 legs. Combined +6,214; chance 1.15% (about 1 in 87). Tracked at 0.2u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**5 legs. Combined +6,355; chance 1.23% (about 1 in 81). Tracked at 0.2u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
-**Short version, 3 legs** (the highest chances above, tracked beside the full parlay): Erik Karlsson -110, Connor Brown -110, Anton Frondell +125. Combined +720; chance 10.4%. Tracked at 0.4u.
+**Short version, 3 legs** (the highest chances above, tracked beside the full parlay): Erik Karlsson -110, Connor Brown -110, Anton Frondell +130. Combined +738; chance 10.7%. Tracked at 0.4u.
 
 
-**Learning.** Chances recalibrated on 14,850 settled points-over-0.5 opinions (model weight 0.27, price weight 0.89): where the two disagree, the learned chance leans the way results have gone.
-Suggested play (2 legs, graded back to the first night): 8-22, -10.47u on 31.10u risked.
-Full parlay so far: 0-31, -10.18u on 10.18u risked at the 1u ladder, legs 127-93 (58% against 57% expected).
+**Learning.** Chances recalibrated on 15,042 settled points-over-0.5 opinions (model weight 0.29, price weight 0.87): where the two disagree, the learned chance leans the way results have gone.
+Suggested play (2 legs, graded back to the first night): 9-22, -9.17u on 31.70u risked.
+Full parlay so far: 0-32, -10.58u on 10.58u risked at the 1u ladder, legs 129-94 (58% against 57% expected).
 Short version (3 legs, the highest chances each night, graded back to the first night): 5-23, -6.17u on 18.40u risked.
 
 | Night | Legs | Legs hit | Price | Tracked at | Result |
 |:--|--:|--:|--:|--:|--:|
+| 2026-12-31 | 3 | 2 of 3 | +563 | 0.4u | lost -0.40u |
 | 2026-12-30 | 4 | 2 of 4 | +961 | 0.4u | lost -0.40u |
 | 2026-12-29 | 11 | 7 of 11 | +75,965 | 0.2u | lost -0.20u |
 | 2026-12-28 | 6 | 2 of 6 | +4,293 | 0.2u | lost -0.20u |
@@ -204,12 +207,11 @@ Short version (3 legs, the highest chances each night, graded back to the first 
 | 2026-12-21 | 4 | 3 of 4 | +756 | 0.4u | lost -0.40u |
 | 2026-12-20 | 5 | 3 of 5 | +1,632 | 0.2u | lost -0.20u |
 | 2026-12-19 | 6 | 5 of 6 | +3,010 | 0.2u | lost -0.20u |
-| 2026-12-18 | 8 | 5 of 8 | +7,162 | 0.2u | lost -0.20u |
 
-- Due List: 40 of 65 hit against 37.4 the recalibrated chances expected; scaled x1.05.
+- Due List: 40 of 65 hit against 37.5 the recalibrated chances expected; scaled x1.05.
 - Hot List: 5 of 11 hit against 6.4 the recalibrated chances expected; scaled x0.94.
-- Slump (top-six or PP1, no point in 3): 15 of 32 hit against 15.4 the recalibrated chances expected; scaled x0.99.
-- Likeliest scorer: 67 of 112 hit against 70.0 the recalibrated chances expected; scaled x0.97.
+- Slump (top-six or PP1, no point in 3): 17 of 35 hit against 16.9 the recalibrated chances expected; scaled x1.00.
+- Likeliest scorer: 67 of 112 hit against 70.0 the recalibrated chances expected; scaled x0.96.
 
 A list, not a bet on the card: no units on the card, nothing frozen into the forward ledger. No measurement shows a long parlay of short prices makes money.
 
@@ -250,7 +252,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2026-12-31T22:46: `assists` x1.5 (beats the close, +0.82% over 1,959); `blocked_shots` x1.5 (beats the close, +0.64% over 216); `goalie_saves` x1.5 (beats the close, +5.64% over 872); `goals` x1.5 (beats the close, +2.71% over 527); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.62% over 190); `points` x1.5 (beats the close, +1.92% over 3,486); `puck_line` x1.5 (beats the close, +0.78% over 691); `regulation_3_way` x1.5 (beats the close, +0.49% over 434); `shots_on_goal` x1.5 (beats the close, +3.45% over 5,415); `team_total` x1.5 (beats the close, +0.85% over 1,117); `total_goals` x1.5 (beats the close, +0.81% over 927). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2027-01-01T13:50: `assists` x1.5 (beats the close, +0.81% over 1,975); `blocked_shots` x1.5 (beats the close, +0.63% over 221); `goalie_saves` x1.5 (beats the close, +5.59% over 879); `goals` x1.5 (beats the close, +2.71% over 529); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.66% over 191); `points` x1.5 (beats the close, +1.91% over 3,507); `puck_line` x1.5 (beats the close, +0.78% over 693); `regulation_3_way` x1.5 (beats the close, +0.50% over 437); `shots_on_goal` x1.5 (beats the close, +3.44% over 5,439); `team_total` x1.5 (beats the close, +0.90% over 1,123); `total_goals` x1.5 (beats the close, +0.95% over 935). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -261,6 +263,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/53122841322
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/53146529651
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
