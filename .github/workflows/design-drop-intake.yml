@@ -8,9 +8,11 @@ name: Design Drop Intake
 #   https://cold-forest-6e14.cooperross399.workers.dev/drop/cbb
 #
 # (PUT with the drop key; GET serves the zip; /meta its sha256, bytes and
-# upload time.) Every hour this reads each site's /meta. Nothing stored (404),
-# or a sha256 already in that lab's .design-drops/seen.txt, and the hour does
-# nothing for that site, so the same zip is never opened twice. Otherwise it
+# upload time.) Every hour this reads each site's /meta. Nothing stored (404,
+# or an answer whose drop fields are all empty), or a sha256 already in that
+# lab's .design-drops/seen.txt, and the hour does nothing for that site, so
+# the same zip is never opened twice. A /meta that describes a drop but names
+# no valid sha256 fails the run and prints the answer's keys. Otherwise it
 # downloads the zip, checks it is the one /meta named, and turns it into a
 # design/<date>-<slug>-<hash> branch (the slug from the zip's MANIFEST.json)
 # and pull request in that lab, with the sha appended to seen.txt in the same
@@ -115,7 +117,11 @@ jobs:
               echo "::error::$DROP_BASE/$SITE/meta answered $code."
               exit 1
             fi
-            sha=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$RUNNER_TEMP/meta.json")
+            sha=$(python scripts/design_drop.py meta "$RUNNER_TEMP/meta.json")
+            if [ -z "$sha" ]; then
+              echo "No drop stored for $SITE (/meta answered with no drop in it)."
+              exit 0
+            fi
           fi
 
           # The lab the drop is for: this checkout, or a clone of the other lab.
