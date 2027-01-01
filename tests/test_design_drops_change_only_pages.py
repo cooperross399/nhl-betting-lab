@@ -371,3 +371,24 @@ def test_a_lab_that_takes_shared_pages_by_sync_skips_them(tmp_path: Path) -> Non
 ])
 def test_the_slug_comes_from_the_manifest(tmp_path: Path, members: dict, slug: str) -> None:
     assert _drop().manifest_slug(_zip(tmp_path, members)) == slug
+
+
+def test_meta_names_the_sha_or_says_nothing_is_stored() -> None:
+    drop = _drop()
+    sha = "ab" * 32
+    assert drop.meta_sha({"sha256": sha, "bytes": 10}) == sha
+    assert drop.meta_sha({"sha256": sha.upper()}) == sha
+    # An empty store is nothing to take in, not a failure.
+    assert drop.meta_sha({}) is None
+    assert drop.meta_sha({"sha256": None, "bytes": 0, "uploaded": ""}) is None
+    # A drop with no usable fingerprint, or an error body, is refused, never skipped.
+    for meta in ({"bytes": 10}, {"sha256": "not-a-sha", "bytes": 10}, {"error": "boom", "size": 3}, {"error": "boom"}, []):
+        with pytest.raises(ValueError):
+            drop.meta_sha(meta)
+
+
+def test_the_intake_reads_meta_through_the_checked_reader() -> None:
+    text = (WORKFLOWS / "design-drop-intake.yml").read_text(encoding="utf-8")
+    assert 'sha=$(python scripts/design_drop.py meta "$RUNNER_TEMP/meta.json")' in text
+    assert '["sha256"]' not in text
+    assert text.index('design_drop.py meta') < text.index('grep -qx "$sha" "$seen"')

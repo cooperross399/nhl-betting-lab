@@ -321,6 +321,28 @@ def manifest_slug(zip_path: Path) -> str:
     return ""
 
 
+#: Keys of a /meta answer that say a drop is stored.
+DROP_META_KEYS = ("sha256", "bytes", "size", "uploaded", "uploaded_at", "etag")
+
+
+def meta_sha(meta: object) -> str | None:
+    """The sha256 a drop store's /meta answer names, or None when it says
+    nothing is stored: an empty object, or every drop field empty. Any other
+    answer without a valid sha256 (a drop with no fingerprint, or an error
+    body) is refused with ValueError and never read as "no drop", so the
+    integrity check the intake makes against that sha is never skipped."""
+    if not isinstance(meta, dict):
+        raise ValueError(f"/meta answered a JSON {type(meta).__name__}, not an object")
+    sha = meta.get("sha256")
+    if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha.lower()):
+        return sha.lower()
+    note = next((str(meta[key])[:200] for key in ("error", "message") if meta.get(key)), "")
+    if not note and not any(meta.get(key) not in (None, "", 0) for key in DROP_META_KEYS):
+        return None
+    raise ValueError("/meta names no valid sha256 (keys: "
+                     + ", ".join(sorted(map(str, meta))) + (f"; says: {note}" if note else "") + ")")
+
+
 #: How many earlier versions of a page the stale check compares a drop with.
 STALE_LOOKBACK = 40
 
@@ -400,6 +422,8 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("paths", nargs="*")
     sl = sub.add_parser("slug", help="print the branch slug a drop's MANIFEST.json names")
     sl.add_argument("--zip", type=Path, required=True)
+    me = sub.add_parser("meta", help="print the sha256 a /meta answer names; nothing when no drop is stored")
+    me.add_argument("path", type=Path)
     args = ap.parse_args(argv)
 
     if args.command == "guard":
@@ -445,6 +469,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "slug":
         print(manifest_slug(args.zip))
+        return 0
+
+    if args.command == "meta":
+        try:
+            meta = json.loads(args.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"::error::/meta is not readable JSON: {exc}")
+            return 1
+        try:
+            sha = meta_sha(meta)
+        except ValueError as exc:
+            print(f"::error::{exc}")
+            return 1
+        print(sha or "")
         return 0
 
     moved = hub(args.shared, args.tag, args.hub)
