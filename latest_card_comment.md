@@ -2,8 +2,8 @@ Selections are unchanged since the previous card; this comment is here because C
 
 # NHL gameday card
 
-- Generated: 2027-01-01T20:41:35+00:00
-- 0 best bet(s), 4 lean(s), 2027 pass(es) across 3 game(s); 0 unit(s) staked.
+- Generated: 2027-01-01T22:49:30+00:00
+- 0 best bet(s), 2 lean(s), 633 pass(es) across 1 game(s); 0 unit(s) staked.
 - Included markets: **assists, blocked_shots, goalie_saves, goals, moneyline, points, puck_line, regulation_3_way, shots_on_goal, team_total, total_goals**
 - Unit size: $25
 
@@ -35,48 +35,42 @@ _No best bets._
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Bet down to | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|------------:|:-----|
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Sidney Crosby over 0.5 | 45.7% | +8.6% | +170 | +153 | Hard Rock Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 0.5 | 62.7% | +8.2% | -120 | -130 | Hard Rock Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 0.5 | 51.1% | +6.7% | +125 | +122 | Hard Rock Bet |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `shots_on_goal` | Porter Martone under 1.5 | 52.6% | +5.0% | +110 | +110 | theScore Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 0.5 | 62.7% | +9.2% | -115 | -130 | Hard Rock Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Sidney Crosby over 0.5 | 46.8% | +8.3% | +160 | +146 | Hard Rock Bet |
 
 Leans are recorded and not staked.
-
-1 cleared the lean bar and are listed with the passes: blocked_shots unders priced longer than +100 are neither listed nor staked: this season they lost in both halves, -12.1u over 45 at 1u on the self-learned edge, while +100 and shorter made +3.7u over 73.
-
-1 cleared the lean bar and are listed with the passes: points overs priced longer than +200 are neither listed nor staked: as leans this season they lost in both halves (-54.3u over 317 at 1u) while the shorter ones made +13.2u over 456.
 
 ## Passes / notable avoids
 
 | Game | Starts | Market | Selection | Model | Edge | Price | Book |
 |:-----|:-------|:-------|:----------|------:|-----:|------:|:-----|
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Sidney Crosby over 0.5 | 35.5% | +8.1% | +265 | DraftKings |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 1.5 | 25.6% | +6.6% | +425 | theScore Bet |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `blocked_shots` | Jonas Siegenthaler under 1.5 | 50.8% | +6.4% | +125 | DraftKings |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Sidney Crosby over 0.5 | 35.6% | +7.8% | +260 | Circa Sports |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 1.5 | 27.7% | +6.0% | +360 | Fanatics |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `blocked_shots` | Trevor van Riemsdyk under 1.5 | 57.2% | +6.0% | -105 | DraftKings |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `blocked_shots` | Jackson LaCombe under 1.5 | 47.8% | +5.3% | +135 | DraftKings |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Bryan Rust over 0.5 | 33.6% | +5.1% | +250 | BetOnline.ag |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 0.5 | 51.3% | +5.9% | +120 | Hard Rock Bet |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `blocked_shots` | Kaedan Korczak under 1.5 | 57.2% | +4.8% | -110 | DraftKings |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `assists` | Jamie Drysdale under 0.5 | 70.8% | +4.7% | -195 | Hard Rock Bet |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `goals` | Nikita Nesterenko over 0.5 | 18.4% | +4.6% | +625 | BetMGM |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Hendrix Lapierre over 0.5 | 19.7% | +4.3% | +550 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Bryan Rust over 0.5 | 35.3% | +4.5% | +225 | BetOnline.ag |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Kirill Kaprizov over 1.5 | 45.0% | +4.3% | +146 | BetOnline.ag |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `shots_on_goal` | Brock Faber under 1.5 | 46.8% | +4.3% | +135 | Bovada |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Bryan Rust over 0.5 | 52.9% | +4.1% | +105 | Hard Rock Bet |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `moneyline` | away | 52.8% | +4.0% | +105 | Bovada |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 1.5 | 16.3% | +3.8% | +700 | Hard Rock Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Kirill Kaprizov over 1.5 | 45.3% | +3.8% | +141 | BetOnline.ag |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `shots_on_goal` | Jamie Drysdale under 1.5 | 59.2% | +3.7% | -125 | Fanatics |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `goals` | Alex Bump over 0.5 | 18.9% | +3.6% | +550 | FanDuel |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `points` | Jamie Drysdale under 0.5 | 62.7% | +3.5% | -145 | Hard Rock Bet |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `shots_on_goal` | Beckett Sennecke under 2.5 | 55.7% | +3.3% | -110 | Hard Rock Bet |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `shots_on_goal` | Cutter Gauthier under 3.5 | 49.8% | +3.2% | +115 | Hard Rock Bet |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `shots_on_goal` | Stian Solberg under 1.5 | 50.8% | +3.2% | +110 | Hard Rock Bet |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `assists` | Arseny Gritsyuk under 0.5 | 66.8% | +3.2% | -175 | DraftKings |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | `goals` | Arseny Gritsyuk under 0.5 | 76.5% | +3.2% | -275 | Circa Sports |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Sidney Crosby over 1.5 | 7.0% | +3.2% | +2500 | DraftKings |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | `puck_line` | away +1.5 | 74.2% | +3.2% | -245 | Bovada |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Kirill Kaprizov over 1.5 | 16.0% | +4.2% | +750 | Hard Rock Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Hendrix Lapierre over 0.5 | 30.4% | +4.1% | +280 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Marcus Foligno over 0.5 | 15.7% | +3.9% | +750 | Bally Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Bryan Rust over 0.5 | 53.7% | +3.7% | +100 | Hard Rock Bet |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Hendrix Lapierre over 0.5 | 20.3% | +3.6% | +500 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Kirill Kaprizov over 0.5 | 57.6% | +3.1% | -120 | DraftKings |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `shots_on_goal` | Ryan Hartman under 1.5 | 45.6% | +3.1% | +135 | Bovada |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Sidney Crosby over 1.5 | 7.3% | +2.9% | +2200 | DraftKings |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `assists` | Sidney Crosby over 1.5 | 14.0% | +2.9% | +800 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Kirill Kaprizov over 0.5 | 77.8% | +2.8% | -300 | DraftKings |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goals` | Bryan Rust over 0.5 | 31.3% | +2.7% | +250 | BetMGM |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Sidney Crosby over 2.5 | 8.9% | +2.7% | +1500 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Kirill Kaprizov over 2.5 | 20.2% | +2.3% | +460 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Marcus Foligno over 0.5 | 29.3% | +2.3% | +270 | DraftKings |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `goalie_saves` | Jesper Wallstedt over 27.5 | 20.4% | +2.2% | +450 | Caesars |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Danila Yurov over 0.5 | 39.9% | +2.1% | +165 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | `points` | Bryan Rust over 1.5 | 18.7% | +2.1% | +500 | theScore Bet |
 
-_2002 further passes not listed._
+_608 further passes not listed._
 
 These are genuine model judgements about markets that were priced and modelled. They are **not** the same thing as the excluded markets below.
 
@@ -86,9 +80,7 @@ Who the model expects to win each game, from the same team ratings the card pric
 
 | Game | Puck drop | Stats' side | Win chance | Fair | Best price | Book | Against the price |
 |:--|:--|:--|--:|--:|--:|:--|:--|
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | **New Jersey Devils** | 55.1% | -123 | -140 | BetUS | price is 3.2 pts short |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | **Philadelphia Flyers** | 52.8% | -112 | +105 | Bovada | price is 4.0 pts long, under the bar |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | **Minnesota Wild** | 65.9% | -193 | -215 | Circa Sports | price is 2.4 pts short |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | **Minnesota Wild** | 67.1% | -204 | -226 | ReBet | price is 2.2 pts short |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. The lab has no measurement showing that backing the stats' side at the market's price makes money.
 
@@ -98,23 +90,14 @@ No sportsbook the lab can reach has posted hits since October 27. PrizePicks sti
 
 | Game | Puck drop | Player | Line | Over | Under | Model leans |
 |:--|:--|:--|--:|--:|--:|:--|
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | A.J. Greer | 3.5 | 20.0% | 80.0% | Under |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | Simon Benoit | 3 | 32.6% | 67.4% | Under |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | Luke Evangelista | 0.5 | 37.9% | 62.1% | Under |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | Nikita Nesterenko | 2.5 | 61.0% | 39.0% | Over |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | Kiefer Sherwood | 5 | 39.6% | 60.4% | Under |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | Dougie Hamilton | 0.5 | 56.3% | 43.7% | Over |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | Nico Hischier | 0.5 | 45.6% | 54.4% | Under |
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | Jesper Bratt | 0.5 | 48.4% | 51.6% | Under |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | Macklin Celebrini | 0.5 | 49.3% | 50.7% | Under |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Nick Foligno | 2.5 | 24.5% | 75.5% | Under |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Marcus Foligno | 3 | 32.1% | 67.9% | Under |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Maxim Shabanov | 0.5 | 52.5% | 47.5% | Over |
 | Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Sidney Crosby | 0.5 | 50.8% | 49.2% | Over |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Marcus Foligno | 3 | 49.4% | 50.6% | Under |
 
 A list, not bets: no units, no stakes, nothing frozen into the forward ledger. Measured on real prices, the hits model has no demonstrated edge.
 
-- 2 line(s) not listed: the model holds no opinion on the player (a name that did not resolve, or out tonight).
+- 1 line(s) not listed: the model holds no opinion on the player (a name that did not resolve, or out tonight).
 
 ## Due List
 
@@ -126,18 +109,13 @@ Big games, re-measured 2026-11-17 on 2024-25 and 2025-26 (scripts/run_due_list_b
 
 | Player | Team | Opponent | Puck drop | Category | Line | Last season | Drought | Bar reached | Bars (tier / surprise) | Rarity | Line tonight | Goalie faced | Shots in drought | Model | Band record | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|:--|:--|:--|:--|:--|:--|:--|--:|:--|--:|:--|
-| Anthony Mantha | NJD | ANA | Jan 1, 4:00 PM ET | points | over 0.5 | 64 | 5 | 2 (tier) | tier 2 / surprise - | 1 in 66 for him | F4, PP2 | backup Laurent Brossoit (Confirmed), -1% goals vs expected | shots down: 0.4 a game vs 1.7 usual | model 36% (-4.8 pts) | band 60+ @2: +10.7% over 179 (95% -7.8% to +28.5%) | +148 | Bally Bet | 1u |  |
-| Beckett Sennecke | ANA | NJD | Jan 1, 4:00 PM ET | goals | over 0.5 | 23 | 5 | 4 (breakout) | breakout: on pace for 40 (usual 23) | 1 in 11 for him | F2, PP1 | Connor Hellebuyck (Confirmed), -4% goals vs expected | shots up: 4.4 a game vs 2.6 usual | model 28% (-4.5 pts) | no record | +210 | BetMGM | 0.6u |  |
-| Luke Hughes | NJD | ANA | Jan 1, 4:00 PM ET | goals | over 0.5 | 6 | 4 | 4 (breakout) | breakout: on pace for 29 (usual 8) | 1 in 4 for him | D1, PP1; game-time decision | backup Laurent Brossoit (Confirmed), -1% goals vs expected | shots steady: 2.0 a game vs 2.3 usual | model 13% (-8.7 pts) | no record | +350 | Hard Rock Bet | 0.6u |  |
-| Macklin Celebrini | SJS | PHI | Jan 1, 4:00 PM ET | 2+ goals | over 1.5 | 45 | 33 | 25 (tier) | tier 25 / surprise - | 1 in 30 for him | F1, PP1 | Joseph Woll (Confirmed), -2% goals vs expected | - | model 8% (-1.2 pts) | band 40+ @25: -23.0% over 253 (95% -55.4% to +12.8%) | +1000 | Bovada | 0.4u |  |
-| Macklin Celebrini | SJS | PHI | Jan 1, 4:00 PM ET | hat trick | over 2.5 | 45 | 103 | 50 (tier) | tier 50 / surprise - | 1 in 13 for him | F1, PP1 | Joseph Woll (Confirmed), -2% goals vs expected | - | model 1% (-0.5 pts) | band 40+ @50: -63.1% over 853 (95% -87.8% to -33.9%) | +5500 | Bovada | 0.2u | lost in testing (band interval below zero) |
 | Jesper Wallstedt | MIN | PIT | Jan 1, 6:00 PM ET | shutout | no goal against | 4 | 54 | 12 (tier) | tier 12 / surprise - | 1 in 1,072 for him | - | - | - | - | no record | not posted | - | - |  |
 
 A list, not bets: no units, no stakes, and none of it is in the best bets above. "Tracked at" is the notional size the site's Due List record counts it at (1u, less at +200 and longer); "lost in testing" marks a band whose backtest interval sits below zero.
 
-- 5 row(s) priced outside their window (points +120 to +200, assists +100 or longer; breakouts their own) are not listed.
+- 1 row(s) priced outside their window (points +120 to +200, assists +100 or longer; breakouts their own) are not listed.
 - Filip Gustavsson (MIN, shutout): Jesper Wallstedt is MIN's listed starter tonight, so not listed.
-- 7 qualifier(s) are not listed: their game has started or its start could not be confirmed.
+- 16 qualifier(s) are not listed: their game has started or its start could not be confirmed.
 
 ## Hot List
 
@@ -145,7 +123,7 @@ Hot List: 80+ points last season and 8+ points in his last 5; 60+ assists and 6+
 
 | Player | Team | Opponent | Category | Line | Last season | Form | Model | Best price | Book | Tracked at | Flag |
 |:--|:--|:--|:--|--:|--:|:--|:--|--:|:--|--:|:--|
-| Matt Boldy | MIN | PIT | anytime goal | over 0.5 | 42 | 2-game goal streak | 43% | +135 | BetMGM | 1u |  |
+| Matt Boldy | MIN | PIT | anytime goal | over 0.5 | 42 | 2-game goal streak | 43% | +135 | DraftKings | 1u |  |
 
 A list, not bets: no units, no stakes, and none of it is in the best bets above. "Tracked at" is the notional size the site's Hot List record counts it at.
 
@@ -153,17 +131,11 @@ A list, not bets: no units, no stakes, and none of it is in the best bets above.
 
 One player from every game, points over 0.5 (a goal or an assist): in each game a player on tonight's Due List or Hot List the model gives 45% or more, else the player it gives the best chance of a point, from the same ratings, opponent, lines and form the card prices on. Price is his best staged price; books differ by leg. Chance is the learned chance: the model recalibrated on every settled points-over-0.5 opinion, times how that leg's reason (Due, Hot, likeliest) has hit in past parlays. No player whose points line is usually 1.5 takes a leg (Connor McDavid, Jason Robertson, Jack Eichel, Kirill Kaprizov, Macklin Celebrini, Jack Hughes, Clayton Keller, or anyone whose 1+ point is -175 or shorter), and a game takes a leg priced -130 or shorter when it has one, nor anyone Daily Faceoff lists as injured, out or a game-time decision, or missing from his club's posted lines. In a game with a skater on his club's first two lines or first power-play unit tonight and no point in his last 3 games for his club, the likeliest of them takes the game's leg (Why reads Slump).
 
-**Suggested play, 2 legs** (the two highest chances below; fewer legs pay the book's margin fewer times): Erik Karlsson -110, Connor Brown -115. Combined +257; chance 25.8%. Tracked at 0.6u.
-
-**Full parlay, one leg a game:**
-
 | Game | Puck drop | Model's winner | Player | Why | Model | Chance | Price | Book |
 |:--|:--|:--|:--|:--|--:|--:|--:|:--|
-| New Jersey Devils @ Anaheim Ducks | Jan 1, 4:10 PM ET | New Jersey Devils 55% | **Connor Brown** | Slump: top-six or PP1, no point in 3 | 38.3% | 49.7% | -115 | Hard Rock Bet |
-| Philadelphia Flyers @ San Jose Sharks | Jan 1, 4:10 PM ET | Philadelphia Flyers 53% | **Alex Bump** | Slump: top-six or PP1, no point in 3 | 39.6% | 32.6% | +200 | Bally Bet |
-| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Minnesota Wild 66% | **Erik Karlsson** | Slump: top-six or PP1, no point in 3 | 49.5% | 52.0% | -110 | Fanatics |
+| Minnesota Wild @ Pittsburgh Penguins | Jan 1, 6:10 PM ET | Minnesota Wild 67% | **Erik Karlsson** | Slump: top-six or PP1, no point in 3 | 50.2% | 52.2% | -110 | BetMGM |
 
-**3 legs. Combined +971; chance 8.42% (about 1 in 12). Tracked at 0.4u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
+**1 legs. Combined -110; chance 52.17% (about 1 in 2). Tracked at 1u.** The chance multiplies the legs as if independent; books often cap a parlay's payout below the full price.
 
 
 **Learning.** Chances recalibrated on 15,042 settled points-over-0.5 opinions (model weight 0.29, price weight 0.87): where the two disagree, the learned chance leans the way results have gone.
@@ -195,12 +167,8 @@ A list, not a bet on the card: no units on the card, nothing frozen into the for
 
 These appeared in the provider's prices and could not be matched to a modelled team or player, so they produced **no selection**. That is not a judgement about them — it is a join that did not land. A fuzzy match would produce a confident price for a bet nobody placed, on a row that looks exactly like a correct one.
 
-- Alex Wennberg
-- Anton Wahlberg
 - Atley Calvert
 - Bill Zonnon
-- Cameron Lund
-- Nico Myatovic
 - Rieger Lorenz
 
 ## Excluded markets
@@ -226,7 +194,7 @@ An excluded market is **not** a pass, an avoid, or a no-value call, and no price
 - Leans are recorded and not staked. The smallest edges are mostly estimation error, and in the EPL lab they lost.
 - One outcome is staked once. Where an alternate ladder prices the same outcome at several lines, the highest-edge rung is staked and the rest are recorded as leans naming it. This is not a per-game, per-slate or bankroll cap; there is none.
 - No edge here is a demonstrated edge. See `data/outputs/what_we_can_claim.md` for what the evidence actually supports.
-- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2027-01-01T14:53: `assists` x1.5 (beats the close, +0.81% over 1,975); `blocked_shots` x1.5 (beats the close, +0.63% over 221); `goalie_saves` x1.5 (beats the close, +5.59% over 879); `goals` x1.5 (beats the close, +2.71% over 529); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.66% over 191); `points` x1.5 (beats the close, +1.91% over 3,507); `puck_line` x1.5 (beats the close, +0.78% over 693); `regulation_3_way` x1.5 (beats the close, +0.50% over 437); `shots_on_goal` x1.5 (beats the close, +3.44% over 5,439); `team_total` x1.5 (beats the close, +0.90% over 1,123); `total_goals` x1.5 (beats the close, +0.95% over 935). Beating the close is not a demonstrated edge.
+- Stakes are sized by each market's closing-line value (Cooper, 2026-11-10): x1.5 where the bets' 95% game-clustered CLV interval sits above zero, x0.5 where it spans zero, x0.25 below it, unchanged under 200 bets or 30 games. Table of 2027-01-01T20:44: `assists` x1.5 (beats the close, +0.81% over 1,981); `blocked_shots` x1.5 (beats the close, +0.63% over 221); `goalie_saves` x1.5 (beats the close, +5.59% over 879); `goals` x1.5 (beats the close, +2.72% over 530); `hits` x1 (too few to judge, +1.07% over 120); `moneyline` x1 (too few to judge, +0.65% over 193); `points` x1.5 (beats the close, +1.91% over 3,514); `puck_line` x1.5 (beats the close, +0.79% over 699); `regulation_3_way` x1.5 (beats the close, +0.51% over 439); `shots_on_goal` x1.5 (beats the close, +3.44% over 5,477); `team_total` x1.5 (beats the close, +0.93% over 1,140); `total_goals` x1.5 (beats the close, +1.00% over 945). Beating the close is not a demonstrated edge.
 
 
 ---
@@ -237,6 +205,6 @@ What the evidence actually supports:
 - `data/outputs/props_calibration.md`
 - `data/outputs/what_we_can_claim.md`
 
-Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/53174525497
+Run: https://github.com/cooperross399/nhl-betting-lab/actions/runs/53184098807
 
 Recommendations only. No bet was placed, no policy was edited, and no market was allowlisted by this run.
